@@ -1,6 +1,6 @@
 # Same Stale Fact, Different Carrier: Where Outdated Repository Context Misleads Coding Agents
 
-*2026-12-18. Rayaan Sheikh, Doris Labs.*
+*2026-12-18. Rayaan Sheikh, Doris Labs (https://dorislabs.com), London, UK. rsheikh@meetdoris.com*
 
 ## Abstract
 

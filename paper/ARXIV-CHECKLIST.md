@@ -15,7 +15,7 @@ Needs the author
 - [x] Repository created and pushed: https://github.com/rayaan2003/stale-context-carriers
       (link is in "Data and code"); licences: MIT for code, CC BY 4.0 for data and paper
 - [ ] Make the repository public before submitting (it was created private)
-- [ ] Decide whether a contact email is printed under the author name
+- [x] Author block: name, Doris Labs (linked), London, UK, contact email
 - [ ] Confirm Doris Labs is content to be named as the affiliation
 - [ ] arXiv account; primary category cs.SE (cross-list cs.AI or cs.CL optional); a first
       submission to cs.SE may need an endorsement

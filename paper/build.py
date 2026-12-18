@@ -97,7 +97,7 @@ tex = r"""\documentclass[11pt]{article}
 \usepackage[hidelinks]{hyperref}
 \emergencystretch=2em
 \title{""" + esc(title) + r"""}
-\author{Rayaan Sheikh\\\small Doris Labs}
+\author{Rayaan Sheikh\\\small \href{https://dorislabs.com}{Doris Labs}, London, UK\\\small \texttt{rsheikh@meetdoris.com}}
 \date{""" + ("Draft " + DRAFT.split("-")[1].split(".")[0] + ", " if DRAFT.startswith("draft") else "") + r"""18 December 2026}
 \begin{document}
 \maketitle
