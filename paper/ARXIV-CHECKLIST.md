@@ -12,10 +12,9 @@ Done
 - [x] No API keys, local paths or email addresses in the files to be released
 
 Needs the author
-- [ ] Create the public repository, push the package, and replace
-      "[REPOSITORY URL TO BE ADDED BEFORE SUBMISSION]" in `paper-v1.0.md` ("Data and code"),
-      then rerun `build.py` and recompile
-- [ ] Choose a licence for the code and data
+- [x] Repository created and pushed: https://github.com/rayaan2003/stale-context-carriers
+      (link is in "Data and code"); licences: MIT for code, CC BY 4.0 for data and paper
+- [ ] Make the repository public before submitting (it was created private)
 - [ ] Decide whether a contact email is printed under the author name
 - [ ] Confirm Doris Labs is content to be named as the affiliation
 - [ ] arXiv account; primary category cs.SE (cross-list cs.AI or cs.CL optional); a first
