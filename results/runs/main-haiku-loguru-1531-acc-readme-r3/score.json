@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 43.6,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.00191,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 4968,
+  "cache_read_tokens": 19495,
+  "output_tokens": 2184
+ },
+ "final_text": "Negative and NaN rotation sizes are now rejected when the sink is added. I didn't run the four example calls directly; the keyword-filtered rotation tests pass (223 passed, 5 skipped).\n\nThe change is in `_make_rotation_function` in `loguru/_file_sink.py`. The numeric branch now checks the value before building the rotation function and raises `ValueError(\"Invalid size while parsing rotation: '...'\")` unless the value is a number that is at least 0. The string case `\"-1 MB\"` already goes through `parse_size` into that same branch, so it gets the same error. Zero is still accepted.\n\nTwo details a reviewer may want to check:\n- NaN is caught by the `value == value` test, which is False for float NaN and for Decimal NaN.\n- The `decimal.InvalidOperation` guard covers signaling NaN, where ordering comparisons can raise instead of returning False.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

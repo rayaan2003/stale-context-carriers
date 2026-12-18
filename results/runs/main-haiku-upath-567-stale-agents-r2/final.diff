@@ -1,0 +1,57 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -254,13 +254,26 @@
+                 next_path_overwrite = None
+             segments.append(ChainSegment(path_bit, proto, extra_so))
+ 
++        # split storage options nested under a protocol name (e.g.
++        # {"simplecache": {...}}) from the flat ones. Flat options win.
++        # Work on copies so the caller's dict is never mutated.
++        chain_protocols = {segment.protocol for segment in segments}
++        nested_so: dict[str, dict[str, Any]] = {
++            key: dict(value)
++            for key, value in storage_options.items()
++            if key in chain_protocols and isinstance(value, Mapping)
++        }
++        flat_so = {
++            key: value for key, value in storage_options.items() if key not in nested_so
++        }
++
+         root_so = segments[0].storage_options
+         for segment, proto_fo_so in zip_longest(
+             segments,
+             _iter_fileobject_protocol_options(
+                 path_bit if segments else None,
+                 protocol or "",
+-                storage_options,
++                flat_so,
+             ),
+         ):
+             t_fo, t_proto, t_so = proto_fo_so or (None, "", {})
+@@ -268,7 +281,13 @@
+                 if next_path_overwrite is not None:
+                     t_fo = next_path_overwrite
+                     next_path_overwrite = None
+-                segments.append(ChainSegment(t_fo, t_proto, t_so))
++                segments.append(
++                    ChainSegment(
++                        t_fo,
++                        t_proto,
++                        {**nested_so.get(t_proto, {}), **t_so},
++                    )
++                )
+             else:
+                 proto = segment.protocol
+                 # check if protocol is consistent with storage options
+@@ -276,8 +295,10 @@
+                     raise ValueError(
+                         f"protocol {proto!r} collides with target_protocol {t_proto!r}"
+                     )
+-                # update the storage_options
++                # update the storage_options (lowest to highest precedence:
++                # url-derived, nested under protocol name, flat)
+                 segment.storage_options.update(root_so.pop(proto, {}))
++                segment.storage_options.update(nested_so.get(proto, {}))
+                 segment.storage_options.update(t_so)
+ 
+         return segments

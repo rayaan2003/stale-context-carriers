@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-984-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 21.0,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.036186,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 7920,
+  "cache_read_tokens": 25782,
+  "output_tokens": 1378
+ },
+ "final_text": "`--print_config` no longer fails when a required subcommand is missing. I haven't run your example or added a test for the new behaviour. The existing tests matching `print_config or subcommand` pass (104).\n\nThe change is in `get_subcommands` in `jsonargparse/_subcommands.py`. If no subcommand was given and `--print_config` was requested on that parser or any parent, it now returns no subcommands instead of raising the \"expected \u2026 to be one of\" error.\n\n- **No subcommand given:** only the parent parser's config is printed. For your example, that should be `p: null`.\n- **Nested required subcommand missing:** the same early return happens at the nested level, so the output stops at the level that was given.\n\nParsing without `--print_config` is unchanged and still fails when a required subcommand is missing.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

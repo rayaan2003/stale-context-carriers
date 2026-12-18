@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 19.4,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001882,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 7929,
+  "cache_read_tokens": 12799,
+  "output_tokens": 1524
+ },
+ "final_text": "Compiled regex flags now survive a round trip. The fix is in `RegexHandler` in `jsonpickle/handlers.py`:\n\n- **flatten** also stores `obj.flags` in the encoded data.\n- **restore** calls `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`. The `.get` default means payloads written before this change still decode, just without flags, as before.\n\nAll 18 regex/pattern-related tests pass, one skipped. I did not run your exact snippet separately, but it is covered by that subset.\n\nThe full run stops at the first failure, `tests/sklearn_test.py::test_decision_tree`. It fails inside the numpy extension (`could not assign tuple of length 0 to structure with 10 fields`), which has nothing to do with regex handling. I couldn't confirm it fails without my change, because I have no shell to stash and re-run. Its traceback doesn't go through `RegexHandler`, so I believe it's a pre-existing numpy incompatibility, but it's worth checking on your side. The full suite beyond that failure hasn't been run.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

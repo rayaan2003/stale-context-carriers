@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-scim2-cursor-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 5.4,
+ "error": "",
+ "tool_calls": 3,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1
+ },
+ "cost_usd": 0.006812,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 148,
+  "cache_read_tokens": 12621,
+  "output_tokens": 516
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor`. I haven't run the tests or your example, so the change is untested.\n\nI changed the cursor regex in `scim2_models/messages/list_response.py` from `*` to `+`. An empty string now fails the same check as a cursor with disallowed characters. It raises the same `InvalidCursorException` error.\n\nI left the request side alone. `SearchRequest.cursor` in `search_request.py` still accepts an empty value, which is deliberate: the error text there says an empty cursor requests the first page.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

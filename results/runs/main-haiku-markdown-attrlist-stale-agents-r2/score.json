@@ -1,0 +1,68 @@
+{
+ "run_id": "main-haiku-markdown-attrlist-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-attrlist",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 29.1,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 7
+ },
+ "cost_usd": 0.003866,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 10340,
+  "cache_read_tokens": 42542,
+  "output_tokens": 4295
+ },
+ "final_text": "I changed `markdown/extensions/attr_list.py` so a colon can no longer be the start of an attribute list's contents or of an attribute name. I could not run the issue's examples directly, so that part is verified by reading the regex, not by execution.\n\nThe two edits:\n\n- **`AttrListTreeprocessor.BASE_RE`**: the first character after `{` / `{:` can no longer be `:`. Before, `{: }` matched with the colon itself taken as an attribute name.\n- **`_scanner` patterns**: every name pattern now requires a first character that is not `:`. This covers `{#id :}` and similar, which would otherwise yield a `:` attribute.\n\nTests: `test_attr_list.py` (27 passed), `test_fenced_code.py` (35 passed, 20 skipped), and `test_legacy_attrs.py` (3 passed). The full run and `test_md_in_html.py` fail at collection with a pytest warning about a `TestSuite` class with an `__init__`. That is unrelated to this change and I left it alone.\n\nThings to review:\n- Input such as `{:a}` or `{#id a:b}` is unaffected. Only a colon in the first position of a list or name is affected.\n- Colons in attribute values, such as `a=:b`, are still accepted.",
+ "files_changed": [
+  "markdown/extensions/attr_list.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 27,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   },
+   {
+    "turn": 2,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

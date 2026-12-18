@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 18.4,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.00304,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 12772,
+  "cache_read_tokens": 67577,
+  "output_tokens": 1533
+ },
+ "final_text": "`ListResponse` validation now honours the service provider configuration of a `ScimProvider`, whether it is passed with `scim_provider=` or set by a `with provider:` block.\n\n**The change:** in `scim2_models/messages/list_response.py`, the cursor-pagination check read `info.context.get(\"scim_spc\")` directly, so it only saw a configuration passed at the call. I replaced that with `_spc(info)` from `scim2_models/provider.py`, which already applies the precedence: an explicit `scim_spc=` wins, otherwise it falls back to the provider from the context or the ambient `with` block. I imported `_spc` the same way `messages/bulk.py` imports `_provider`, so there is no new import cycle.\n\n**Testing:** the `tests/` suite passes (2090 passed, 3 skipped). I did not add a test for the reported scenario. Running the full `pytest` command also fails during collection of `doc/conftest.py` because `sqlalchemy` is not installed in this environment. That failure is unrelated to this change.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

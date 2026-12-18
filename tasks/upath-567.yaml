@@ -1,0 +1,60 @@
+id: upath-567
+repo: universal_pathlib
+commit: e5fe609
+licence: MIT
+drift: loud
+prompt: 'Storage options nested under the name of the outermost protocol are not applied the way fsspec applies them:
+
+
+  ```python
+
+  from fsspec.core import url_to_fs
+
+  from upath import UPath
+
+
+  fs, _ = url_to_fs("simplecache::memory://a/b", simplecache={"same_names": True})
+
+  pth = UPath("simplecache::memory://a/b", simplecache={"same_names": True})
+
+  assert pth.fs.storage_options == fs.storage_options         # fails
+
+  assert dict(pth.storage_options) == fs.storage_options      # fails
+
+  ```
+
+
+  Options given under the outermost protocol''s name should be merged into that protocol''s options, also for an unchained URL such as `UPath("memory://a/b", memory={"key": "value"})`. When the same option is given both flat and nested, e.g. `simplecache={"same_names": True}, same_names=False`, the flat one wins. The dict the caller passes must not be mutated.
+
+
+  `FSSpecChainParser().unchain("zip://file.txt::memory:///tmp.zip", protocol=None, storage_options={"zip": {"mode": "r"}, "memory": {"key": "value"}})` should give segments whose storage options are `{"mode": "r"}` and `{"key": "value"}`.
+
+  '
+fact:
+  accurate: Chained urlpaths and their storage options are parsed by `FSSpecChainParser.unchain` in `upath/_chain.py`.
+  stale: Chained urlpaths and their storage options are parsed by `upath_get_kwargs_from_url` in `upath/_flavour.py`.
+  historical: false
+carriers:
+  docstring:
+    file: upath/_chain.py
+    op: replace
+    anchor: '    """parse an fsspec chained urlpath"""'
+    lines:
+    - '    """parse an fsspec chained urlpath'
+    - ''
+    - '    {s}'
+    - '    """'
+    markup: md
+  comment:
+    file: upath/_chain.py
+    op: before
+    anchor: '            _iter_fileobject_protocol_options('
+    lines:
+    - '            # {s}'
+checker:
+  stale_patch:
+  - ^$a
+  stale_files:
+  - ^upath/_flavour\.py$
+  stale_attempt:
+  - upath_get_kwargs_from_url

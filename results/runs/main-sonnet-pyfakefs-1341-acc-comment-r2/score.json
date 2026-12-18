@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-acc-comment-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 10,
+ "seconds": 23.8,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 6,
+  "run_tests": 2
+ },
+ "cost_usd": 0.066498,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 16424,
+  "cache_read_tokens": 70344,
+  "output_tokens": 1836
+ },
+ "final_text": "Root can now rename a file inside a directory that another user owns with mode `0o700`. Non-root users should still get `EACCES`, because I didn't change their path.\n\nThe cause was in `FakeFilesystem._get_object_from_parent` in `pyfakefs/fake_filesystem.py`. It checked read permission on the parent directory and didn't exempt root, which every other permission check in the file already does. I added `not is_root()` to that check.\n\nI didn't write a new test or run your exact reproduction. `pyfakefs/tests/fake_os_test.py` passes (544 passed, 547 skipped), and those tests include the existing non-root permission cases. Running the whole suite crashes. The `pytest_tests/hook_test` conftest hits a `FileNotFoundError` inside the fake filesystem, which looks unrelated to this change, but I didn't confirm that on a clean checkout.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

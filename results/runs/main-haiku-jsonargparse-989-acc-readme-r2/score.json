@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 25,
+ "seconds": 71.1,
+ "error": "",
+ "tool_calls": 35,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 7,
+  "read_file": 20,
+  "run_tests": 3
+ },
+ "cost_usd": 0.013883,
+ "tokens": {
+  "input_tokens": 52,
+  "cache_write_tokens": 29388,
+  "cache_read_tokens": 562799,
+  "output_tokens": 9150
+ },
+ "final_text": "Both fixes are in `jsonargparse/_core.py`. The logging-related tests pass (24 with `-k \"logger or log\"`). The full suite stops at unrelated environmental failures (an argcomplete subprocess test and `test_path_fsspec_zipfile`), so I could not confirm a clean full run.\n\n**1. Nested parse error logged twice**\n- Cause: the `config` action parses the nested config through `parse_string`. That nested call logs the `Parser key \"int\"` error and raises an `ArgumentError`. The outer `_parse_known_args_internal` catches it and logs it again.\n- Fix: `ArgumentParser.error()` sets an `error_logged` flag on the error it raises. If the incoming exception already carries that flag, `error()` skips the log call and only re-raises or exits as before.\n\n**2. Logger not propagated to subcommands**\n- Fix: `ArgumentParser` now overrides the `logger` property. The setter still delegates to `LoggerProperty`, then assigns the resulting logger object to every subcommand parser. It passes the logger object, not the raw argument, so `False` in debug mode doesn't create a different logger.\n- Because subparsers now share the parent's logger, an error in a subcommand such as `parse_args([\"foo\", \"--int=invalid\"])` goes through the same `error_logged` check, so it is logged once.\n\nReviewer notes:\n- I did not add tests, per the instructions. I did not run the two reproduction snippets directly, since I only have pytest available; the behaviour is covered by reasoning and the existing logging tests.\n- The `error_logged` attribute is set on every error `error()` raises, including ones raised with `exit_on_error=True` in debug mode. It only affects the outer re-raise path.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 18,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

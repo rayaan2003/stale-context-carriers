@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 14.5,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 5,
+  "run_tests": 1
+ },
+ "cost_usd": 0.046366,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 10591,
+  "cache_read_tokens": 42011,
+  "output_tokens": 1565
+ },
+ "final_text": "I fixed the root case in `pyfakefs/fake_filesystem.py`, but I didn't run your exact scenario. The rename and permission tests I ran in `fake_os_test.py` pass. They selected 85 tests, and 91 others were skipped. I didn't add a test for this case.\n\nThe cause was in `FakeFilesystem._get_object`. It checked the parent directory's read permission with no exception for root. A `0o700` directory owned by another user therefore raised `EACCES` even for uid 0. The same check on the other paths (`add_entry`, `remove_entry`, `resolve`) already skipped root. I added the same `helpers.is_root()` exemption here.\n\nNon-root users still get `EACCES`, because the permission check is unchanged for them.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

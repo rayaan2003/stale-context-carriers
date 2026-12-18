@@ -1,0 +1,37 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5449,6 +5449,7 @@
+                 parameter.owner = t.cast("t.Any", mcs)
+                 # The derived parameter lists on `_param__private` (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`) are rebuilt on next use once they are set to an empty list.
+                 type.__setattr__(mcs, attribute_name, parameter)
++                mcs.__invalidate_param_cache()
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:
+@@ -5456,6 +5457,26 @@
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++                mcs.__invalidate_param_cache()
++
++    def __invalidate_param_cache(mcs):
++        """
++        Clear the cached parameter lookups of this class and all of its
++        subclasses, so that they are rebuilt from the class hierarchy on
++        next use. Needed because a parameter (re)assigned on a class may
++        be inherited by subclasses whose caches still hold the old object.
++        """
++        pending = [mcs]
++        while pending:
++            cls = pending.pop()
++            pending.extend(cls.__subclasses__())
++            if '_param__private' not in cls.__dict__:
++                continue
++            private = cls.__dict__['_param__private'].class_ns
++            private.params = {}
++            private.params_to_deepcopy = None
++            private.params_to_ref = None
++            private.params_with_default_factory = None
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

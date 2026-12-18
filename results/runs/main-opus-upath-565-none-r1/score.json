@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-upath-565-none-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 50.4,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 5
+ },
+ "cost_usd": 0.125937,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 10244,
+  "cache_read_tokens": 42642,
+  "output_tokens": 3305
+ },
+ "final_text": "`UPath.rmdir()` now emits a `FutureWarning` mentioning 0.4.0 when it's called on a non-empty directory without `recursive`. It still deletes the directory and its contents, as before. The change is in `upath/core.py`. Tests pass, except one I couldn't run here (see below).\n\nWhat it does now:\n- **Default changed:** `recursive` now defaults to \"not passed\" instead of `True`. That lets `rmdir()` tell a call with no argument apart from an explicit `recursive=True`.\n- **Not passed, non-empty directory:** warns and deletes everything, as before. The message says the default becomes non-recursive in 0.4.0 and suggests passing `recursive=True` to keep the current behaviour.\n- **Not passed, empty directory:** deletes with no warning.\n- **`recursive=True`:** deletes with no warning.\n- **`recursive=False`:** raises `OSError` on a non-empty directory and deletes an empty one.\n\nTwo things a reviewer should know:\n- **Bug fixed along the way:** `rmdir(recursive=False)` on an empty directory used to raise `StopIteration`, because the emptiness check called `next(self.iterdir())` with no default. It now checks properly.\n- **Delete call always uses `recursive=True`:** this only happens once the directory is known to be empty or recursion was asked for. I did it because some fsspec filesystems can't remove a directory when called with `recursive=False`.\n\nLocal paths and the extension wrapper already passed `recursive` through only when it was given, so I didn't change them. `rmdir()` on a local path behaves like `pathlib`: by default it raises on a non-empty directory and doesn't warn.\n\nI added no new tests for the warning. The existing tests pass across the implementation tests and `test_core.py`, apart from two that couldn't run: the GitHub tests fail because `requests` isn't installed, and `test_pydantic.py` can't be loaded because `aiohttp` isn't installed. Neither failure is related to this change.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 27,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

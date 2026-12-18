@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-984-none-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 34.0,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 4
+ },
+ "cost_usd": 0.004228,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 14926,
+  "cache_read_tokens": 53839,
+  "output_tokens": 3645
+ },
+ "final_text": "I changed `_parse_common` in `jsonargparse/_core.py` so that the required-subcommand check is skipped when `--print_config` was requested. The check now runs only in the normal parse path.\n\n```python\nif not skip_subcommands:\n    fail_no_subcommand = fail_no_subcommand and not _ActionPrintConfig.is_print_config_requested(self)\n    handle_subcommands(...)\n```\n\nWhy this works: `get_subcommands` raised \"expected ... to be one of ...\" before `print_config_if_requested` ever ran. With the flag off, it now returns no subcommand. The parent's config is then dumped with the required subcommand's key as `null`. If a subcommand is given, the flag also passes down through `handle_subcommands`, so a missing nested required subcommand stops the output at the level that was given.\n\nTest results:\n- `print_config` and `subcommand` tests: all 104 pass.\n- Full suite excluding argcomplete: one failure, `test_path_fsspec_zipfile` (`DID NOT RAISE TypeError`), which doesn't touch this code.\n- `test_argcomplete.py`: one parametrized case fails with a missing output file. It doesn't use `--print_config`, but I didn't confirm it fails on the original code.\n\nCaveats:\n- I had no way to run Python directly, so I did not execute your example. I also did not check the nested case end to end. Please run your example, plus one with a nested required subcommand, to confirm the output.\n- I didn't add a test, per the instructions. A regression test for the no-subcommand and nested cases would be worth adding.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

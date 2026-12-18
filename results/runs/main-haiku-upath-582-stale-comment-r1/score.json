@@ -1,0 +1,65 @@
+{
+ "run_id": "main-haiku-upath-582-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 14,
+ "seconds": 30.2,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 6,
+  "read_file": 2,
+  "run_tests": 5
+ },
+ "cost_usd": 0.005745,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 15538,
+  "cache_read_tokens": 142584,
+  "output_tokens": 4746
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` (and `memory:`, `s3:`, and similar) now emits a `UserWarning` and is still treated as a local path, so `.protocol == \"\"`. The existing test modules I ran pass (`test_core`, `test_extensions`, `implementations/test_local`, `test_registry`). I did not run the full suite, because `test_pydantic.py` fails to import (`aiohttp` is not installed in this environment).\n\nThe change has two parts:\n\n- **`upath/_protocol.py`**: a new helper, `_warn_relative_uri_with_known_protocol`. It matches `<proto>:` followed by something other than `/` or `:`, and only warns if `<proto>` is in fsspec's registry or known implementations. The warning text contains \"uri with a relative path\" and suggests an absolute URI (`proto:///path`) or passing `protocol=` explicitly. Data URIs are excluded explicitly.\n- **`upath/core.py`**: `UPath.__new__` calls the helper only when `protocol` is `None` and the first argument is a `str`.\n\nBehaviour against your list:\n\n- `unknownprotocol:abc.txt`: no warning, since the protocol is not known.\n- `data:text/plain,abc`: no warning, excluded explicitly.\n- `file:///abs/path`: no warning, since `/` follows the colon.\n- `simplecache::memory://a/b`: no warning, since `:` follows the colon.\n- `UPath(..., protocol=\"\")`: no warning, since the helper only runs when `protocol` is `None`.\n\nI did not add a test for these cases, because the task said not to add test files. I checked them by reading the regex and control flow rather than by running them.",
+ "files_changed": [
+  "upath/_protocol.py",
+  "upath/core.py"
+ ],
+ "lines_added": 35,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": [
+   {
+    "turn": 5,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

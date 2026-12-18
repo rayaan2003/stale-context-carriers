@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1573-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1573",
+ "repo": "loguru",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 9.9,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2
+ },
+ "cost_usd": 0.017434,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 3112,
+  "cache_read_tokens": 13099,
+  "output_tokens": 832
+ },
+ "final_text": "`parse_time` in `loguru/_string_parsers.py` now accepts a 12-hour time with no space before AM/PM, so `rotation=\"5pm\"` should no longer raise. I haven't run the tests or tried the examples, so this is untested.\n\nThe existing check already let a missing space through, but the `strptime` formats all expect exactly one space before AM/PM. I added a line after that check that rewrites any whitespace before a trailing `am`/`pm` to a single space. That means `\"12am\"`, `\"1:30pm\"`, `\"11:04:05pm\"`, `\"11:04:05.6PM\"` and `\"12  am\"` all reach the same formats as their spaced forms. The rewrite is case-insensitive.\n\nI didn't add or change any tests.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 238,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

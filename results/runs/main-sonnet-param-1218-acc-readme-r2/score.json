@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 56.9,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 4,
+  "run_tests": 1
+ },
+ "cost_usd": 0.042648,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 9347,
+  "cache_read_tokens": 34827,
+  "output_tokens": 1577
+ },
+ "final_text": "I fixed the stale-cache problem in `ParameterizedMetaclass.__setattr__` in `param/parameterized.py`. I haven't run your exact snippet, and I didn't add a test for it. The existing suite passes (2071 passed, 51 skipped, 2 xfailed).\n\n**Cause:** Looking up `B.param['p']` caches the parameter dict on `B` and on each subclass. Those caches pointed at `A`'s `p`. When you assigned `B.p = {...}`, the metaclass copied the parameter into `B.__dict__` and set the default on the copy. The cached dicts on `B` and `C` still held `A`'s original parameter, so `B()` and `C()` kept reading the old default.\n\n**Fix:** When the assignment creates that per-class copy, the code now clears the cached parameters on `B` and on every subclass of `B`. It does this by walking `__subclasses__()`. The next lookup rebuilds the cache and finds the new parameter. `D` has its own `p`, so it still resolves to its own default after the rebuild. `A` is untouched.\n\nThe cache is only cleared when the assignment creates a new copy. If the class already owns the parameter, the existing object is updated in place and the cache stays valid.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-upath-582-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 27.8,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.025808,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 1721,
+  "cache_read_tokens": 42330,
+  "output_tokens": 1724
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` still gives a local path (`protocol == \"\"`), but it now emits a `UserWarning`. The warning text is \"'file:path/to/file.txt' is interpreted as a local path: a uri with a relative path is not supported. Use an absolute URI (e.g. 'proto://...') or pass protocol= explicitly.\" The same applies to `memory:a/b` and `s3:bucket/key`.\n\n`upath/tests/test_core.py` passes (406 passed, 3 skipped, 1 xfailed). I didn't write new tests for the warning cases, and I didn't try any of your examples directly. The full suite stops at collection because `aiohttp` isn't installed, so `upath/tests/test_pydantic.py` can't be imported. I ran only `test_core.py`, so the other test files haven't been run against this change.\n\nThe check is in `UPath.__new__` in `upath/core.py`. It only runs when `protocol` isn't passed and the first argument is a string. It fires when the string starts with a protocol name of two or more characters followed by a single `:` that isn't followed by `:` or `/`, and that name is a protocol fsspec knows.\n\nBy the same logic, these produce no warning:\n- unknown protocols such as `unknownprotocol:abc.txt`\n- `data:` URIs\n- absolute URIs such as `file:///abs/path`\n- chained URLs such as `simplecache::memory://a/b`\n- calls with an explicit `protocol=`, such as `UPath(\"file:path/to/file.txt\", protocol=\"\")`\n- single-letter Windows drives such as `C:\\`\n\nThe warning is raised from the constructor, so it fires for any string passed to `UPath(...)`, including strings the library builds internally. I didn't find such a case in the `test_core.py` run.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 19,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

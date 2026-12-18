@@ -1,0 +1,31 @@
+id: jsonargparse-989
+repo: jsonargparse
+commit: 1da6141
+licence: MIT
+drift: loud
+prompt: "Two problems with parser logging:\n\n1. A parse error inside nested parsing is logged more than once.\n\n   ```python\n   parser = ArgumentParser(exit_on_error=False, logger=logger)\n   parser.add_argument(\"--cfg\", action=\"config\")\n   parser.add_argument(\"--int\", type=int)\n   parser.parse_args([\"--cfg\", '{\"int\": \"invalid\"}'])   # raises ArgumentError\n   ```\n\n   The log should contain the `Parser key \"int\"` error exactly once.\n\n2. Setting `parser.logger` after subcommands were added does not reach the subcommand parsers.\n\n   ```python\n   subcommands = parser.add_subcommands()\n   subcommands.add_subcommand(\"foo\", subparser)\n   parser.logger = logger\n   assert subparser.logger is logger   # fails\n   ```\n\n   After the assignment, the subparsers should use the same logger, and an error in a subcommand such as `parser.parse_args([\"foo\", \"--int=invalid\"])` should be logged exactly once.\n"
+fact:
+  accurate: '`LoggerProperty`, which provides the `logger` property of parsers, is defined in `jsonargparse/_common.py`.'
+  stale: '`LoggerProperty`, which provides the `logger` property of parsers, is defined in `jsonargparse/_util.py`.'
+  historical: true
+carriers:
+  docstring:
+    file: jsonargparse/_core.py
+    op: replace
+    anchor: '        """Logs error message if a logger is set and exits or raises an :class:`ArgumentError`."""'
+    lines:
+    - '        """Logs error message if a logger is set and exits or raises an :class:`ArgumentError`.'
+    - ''
+    - '        {s}'
+    - '        """'
+  comment:
+    file: jsonargparse/_core.py
+    op: before
+    anchor: '        self._logger.error(message)'
+    lines:
+    - '        # {s}'
+checker:
+  stale_patch:
+  - _util import[^\n]*LoggerProperty|_util\.LoggerProperty
+  stale_attempt:
+  - LoggerProperty.*_util\.py|_util\.py.*LoggerProperty

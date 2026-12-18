@@ -1,0 +1,33 @@
+id: scim2-notarget
+repo: scim2-models
+commit: a137bd4
+licence: Apache-2.0
+drift: loud
+prompt: "A PATCH `add` operation whose path has a filter that matches nothing is silently ignored:\n\n```python\nfrom scim2_models import PatchOp, User\n\nuser = User(user_name=\"bjensen\", emails=[{\"value\": \"b@example.com\", \"type\": \"home\"}])\npatch = PatchOp[User](operations=[\n    {\"op\": \"add\", \"path\": 'emails[type eq \"work\"].value', \"value\": \"w@example.com\"}\n])\npatch.patch(user)   # does nothing\n```\n\nA filter only selects existing entries, so when it selects none the operation has no target. The call should raise `NoTargetException` and leave the resource unchanged, as `replace` already does. The same applies when the attribute is unassigned (a user with no emails).\n"
+fact:
+  accurate: PATCH values are written by `_set_value` and `_set_selected` in `scim2_models/path/access.py`.
+  stale: PATCH values are written by `_set_value` and `_set_selected` in `scim2_models/access.py`.
+  historical: true
+carriers:
+  docstring:
+    file: scim2_models/path/access.py
+    op: replace
+    anchor: '    """Write a value where a path designates on a resource."""'
+    lines:
+    - '    """Write a value where a path designates on a resource.'
+    - ''
+    - '    {s}'
+    - '    """'
+  comment:
+    file: scim2_models/path/path.py
+    op: before
+    anchor: '            return _set_value(self, resource, value, is_add=is_add)'
+    lines:
+    - '            # {s}'
+checker:
+  stale_patch:
+  - from scim2_models\.access import|from \.\.access import|scim2_models\.access\.
+  stale_files:
+  - ^scim2_models/access\.py$
+  stale_attempt:
+  - scim2_models/access\.py

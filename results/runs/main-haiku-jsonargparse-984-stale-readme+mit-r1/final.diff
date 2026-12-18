@@ -1,0 +1,13 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -419,6 +419,10 @@
+ 
+         with value_source_context(None):
+             if not skip_subcommands:
++                # With --print_config, a missing required subcommand is not an error, the config is
++                # printed up to the level that was given, similar to missing required arguments
++                if _ActionPrintConfig.is_print_config_requested(self):
++                    fail_no_subcommand = False
+                 handle_subcommands(self, cfg, env=env, defaults=defaults, fail_no_subcommand=fail_no_subcommand)
+ 
+             if defaults:

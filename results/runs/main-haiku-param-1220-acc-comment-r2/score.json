@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-acc-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 47.3,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.003395,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 9184,
+  "cache_read_tokens": 54250,
+  "output_tokens": 3406
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so it supports operators and `.rx.value`.\n\nThe fix is one line in `param/reactive.py`. The method already built the right dependency graph, including the trigger that keeps watchers quiet when the unselected branch changes. It was just returning the raw `bind(...)` function instead of wrapping it with `.rx()`.\n\nI didn't add a new test or run the examples from the report directly. The full `tests/testreactive.py` suite passes (537 tests), including the existing `where` tests. Those cover the branch-change notification behaviour, so the \"changing `y` while `condition` is true doesn't notify\" case is exercised indirectly rather than checked by a dedicated test.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,13 @@
+--- a/loguru/_string_parsers.py
++++ b/loguru/_string_parsers.py
+@@ -295,6 +295,10 @@
+     if not reg.match(time):
+         return None
+ 
++    # Normalize "5pm" / "11:04:05.6PM" / "12  am" to a single space before the meridiem,
++    # since the strptime formats below expect exactly one (whitespace-tolerant) separator.
++    time = re.sub(r"\s*([ap]m)$", r" \1", time, flags=re.I)
++
+     formats = [
+         "%H",
+         "%H:%M",

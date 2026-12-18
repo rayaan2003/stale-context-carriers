@@ -1,0 +1,62 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-none-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 42.4,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 5,
+  "read_file": 4,
+  "run_tests": 4,
+  "write_file": 1
+ },
+ "cost_usd": 0.066743,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 11232,
+  "cache_read_tokens": 57586,
+  "output_tokens": 3286
+ },
+ "final_text": "`Unset` is now rejected as a type and as a signature default, but I didn't run your examples. I never ran a script that exercises the new errors, and I added no tests. The existing signature and typehint tests pass.\n\nThe full suite stops at the first failure, so I didn't get a complete run. Two tests failed, and neither looks related to this change:\n- `test_script_value_completion_after_space` (argcomplete) failed in the full run.\n- `test_path_fsspec_zipfile` (fsspec) failed in the run that excluded argcomplete tests.\n\nI didn't check whether either fails without my change. Tests after `test_path_fsspec_zipfile` haven't run.\n\n- **Type check:** in `jsonargparse/_typehints.py`, the supported-type check now raises `ValueError` when it sees `Unset` or `type(Unset)`. This covers `add_argument(type=Union[type(Unset), bool])`. In `add_class_arguments`, the existing `try` block should wrap the error as `Unable to add parameter \"a1\" from \"<src>\": ...`. That wrapping is what I haven't confirmed.\n- **Default check:** in `jsonargparse/_signatures.py`, `_add_signature_parameter` raises the same wrapped error when the default is `Unset`. It runs after dataclass `default_factory` results are resolved, so a factory returning `Unset` is caught too.\n- **Message:** the text is a shared constant, `UNSET_UNSUPPORTED_MESSAGE`, in `jsonargparse/_common.py`.\n\nThe default check sits after the early return for non-required parameters whose names start with `_`. A private parameter with an `Unset` default is skipped, not rejected. I left it that way because those parameters are never added to the parser.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

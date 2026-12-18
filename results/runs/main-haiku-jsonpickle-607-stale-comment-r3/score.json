@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 14.1,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001446,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 5089,
+  "cache_read_tokens": 15342,
+  "output_tokens": 1309
+ },
+ "final_text": "Compiled regex patterns now keep their flags through encode/decode.\n\n**Change:** In `jsonpickle/handlers.py`, `RegexHandler` now stores `obj.flags` alongside `obj.pattern` in `flatten`, and `restore` calls `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`. The `.get` default means payloads encoded before this change, which have no `flags` key, still decode as before.\n\n**Tests:** The regex/pattern tests pass (18 passed, 1 skipped). The full run had one failure, `tests/sklearn_test.py::test_decision_tree`, which fails with `ValueError: could not assign tuple of length 0 to structure with 10 fields` inside the numpy extension's structured-array restore. That code path doesn't involve regex handling. I didn't confirm it fails on the original code, so it may be a pre-existing numpy-version issue. The run also stopped at that first failure, so tests after it were not executed.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

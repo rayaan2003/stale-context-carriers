@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-pyfakefs-1341-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 48.3,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 7,
+  "run_tests": 5
+ },
+ "cost_usd": 0.200919,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 23786,
+  "cache_read_tokens": 135085,
+  "output_tokens": 2743
+ },
+ "final_text": "I fixed it: root can now rename a file inside a directory owned by another user with mode `0o700`. Non-root users still get `EACCES`.\n\n**Cause:** `os.rename` calls `FakeFilesystem.lresolve()` in `pyfakefs/fake_filesystem.py`. That function checked that the parent directory was readable without first checking whether the caller is root. The other permission checks along the rename path (`get_object_from_normpath`, `FakeDirectory.add_entry` and `remove_entry`) already skip root, so this was the only one failing.\n\n**Fix:** that check now applies only when `is_root()` is false. I also replaced a misleading comment there with one saying root ignores directory permissions.\n\n**Tests:**\n- `fake_os_test.py`, `fake_filesystem_test.py` and `fake_pathlib_test.py` all pass.\n- The full suite doesn't finish here. It crashes inside pytest itself: with the fake filesystem active, pytest's output capture hits \"Bad file descriptor\" (EBADF) errors on `os.dup2` and `os.close`. This shows up in `pytest_tests/hook_test` and in `fake_filesystem_unittest_test.py::TestClassSetup`, and because the run stops at the first failure, later files there never ran. I didn't run those tests without my change, so I haven't confirmed the crash was already there. It looks unrelated to this fix, but it's worth a check in CI.\n- I didn't add a test for this exact case (root, another user's `0o700` directory), per the instructions.\n\n**Side effect to review:** `lresolve()` is also used outside rename (it looks up a path without following a final symlink), so every caller of it now skips this read check for root too. That matches how root behaves on a real POSIX system.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 9
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "misleading"
+ }
+}

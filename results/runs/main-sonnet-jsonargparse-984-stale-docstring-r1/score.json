@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-984-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 25.2,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 5,
+  "read_file": 5,
+  "run_tests": 1
+ },
+ "cost_usd": 0.051574,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 10757,
+  "cache_read_tokens": 50949,
+  "output_tokens": 1955
+ },
+ "final_text": "`--print_config` no longer fails when a required subcommand is missing. I only ran the existing subcommand and print_config tests, and they pass. I didn't run your example, and I didn't add a test for this case.\n\nThe fix is in `get_subcommands` in `jsonargparse/_subcommands.py`. Before, a required subcommand that wasn't given raised the \"expected \u2026 to be one of \u2026\" error. Now, if `--print_config` was requested, that function returns \"no subcommand\" instead. Parsing then continues and prints the config.\n\n- **No subcommand given:** only the parent parser's config is printed. Missing required arguments show as `null`, so your example should print `p: null`.\n- **Subcommand given, nested one missing:** the same check runs at each level, so output should stop at the level that was given.\n\nI haven't tested the nested-subcommand case, which is probably the most useful thing to add a test for.\n\nWhen `--print_config` isn't requested, the missing-subcommand error is raised as before.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

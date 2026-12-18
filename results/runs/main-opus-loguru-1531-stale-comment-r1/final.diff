@@ -1,0 +1,12 @@
+--- a/loguru/_file_sink.py
++++ b/loguru/_file_sink.py
+@@ -411,6 +411,9 @@
+             )
+         if isinstance(rotation, (numbers.Real, decimal.Decimal)):
+             # A rotation value of an accepted type that cannot be used is rejected with `TypeError`.
++            is_nan = rotation.is_nan() if isinstance(rotation, decimal.Decimal) else False
++            if is_nan or not rotation >= 0:  # Negated comparison also catches float NaN.
++                raise TypeError("Invalid size while parsing rotation: '%s'" % rotation)
+             return partial(Rotation.rotation_size, size_limit=rotation)
+         if isinstance(rotation, datetime.time):
+             return Rotation.RotationTime(Rotation.forward_day, rotation)

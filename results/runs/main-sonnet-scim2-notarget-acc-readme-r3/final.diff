@@ -1,0 +1,11 @@
+--- a/scim2_models/path/access.py
++++ b/scim2_models/path/access.py
+@@ -270,8 +270,6 @@
+     host, field_name, matched, sub_attr = selection
+ 
+     if not matched:
+-        if is_add:
+-            return False
+         raise NoTargetException(
+             detail=f"no value of '{field_name}' matches the path filter"
+         )

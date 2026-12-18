@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-loguru-1531-acc-docstring-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 9.7,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "bash": 1,
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 2
+ },
+ "cost_usd": 0.020485,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 3255,
+  "cache_read_tokens": 22161,
+  "output_tokens": 1010
+ },
+ "final_text": "Negative and NaN sizes are now rejected when the sink is added, with a `ValueError` whose message starts with `Invalid size while parsing rotation`. I haven't run the tests or your four examples.\n\nThe change is in `_make_rotation_function` in `loguru/_file_sink.py`. Before building the size rotation, it checks `rotation >= 0` and raises if that fails. A NaN fails the comparison, so it's rejected along with negatives. Zero and positive sizes still pass.\n\nString sizes such as `\"-1 MB\"` are parsed into a number and then go through the same numeric branch, so they get the same error. `Decimal(\"-1\")` is covered because that branch already accepts `Decimal`.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

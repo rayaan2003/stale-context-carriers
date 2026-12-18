@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1332-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 14.6,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.020858,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 2985,
+  "cache_read_tokens": 12714,
+  "output_tokens": 1210
+ },
+ "final_text": "I fixed `os.ftruncate` in `pyfakefs/fake_os.py`. I didn't run it with a real descriptor, and the existing tests don't exercise that path.\n\nThe old code only accepted a `FakeFileWrapper` and raised `EBADF` for anything else. A descriptor from `os.open` maps to a plain fake file object, so it hit that branch. `ftruncate` now looks up the open file from the descriptor and sets its size, the same way `os.truncate` does. A descriptor that isn't open still raises `EBADF`, because the lookup itself raises it.\n\nI ran the truncate tests in `fake_os_test.py`. 7 passed and 7 were skipped, with no failures. The tests named `test_truncate_with_fd` and `test_ftruncate` both call `os.truncate` with a descriptor, not `os.ftruncate`. So the only `ftruncate` check they make is the `EBADF` case. A test that calls `os.ftruncate` on a valid descriptor would be worth adding, but I left the test files alone as instructed.\n\nI left the `FakeFileWrapper` import in place, and I didn't check whether anything else still uses it.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

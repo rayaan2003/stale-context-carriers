@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-cursor-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 14.8,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.011043,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 916,
+  "cache_read_tokens": 17592,
+  "output_tokens": 697
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor`, using the same `InvalidCursorException` error it raises for disallowed characters.\n\nThe change is one character in `scim2_models/messages/list_response.py`: the cursor regex now uses `+` instead of `*`, so it needs at least one character.\n\nI ran the cursor-related tests (`-k cursor` on `tests`) and they pass. The full suite didn't run because collecting the `doc` directory fails with `No module named 'sqlalchemy'`. I didn't add a test for the empty-cursor case, since I wasn't to touch test files.\n\nI left `SearchRequest.cursor` alone. Its validator in `search_request.py` also uses `*`, but an empty cursor there is how a client asks for the first page, so it should stay accepted.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

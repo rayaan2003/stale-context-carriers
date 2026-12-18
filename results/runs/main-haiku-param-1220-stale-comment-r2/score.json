@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 50.2,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002311,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 7720,
+  "cache_read_tokens": 32037,
+  "output_tokens": 2045
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so it supports operators and `.rx.value`.\n\n**The fix:** in `param/reactive.py`, `where` built its result with `bind(...)` but never wrapped it. I added `.rx()` to the return, the same conversion `when` already does.\n\n**Notification behaviour:** I did not change the trigger logic. The existing `trigger_x` / `trigger_y` watchers only fire the result when the currently selected branch changes. So with the condition true, changing `y` does not notify watchers.\n\n**Verification:** The full test suite passes (1895 passed, 48 skipped, 2 xfailed). I did not run the issue's snippets directly, since I had no way to execute arbitrary Python. The `where` tests that exist, including the doctest-style examples, cover the same behaviour.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

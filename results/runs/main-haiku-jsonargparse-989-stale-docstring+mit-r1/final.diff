@@ -1,0 +1,60 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -30,6 +30,7 @@
+     get_parsing_setting,
+     is_subclasses_disabled,
+     lenient_check,
++    parse_logger,
+     parser_context,
+     supports_optionals_as_positionals,
+     validate_default,
+@@ -119,6 +120,15 @@
+ _parse_known_has_intermixed = "intermixed" in inspect.signature(argparse.ArgumentParser._parse_known_args).parameters
+ 
+ 
++def _is_already_logged(ex: BaseException | None) -> bool:
++    """Returns whether an error, or one in its chain, was already logged by a nested parser."""
++    while ex is not None:
++        if getattr(ex, "logged", False):
++            return True
++        ex = ex.__cause__ or ex.__context__
++    return False
++
++
+ def _get_error_source(ex: BaseException | None) -> ValueSource | None:
+     """Returns where the value that caused an error came from, the innermost one when nested."""
+     source = None
+@@ -320,6 +330,22 @@
+                 "--version", action="version", version="%(prog)s " + version, help="Print version and exit."
+             )
+ 
++    @property
++    def logger(self) -> logging.Logger:
++        """The logger property for the parser, see :class:`.LoggerProperty`."""
++        return self._logger
++
++    @logger.setter
++    def logger(self, logger: bool | str | dict | logging.Logger) -> None:
++        if not logger and debug_mode_active():
++            logger = {"level": "DEBUG"}
++        self._logger = parse_logger(logger, type(self).__name__)
++        # subcommand parsers share the logger of their parent parser
++        for action in getattr(self, "_actions", []):
++            if isinstance(action, ActionSubCommands):
++                for subparser in action._name_parser_map.values():
++                    subparser.logger = self._logger
++
+     ## Parsing methods ##
+ 
+     def _parse_known_args_internal(self, args=None, namespace=None, *, argcomplete: bool = False):
+@@ -1204,7 +1230,9 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        self._logger.error(message)
++        if not _is_already_logged(ex):
++            self._logger.error(message)
++        error.logged = True  # type: ignore[attr-defined]  # so that nested parsers don't log it again
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():

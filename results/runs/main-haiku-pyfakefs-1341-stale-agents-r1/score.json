@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 14,
+ "seconds": 33.4,
+ "error": "",
+ "tool_calls": 20,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 4,
+  "read_file": 7,
+  "run_tests": 6
+ },
+ "cost_usd": 0.006592,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 24373,
+  "cache_read_tokens": 160200,
+  "output_tokens": 3880
+ },
+ "final_text": "Root can now rename a file inside another user's `0o700` directory in the fake filesystem. Non-root users still get `EACCES`.\n\n**Cause:** `rename` calls `exists(..., check_link=True)` and `lresolve` on the source path. `lresolve` checked read permission on the parent directory without exempting root. `resolve` already had the `not is_root()` exemption, but `lresolve` did not.\n\n**Change:** In `pyfakefs/fake_filesystem.py`, `lresolve` now skips the parent-directory `PERM_READ` check when `is_root()` is true:\n\n```python\nif not is_root() and not parent_obj.has_permission(helpers.PERM_READ):\n```\n\nThis uses the existing `is_root()` helper, which is the same check `resolve` uses. I didn't add a test file, as instructed, so the scenario from your report was not run directly.\n\n**Test results:**\n- `fake_os_test.py` and `fake_filesystem_test.py` pass (544 and 284 passed, with skips).\n- Running all of `pyfakefs/tests` stops early with a `Bad file descriptor` error during pytest capture setup in `fake_filesystem_unittest_test.py`. I reverted my change and got the same error, so it's pre-existing and not caused by this fix.\n- A full `run_tests` with no target crashes inside a `pytest_tests/hook_test` conftest that uses the fake filesystem. This is also unrelated to the change.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

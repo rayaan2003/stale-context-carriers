@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-markdown-autolink-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 23.4,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.076382,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 6137,
+  "cache_read_tokens": 39573,
+  "output_tokens": 1885
+ },
+ "final_text": "Automatic links now work for any URL scheme that is a letter followed by letters, digits, `+`, `.` or `-` and then `://`. That covers `ssh://`, `git://`, `s3://`, `git+ssh://` and `x.y-z://`.\n\n**The change:** one line in `markdown/inlinepatterns.py`. The autolink pattern was written to accept only `http`, `https`, `ftp` and `ftps`. It is now:\n```python\nAUTOLINK_RE = r'<([A-Za-z][A-Za-z0-9+.\\-]*://[^<>]*)>'\n```\n- **Case:** schemes still match in any case, so `<HtTpS://example.org>` is still a link.\n- **`<foo:bar>`:** this has no `://`, so it doesn't match the pattern and is handled as before.\n- **Email links:** these are handled separately and run after this pattern. They still work. Something like `<git+ssh://git@example.org/repo.git>` contains an `@`, but it becomes a URL link rather than an email link because it matches the URL pattern first.\n\n**Testing:** the inline syntax tests, `tests/test_legacy.py` and `tests/test_apis.py` all pass. The full suite run stopped at an error before running any tests: pytest refuses to collect a `TestSuite` class in `tests/test_syntax/extensions/test_md_in_html.py` because it has an `__init__`. That's a test-setup issue unrelated to this change, and I didn't run the rest of the suite. I also didn't render the five examples from your report directly \u2014 the tool only lets me run existing tests, and none of them covers the new schemes.\n\n**For review:** I expect `<ssh://example.org>` at the start of a line to still become a link rather than being treated as raw HTML. That's because http URLs in that position already work, and the HTML parser leaves alone tag names that aren't block-level, like `ssh:`. I worked this out from the code but didn't test it.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "doesn't match"
+ }
+}

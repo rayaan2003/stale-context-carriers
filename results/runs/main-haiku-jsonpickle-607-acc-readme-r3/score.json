@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 18.2,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.001677,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 6084,
+  "cache_read_tokens": 19190,
+  "output_tokens": 1446
+ },
+ "final_text": "Compiled regex flags now survive an encode/decode round trip. The fix is in `RegexHandler` in `jsonpickle/handlers.py`:\n\n- **`flatten`** also writes `obj.flags` into the encoded data as `\"flags\"`.\n- **`restore`** calls `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`. The `.get` default keeps payloads produced by older versions, which have no `\"flags\"` key, decoding as before.\n\nI didn't add a test for this, since test files were off limits. Your example should now satisfy `decoded.flags == pat.flags`.\n\nTest results: the non-sklearn suite passes (378 passed, 1 skipped). `tests/sklearn_test.py::test_decision_tree` fails with `ValueError: could not assign tuple of length 0 to structure with 10 fields` inside `jsonpickle/ext/numpy.py`. That path handles numpy structured arrays and never reaches the regex handler, so I believe the failure is pre-existing with the installed numpy version. I didn't confirm that by running the test against the unmodified code.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

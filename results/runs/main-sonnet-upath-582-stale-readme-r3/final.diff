@@ -1,0 +1,26 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -463,6 +463,23 @@
+             if "incompatible with" in str(e):
+                 raise _IncompatibleProtocolError(str(e)) from e
+             raise
++
++        if protocol is None and not pth_protocol and args:
++            import re as _re
++
++            from upath._protocol import _fsspec_registry_map
++
++            _a0 = args[0]
++            if isinstance(_a0, str):
++                _m = _re.match(r"^([A-Za-z][A-Za-z0-9+]+):(?![:/])", _a0)
++                if _m and _m.group(1) in _fsspec_registry_map:
++                    warnings.warn(
++                        f"{_a0!r}: uri with a relative path is not supported"
++                        " and is interpreted as a local path. Use an absolute"
++                        f" uri ({_m.group(1)}://...) or pass protocol=... explicitly.",
++                        UserWarning,
++                        stacklevel=2,
++                    )
+ 
+         # subclasses should default to their own protocol
+         if protocol is None and cls is not UPath:

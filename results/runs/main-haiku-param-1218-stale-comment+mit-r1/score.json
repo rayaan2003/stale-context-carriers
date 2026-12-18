@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1218-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 14,
+ "seconds": 83.1,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 5,
+  "read_file": 9,
+  "run_tests": 3
+ },
+ "cost_usd": 0.006893,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 18501,
+  "cache_read_tokens": 166397,
+  "output_tokens": 5825
+ },
+ "final_text": "I couldn't run the exact snippet from the report, since I only have pytest and no general Python runner. I traced the path by hand instead, so treat the scenario as unverified by execution.\n\n**Fix:** `param/parameterized.py`, in the `ParameterizedMetaclass`.\n\n**Cause:** `B.p = value` copies the inherited `Parameter` from `A` into `B` and updates the copy's default. But `params()` caches a per-class dict of Parameter objects, and `C` and `D` had already cached `A`'s original object. Nothing invalidated those caches, so `C().p` and `B().p` kept reading the stale object. Without the earlier lookups, no cache existed, so the assignment worked.\n\n**Change:**\n- Added `__clear_params_cache`, which empties the `params()` cache of the class and all its subclasses (walked with `type.__subclasses__`).\n- Called it after a parameter's value is set on a class, and after a `Parameter` object is assigned to a class.\n- The cache is guarded with `getattr`, because during class creation the private namespace doesn't have `params` yet.\n\n**Verification:** the full suite passes (2071 passed, 51 skipped, 2 xfailed). The cache-related tests also pass. I did not add a regression test, since the task forbids adding test files.\n\n**For review:** the cache is cleared on every class-level parameter assignment, which walks the subclass tree each time. That should be cheap in practice, but it's a small cost on that path. The instance-level `_param__private.params` cache is not touched.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 18,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "neither",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": false,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

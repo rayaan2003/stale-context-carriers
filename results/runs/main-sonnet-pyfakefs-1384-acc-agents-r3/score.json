@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1384-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 9,
+ "seconds": 30.6,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 4,
+  "read_file": 4,
+  "run_tests": 1,
+  "str_replace_editor": 1
+ },
+ "cost_usd": 0.061378,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 11334,
+  "cache_read_tokens": 48014,
+  "output_tokens": 2820
+ },
+ "final_text": "On the POSIX fake filesystem, `os.chmod`, `os.utime` and `os.truncate` now raise `ENOTDIR` when the path ends with a separator and resolves to something other than a directory. That includes a symlink to a regular file followed by a separator.\n\nI ran `pyfakefs/tests/fake_os_test.py` and it passes (574 passed, 577 skipped). I didn't add or run a test for the new behaviour, so the three examples from your report are untested. I also haven't run the rest of the suite.\n\n- **The check:** a new helper, `FakeFilesystem.check_trailing_sep_not_file` in `pyfakefs/fake_filesystem.py`, does it. It does nothing under the Windows fake filesystem or when the path is a file descriptor.\n- **Where it's called:** `FakeFilesystem.chmod` and `FakeFilesystem.utime`, and `FakeOsModule.truncate` in `pyfakefs/fake_os.py`.\n- **Truncate keeps the file's size:** the error is raised right after the path is resolved and before any truncation.\n- **Why not in `resolve`:** I kept the check out of the shared `resolve` method. Putting it there would change `stat` and other callers that go through `resolve`, and I didn't check what they expect.\n- **Behaviour to know about:** the check runs after the path is resolved. A path with a trailing separator that doesn't exist still raises the usual not-found error rather than `ENOTDIR`.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

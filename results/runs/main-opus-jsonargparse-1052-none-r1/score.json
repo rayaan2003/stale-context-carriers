@@ -1,0 +1,60 @@
+{
+ "run_id": "main-opus-jsonargparse-1052-none-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 21,
+ "seconds": 88.4,
+ "error": "",
+ "tool_calls": 30,
+ "tools_used": {
+  "edit_file": 10,
+  "grep": 5,
+  "read_file": 9,
+  "run_tests": 6
+ },
+ "cost_usd": 0.289262,
+ "tokens": {
+  "input_tokens": 44,
+  "cache_write_tokens": 22421,
+  "cache_read_tokens": 268699,
+  "output_tokens": 6162
+ },
+ "final_text": "I've made `Unset` fail early the same way `Namespace` does, but I couldn't run your exact examples. I can only run the repo's existing tests, and none of them cover this case, so the new errors themselves are untested. The rest of the suite passes except two tests that I believe fail because of the environment rather than this change.\n\n**What changed:**\n- **`jsonargparse/_typehints.py`**: I added the shared error message (`unset_not_supported_message`) and a helper, `typehint_contains_unset`. The helper looks through nested types such as `Union[...]`, `Optional[...]` and `Literal[Unset]` for `Unset`. The type check runs right after the existing `Namespace` check in `ActionTypeHint.is_supported_typehint`, so `parser.add_argument(\"--a1\", type=Union[type(Unset), bool])` should raise the required message. I also added a small `ActionTypeHint.check_unset_typehint` helper.\n- **`jsonargparse/_signatures.py`**: `_add_signature_parameter` now rejects a parameter whose type contains `Unset`, whose default is `Unset`, or whose dataclass `default_factory` returns `Unset`. These checks run in the existing `try` block, so the error reads `Unable to add parameter \"a1\" from \"<source>\": jsonargparse.Unset is only intended ...`, naming the class the same way other parameter errors do.\n\n**For the reviewer:**\n- I added a sentence after the required message start: \"For a parameter that is optional without a meaningful default, use None or a custom sentinel instead.\" Change or remove it if you'd prefer different advice.\n- Before, a dataclass `default_factory` was called later in the same function. Now it's called once during the new check and that result is reused, so factories with side effects still run only once.\n\n**Test results:** 2957 tests passed (51 skipped) with two tests excluded:\n- `test_argcomplete.py::test_script_value_completion_after_space[tool.py --op2 -true\\x0bfalse]` starts a separate Python process, and its output file is never created. I think the subprocess environment is the cause, but I didn't confirm it.\n- `test_paths.py::test_path_fsspec_zipfile` expects a `TypeError` that is never raised. This looks related to the installed fsspec version rather than this change.\n\nI didn't check whether either test also fails without my change. It would be worth confirming that both fail on the unmodified code before merging.",
+ "files_changed": [
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 54,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

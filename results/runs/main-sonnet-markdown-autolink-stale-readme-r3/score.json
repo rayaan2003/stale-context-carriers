@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-markdown-autolink-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 17.9,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.029051,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 6647,
+  "cache_read_tokens": 26646,
+  "output_tokens": 974
+ },
+ "final_text": "Automatic links now work for any URL scheme, not just http, https and ftp. I changed `AUTOLINK_RE` in `markdown/inlinepatterns.py` to `<([A-Za-z][A-Za-z0-9+.\\-]*://[^<>]*)>`.\n\nSchemes are a letter followed by letters, digits, `+`, `.` or `-`, then `://`, matched case-insensitively. That covers all five of your examples and `<HtTpS://example.org>`. I didn't add a test or run those examples through the converter myself. The email auto-link pattern is separate and unchanged, and `<foo:bar>` has no `://`, so it still isn't matched.\n\nThe inline tests (116) and `tests/test_legacy.py` (99 passed, 47 skipped) pass. A full `run_tests` run stops at a collection error in `tests/test_syntax/extensions/test_md_in_html.py`. It's a pytest warning, \"cannot collect test class 'TestSuite' because it has a `__init__` constructor\", and it comes from how that test file is set up, not from the regex. I didn't run the rest of the suite beyond the two runs above.\n\nI didn't add tests, per your instructions, and I didn't update the docs or changelog.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

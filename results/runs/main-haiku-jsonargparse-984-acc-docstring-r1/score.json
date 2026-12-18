@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-984-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 34.0,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 3,
+  "run_tests": 4
+ },
+ "cost_usd": 0.003961,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 14806,
+  "cache_read_tokens": 65280,
+  "output_tokens": 2913
+ },
+ "final_text": "`--print_config` now prints the config up to the level that was given when a required subcommand is missing, instead of failing with \"a subcommand is required\".\n\n**Change:** in `jsonargparse/_core.py`, `_parse_common` now passes `fail_no_subcommand=False` to `handle_subcommands` when a print-config was requested (checked with `_ActionPrintConfig.is_print_config_requested`, which walks up the parent chain). This skips the required-subcommand error, so:\n- No subcommand given: only the parent's config is printed, with `p: null` for the missing required argument.\n- Subcommand given but its own required nested subcommand missing: output stops at that level.\n\n**Test results:**\n- All `print_config` and `subcommand` tests pass (104 tests).\n- Two failures appear unrelated to this change, though I didn't confirm them on a clean checkout:\n  - `test_argcomplete.py::test_script_value_completion_after_space` fails because the expected `argcomplete.out` file is never created.\n  - `test_paths.py::test_path_fsspec_zipfile` fails with \"DID NOT RAISE TypeError\".\n- The run with `-k \"not argcomplete\"` stopped at the fsspec failure, so the rest of the suite has not been run in full.\n\nI did not add a regression test, since the task limits me to source edits. I also did not run the example from your report directly; it is not covered by an existing test I could find.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-scim2-notarget-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 17,
+ "seconds": 55.4,
+ "error": "",
+ "tool_calls": 27,
+ "tools_used": {
+  "edit_file": 8,
+  "grep": 6,
+  "read_file": 9,
+  "run_tests": 4
+ },
+ "cost_usd": 0.009697,
+ "tokens": {
+  "input_tokens": 36,
+  "cache_write_tokens": 24927,
+  "cache_read_tokens": 240866,
+  "output_tokens": 8337
+ },
+ "final_text": "An `add` through a filter that matches nothing now raises `NoTargetException` from `PatchOp.patch()`, and the resource is left unchanged. The full suite passes (1612 passed, 3 skipped). I didn't run the issue's snippet directly, since I only had pytest available; I traced the path through `patch()` instead.\n\n**The change**\n- `scim2_models/messages/patch_op.py`: in `_apply_add_replace`, an `add` whose path is a value selection matching nothing raises `NoTargetException` before anything is written. This covers both the filter-matches-nothing case and the unassigned-attribute case.\n- `scim2_models/path/path.py` and `scim2_models/path/access.py`: a small private `_selects_nothing` helper, exposed as `Path._selects_nothing(resource)`, which PatchOp uses for the check.\n\n**Decision for you to review**\n- `Path.set(..., is_add=True)` still silently returns False when the selection matches nothing. I left it that way on purpose. The existing test `test_adding_to_a_selection_that_matches_nothing_changes_nothing` asserts that no-op at the `Path` level, with a docstring citing Entra ID's behaviour. Since I was told not to edit tests, I put the raise in PatchOp, the layer the issue describes.\n- If you want `Path.set` to raise too, that test needs to change. Its docstring suggests the no-op is a deliberate compatibility choice, so that call belongs to you.",
+ "files_changed": [
+  "scim2_models/messages/patch_op.py",
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 30,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 2,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

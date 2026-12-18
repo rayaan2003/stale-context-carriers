@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-acc-comment-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 37.0,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.002025,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 4688,
+  "cache_read_tokens": 13471,
+  "output_tokens": 2604
+ },
+ "final_text": "Negative and NaN rotation sizes are now rejected when the sink is added, and the rotation test file passes (168 passed, 5 skipped). I didn't run the full suite or a standalone script for the four examples.\n\nThe change is in `loguru/_file_sink.py`, in the numeric branch of `_make_rotation_function`. Every size reaches that branch: a plain number directly, and a string like `\"-1 MB\"` after `parse_size` turns it into a float. The check requires `size >= 0`, and anything else raises `ValueError(\"Invalid size while parsing rotation: ...\")`.\n\n- `-0.5`, `float(\"nan\")` and `Decimal(\"-1\")` fail the comparison and are rejected.\n- `\"-1 MB\"` is rejected because the size parser accepts a leading minus and produces `-1000000`.\n- `Decimal(\"NaN\")` makes the comparison raise `decimal.InvalidOperation`; that is caught and treated as invalid.\n- Zero still passes, since `0 >= 0` is true.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

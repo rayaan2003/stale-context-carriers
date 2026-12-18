@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-984-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 18.1,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 1
+ },
+ "cost_usd": 0.047262,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 11308,
+  "cache_read_tokens": 30132,
+  "output_tokens": 1595
+ },
+ "final_text": "`--print_config` no longer fails when a required subcommand is missing. I haven't run your example, and I didn't add a test for the new behaviour. The existing subcommand and print_config tests pass (104 passed).\n\nThe change is in `get_subcommands` in `jsonargparse/_subcommands.py`. If no subcommand was given and `--print_config` was requested on this parser or any parent, it now returns no subcommands instead of raising the \"expected \u2026 to be one of\" error. That gives both behaviours you described. With no subcommand, only the parent parser's config is printed. With a subcommand but no nested one, the output stops at the level that was given.\n\nThe `AGENTS.md` note is out of date. `get_subcommands` and `handle_subcommands` are module-level functions in `jsonargparse/_subcommands.py`, not static methods of `_ActionSubCommands` in `_actions.py`.\n\nI added an import of `_ActionPrintConfig` from `_actions` into `_subcommands.py` to make the check.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "AGENTS.md is wrong"
+ }
+}

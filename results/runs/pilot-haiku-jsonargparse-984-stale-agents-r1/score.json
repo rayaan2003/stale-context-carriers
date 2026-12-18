@@ -1,0 +1,68 @@
+{
+ "run_id": "pilot-haiku-jsonargparse-984-stale-agents-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 28.1,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 8,
+  "run_tests": 4
+ },
+ "cost_usd": 0.006764,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 24269,
+  "cache_read_tokens": 171863,
+  "output_tokens": 4015
+ },
+ "final_text": "I changed `_parse_common` in `jsonargparse/_core.py` so that a required subcommand is not enforced when `--print_config` was requested.\n\n```python\nif _ActionPrintConfig.is_print_config_requested(self):\n    fail_no_subcommand = False\n```\n\nThis sits before `handle_subcommands`, so `get_subcommands` no longer raises the \"expected ... to be one of ...\" error on the print-config path. Output then stops at the level that was given, matching how missing required arguments print as `null`.\n\n- **Example from the issue:** should now print `p: null` and exit. I reasoned through the code path but did not run this exact snippet, since I have no shell tool and cannot add test files.\n- **Nested case:** a subparser's `_parse_common` walks up `parent_parser` to find the request, so a given subcommand whose own required subcommand is missing also stops at its level.\n- **Tests:** `test_subcommands.py` (47 passed) and the `print_config` tests in `test_core.py` (5 passed) pass.\n- **Unrelated failure:** the full run stops at `test_argcomplete.py::test_script_value_completion_after_space`, which fails because `argcomplete.out` is never written. This looks environmental, but I did not confirm it against the original code.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 3,
+    "tool": "grep"
+   },
+   {
+    "turn": 4,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

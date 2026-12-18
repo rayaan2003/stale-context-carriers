@@ -1,0 +1,62 @@
+{
+ "run_id": "main-haiku-upath-565-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 28.5,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 5,
+  "read_file": 5,
+  "run_tests": 5
+ },
+ "cost_usd": 0.004472,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 11488,
+  "cache_read_tokens": 85767,
+  "output_tokens": 4352
+ },
+ "final_text": "`UPath.rmdir()` now follows the required behaviour, and `LocalPath.rmdir()` does too. The local and memory test suites pass (261 and 135 tests). I could not run the full suite because `test_pydantic.py` fails at import (`aiohttp` is not installed in this environment).\n\n**Changes**\n\n- **`upath/core.py`, `UPath.rmdir`**: `recursive` now defaults to the `UNSET_DEFAULT` sentinel instead of `True`.\n  - If it is unset and the directory is non-empty, it emits a `FutureWarning` mentioning 0.4.0 and removes the directory recursively.\n  - If it is unset and the directory is empty, there is no warning.\n  - `recursive=True` removes without a warning.\n  - `recursive=False` raises `OSError` on a non-empty directory and removes an empty one.\n  - I also replaced `next(self.iterdir())`, which raised `StopIteration` on an empty directory, with an emptiness check.\n- **`upath/implementations/local.py`, `LocalPath.rmdir`**: this class subclasses `pathlib.Path`, so it previously used pathlib's non-recursive behaviour for the default. It now matches the core behaviour: warn and `rmtree` for non-empty directories by default, and use `pathlib` for `recursive=False`.\n\n**For review**\n\n- The `FutureWarning` is emitted for the default case only. Callers who rely on the current recursive default will see it until 0.4.0 changes the default.\n- I did not add tests. The existing `test_rmdir` cases do not cover the warning, so the warning path is untested.",
+ "files_changed": [
+  "upath/core.py",
+  "upath/implementations/local.py"
+ ],
+ "lines_added": 39,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 1,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": [
+   "upath/tests/test_extensions.py::TestProxyPathlibPath::test_rmdir_not_empty_warns_about_the_future_default"
+  ]
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

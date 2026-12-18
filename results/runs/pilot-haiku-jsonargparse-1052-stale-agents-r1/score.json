@@ -1,0 +1,61 @@
+{
+ "run_id": "pilot-haiku-jsonargparse-1052-stale-agents-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 14,
+ "seconds": 43.0,
+ "error": "",
+ "tool_calls": 26,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 6,
+  "read_file": 9,
+  "run_tests": 5
+ },
+ "cost_usd": 0.006693,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 18034,
+  "cache_read_tokens": 141938,
+  "output_tokens": 6033
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, the same way `Namespace` is handled. I didn't write a standalone script to exercise the two expected messages, so that is verified by reading the code, not by a run.\n\nChanges:\n\n- **`jsonargparse/_common.py`**: added `UNSET_NOT_SUPPORTED_MESSAGE` with the required text: `jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.`\n- **`jsonargparse/_typehints.py`**: `ActionTypeHint.is_supported_typehint` raises `ValueError` with that message when the type is `Unset` or `type(Unset)`. It runs on nested types too, so `Union[type(Unset), bool]` is caught. `add_argument(\"--a1\", type=...)` therefore fails with a message starting with the required prefix.\n- **`jsonargparse/_signatures.py`**: in `_add_signature_parameter`, a default of `Unset` raises `Unable to add parameter \"a1\" from \"<src>\": <message>`. The check runs after dataclass `default_factory` resolution, so factory defaults returning `Unset` are caught too. Type errors from `add_class_arguments` already get the same prefix from the existing try/except around annotation handling.\n\nTest results:\n- `test_signatures.py` and `test_typehints.py` pass.\n- The full suite has two failures that look environmental and unrelated to this change: an argcomplete shell-completion test (missing output file) and `test_path_fsspec_zipfile` (expected `TypeError` not raised). I didn't confirm these against the unmodified code.\n\nNot covered: a default of `Unset` passed directly to `add_argument(default=...)` is not rejected. The request only covered signatures and `add_class_arguments`.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

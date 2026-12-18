@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 43.4,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 1,
+  "read_file": 6,
+  "run_tests": 3
+ },
+ "cost_usd": 0.074581,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 15637,
+  "cache_read_tokens": 63470,
+  "output_tokens": 2910
+ },
+ "final_text": "`memoryview` now round-trips with its content, including when it's empty or nested in a container. I haven't run your snippet or any empty/nested/base85 case directly, and I didn't add tests.\n\n- **Tag:** `tags.MEMORYVIEW = \"py/memoryview\"` is added to `jsonpickle/tags.py` and to `RESERVED`.\n- **Encoding:** the pickler writes `{tags.MEMORYVIEW: <payload>}`. The payload is the memoryview's bytes, in the same form as a `bytearray` payload. That means base64 by default and base85 with `use_base85=True`.\n- **Decoding:** the unpickler reads either payload form and returns `memoryview(bytes)`.\n\nThe full suite passes except `tests/sklearn_test.py::test_decision_tree`, which fails with a numpy \"could not assign tuple of length 0 to structure with 10 fields\" error. It fails the same way with the memoryview encoding switched off, so it isn't caused by this change.\n\nTwo behaviours to be aware of. The encoder uses `tobytes()`, so a memoryview with a non-byte format or a multi-dimensional shape comes back as a flat byte view, not with its original format. The decoded memoryview is also backed by an immutable `bytes` object, so it is read-only.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

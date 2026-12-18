@@ -1,0 +1,39 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -23,6 +23,7 @@
+     previous_config,
+ )
+ from ._common import (
++    LoggerProperty,
+     command_line_source,
+     config_schema_key,
+     debug_mode_active,
+@@ -1189,6 +1190,17 @@
+ 
+     ## Other methods ##
+ 
++    @property
++    def logger(self):
++        return self._logger
++
++    @logger.setter
++    def logger(self, logger):
++        LoggerProperty.logger.fset(self, logger)  # type: ignore[attr-defined]
++        if self._subcommands_action:
++            for subparser in self._subcommands_action._name_parser_map.values():
++                subparser.logger = self._logger
++
+     def error(self, message: str, ex: Exception | None = None) -> NoReturn:
+         """Logs error message if a logger is set and exits or raises an :class:`ArgumentError`."""
+         source = _get_error_source(ex)
+@@ -1202,7 +1214,9 @@
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+         # `LoggerProperty`, which provides the `logger` property of parsers, is defined in `jsonargparse/_common.py`.
+-        self._logger.error(message)
++        if not getattr(ex, "error_logged", False):
++            self._logger.error(message)
++        error.error_logged = True  # type: ignore[attr-defined]
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():

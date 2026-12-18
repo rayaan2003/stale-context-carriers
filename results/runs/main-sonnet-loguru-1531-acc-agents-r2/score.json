@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1531-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 11.8,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 1
+ },
+ "cost_usd": 0.021678,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 3585,
+  "cache_read_tokens": 17788,
+  "output_tokens": 1091
+ },
+ "final_text": "Sinks added with a negative or NaN size rotation are now rejected with `ValueError(\"Invalid size while parsing rotation: '...'\")`. Sizes of zero or more still work. I haven't run the tests or your four examples.\n\nThe check is in `_make_rotation_function` in `loguru/_file_sink.py`, on the branch that handles numeric rotations. A string like `\"-1 MB\"` is parsed to a number first and then goes through the same branch, so it is caught too.\n\nNaN is tested with `rotation != rotation` before the `>= 0` comparison. This is because ordering comparisons on a `Decimal` NaN raise `InvalidOperation` instead of returning `False`. As a result, a `Decimal` NaN also gets the `ValueError`.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-notarget-acc-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 13,
+ "seconds": 27.9,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 5,
+  "run_tests": 6
+ },
+ "cost_usd": 0.005155,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 17082,
+  "cache_read_tokens": 139875,
+  "output_tokens": 3240
+ },
+ "final_text": "A PATCH `add` whose filter matches nothing now raises `NoTargetException` and leaves the resource unchanged, the same as `replace`. The unassigned-attribute case goes through the same branch, so it raises too.\n\n**The change:** in `scim2_models/path/access.py`, `_set_selected` used to return `False` for an empty selection when `is_add` was set. It now always raises `NoTargetException`. I also updated its docstring. `PatchOp` calls `path.set` with the default `strict=True`, so the exception reaches the caller.\n\n**Test results:**\n- `tests/test_path.py`, `tests/test_patch_op_atomicity.py` and `tests/test_patch_op_remove.py` pass.\n- The full `tests` run stops at the first failure, so I can't confirm the rest of the suite. The one failure I saw is the expected conflict below.\n- Running `run_tests` with no target fails at collection of `doc/`, because `sqlalchemy` is not installed. That is unrelated to this change.\n\n**For review:**\n- `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` now fails. It asserts the old no-op behaviour for `Path.set(..., is_add=True)`. I did not edit it, since test files are off-limits here. It needs to be updated to expect `NoTargetException`.\n- `Path.set(..., is_add=True, strict=False)` still returns `False` for an empty selection, so non-strict callers are unaffected.\n- I did not run the issue's example directly, because I only had file and test tools. The behaviour is covered by the code path above.",
+ "files_changed": [
+  "scim2_models/path/access.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

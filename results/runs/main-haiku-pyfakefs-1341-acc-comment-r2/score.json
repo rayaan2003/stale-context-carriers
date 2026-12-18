@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-acc-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 12,
+ "seconds": 27.6,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 8,
+  "run_tests": 4
+ },
+ "cost_usd": 0.005253,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 19190,
+  "cache_read_tokens": 114748,
+  "output_tokens": 3410
+ },
+ "final_text": "I fixed the root-user `EACCES` on rename by adding the missing root exemption to a parent-directory read check in `pyfakefs/fake_filesystem.py`.\n\n**The cause:** When resolving the parent directory of `dir/some_file`, the lookup (around line 1940) required `PERM_READ` on `dir` even for root. With `dir` at `0o700` and owned by another user, that check failed and raised `EACCES`. Other permission checks in the same file (`resolve` and `FakeFile.add_entry`/`remove_entry`) already skip the check for root.\n\n**The change:** The check is now `if not is_root() and not parent_obj.has_permission(helpers.PERM_READ):`. Non-root users still get `EACCES`.\n\n**Testing:**\n- `pyfakefs/tests/fake_os_test.py`: 544 passed, 547 skipped.\n- `pyfakefs/tests/fake_filesystem_test.py`: 284 passed, 7 skipped.\n- The full run and the `pyfakefs/tests` directory run both stop on an unrelated failure. Under pytest's own capture, `os.dup2` raises `EBADF` because the fake filesystem is active during the test run. I did not confirm this against the original code.\n- I did not add a regression test for the exact scenario in the report, since test files were off-limits.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

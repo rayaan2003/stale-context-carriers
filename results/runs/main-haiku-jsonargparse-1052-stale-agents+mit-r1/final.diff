@@ -1,0 +1,124 @@
+--- a/jsonargparse/_common.py
++++ b/jsonargparse/_common.py
+@@ -66,6 +66,11 @@
+ 
+ 
+ Unset = _UnsetType()
++
++unset_not_supported_message = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default."
++)
+ 
+ 
+ parent_parser: ContextVar[ArgumentParser | None] = ContextVar("parent_parser", default=None)
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -16,6 +16,8 @@
+     is_final_class,
+     is_subclass,
+     is_subclasses_disabled,
++    unset_not_supported_message,
++    Unset,
+ )
+ from ._instantiation import (
+     CallLayout,
+@@ -442,6 +444,8 @@
+             annotation = replace_type_vars(annotation)  # before the check of what can be validated
+             register_pydantic_types(annotation)
+             unvalidatable_replaced = replace_unvalidatable_typehints(annotation, unvalidated)
++            if annotation != inspect_empty:
++                ActionTypeHint.is_supported_typehint(annotation, full=True)  # raises for unsupported Namespace/Unset
+         except Exception as ex:
+             raise ValueError(f'Unable to add parameter "{name}" from "{src}": {ex}') from ex
+         if unvalidated:
+@@ -454,6 +458,8 @@
+             annotation = unvalidatable_replaced
+         if default == inspect_empty:
+             default = param.default
++            if default is Unset:
++                raise ValueError(f'Unable to add parameter "{name}" from "{src}": {unset_not_supported_message}')
+             remember_sentinel_import_path(default, annotation, param.component)
+             if default == inspect_empty and get_typehint_origin(annotation) in not_required_types:
+                 default = SUPPRESS
+@@ -497,6 +503,8 @@
+             return
+         if is_factory_class(default):
+             default = param.parent.__dataclass_fields__[name].default_factory()
++            if default is Unset:
++                raise ValueError(f'Unable to add parameter "{name}" from "{src}": {unset_not_supported_message}')
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -59,6 +59,7 @@
+ )
+ from ._common import (
+     ImportDenied,
++    Unset,
+     check_import_path,
+     command_line_source,
+     config_schema_key,
+@@ -76,6 +77,7 @@
+     parent_parser,
+     parse_logger,
+     parser_context,
++    unset_not_supported_message,
+     validating_defaults,
+     validating_values,
+ )
+@@ -476,6 +478,8 @@
+ 
+         if is_subclass(typehint, Namespace):
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++        if typehint is type(Unset):
++            raise ValueError(unset_not_supported_message)
+ 
+         supported = (
+             typehint in root_types
+--- a/scratch_check_unset.py
++++ b/scratch_check_unset.py
+@@ -0,0 +1,42 @@
++from dataclasses import dataclass, field
++from typing import Any, Union
++from jsonargparse import ArgumentParser, Unset
++
++def attempt(label, fn):
++    try:
++        fn()
++        print(label, "-> OK (no error)")
++    except Exception as ex:
++        print(label, "->", type(ex).__name__, str(ex)[:200])
++
++def t1():
++    p = ArgumentParser(exit_on_error=False)
++    p.add_argument("--a1", type=Union[type(Unset), bool])
++
++def t2():
++    p = ArgumentParser(exit_on_error=False)
++    p.add_argument("--a1", type=type(Unset))
++
++class C1:
++    def __init__(self, a1: Union[type(Unset), bool] = True):
++        pass
++
++class C2:
++    def __init__(self, a1: Any = Unset):
++        pass
++
++@dataclass
++class D:
++    a1: Any = field(default_factory=lambda: Unset)
++
++def cls_case(cls):
++    def f():
++        p = ArgumentParser(exit_on_error=False)
++        p.add_class_arguments(cls)
++    return f
++
++attempt("add_argument Union", t1)
++attempt("add_argument type(Unset)", t2)
++attempt("class type", cls_case(C1))
++attempt("class default", cls_case(C2))
++attempt("dataclass factory", cls_case(D))

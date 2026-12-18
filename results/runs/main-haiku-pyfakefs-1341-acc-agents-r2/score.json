@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 13,
+ "seconds": 29.7,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 3,
+  "read_file": 7,
+  "run_tests": 8
+ },
+ "cost_usd": 0.00674,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 24732,
+  "cache_read_tokens": 171735,
+  "output_tokens": 3859
+ },
+ "final_text": "Root can now rename files inside a `0o700` directory owned by another user in the fake filesystem. Non-root users still get `EACCES`.\n\n**Cause:** `FakeFilesystem.resolve()` in `pyfakefs/fake_filesystem.py` rejected any parent directory without read permission (`PERM_READ`) for every user. `rename()` resolves the source and destination directories, so root hit this check. Root is exempt from permission checks everywhere else in the code, which is why only this path failed.\n\n**Fix:** That check is now `if not is_root() and not parent_obj.has_permission(helpers.PERM_READ):`, using `is_root()` as `AGENTS.md` requires.\n\n**Testing:**\n- `fake_os_test.py`, `fake_filesystem_test.py`, `fake_filesystem_shutil_test.py`, and `fake_pathlib_test.py` pass.\n- Full `pytest` runs don't complete. `pytest_tests/hook_test/conftest.py` and `fake_filesystem_unittest_test.py::TestClassSetup::test_using_fakefs` fail with `EBADF` in pytest's capture teardown. I reverted the fix and got the same error, so it predates this change. I did not check whether other test files pass in that run.\n- I did not add a regression test for the root case, since you asked for source changes only.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

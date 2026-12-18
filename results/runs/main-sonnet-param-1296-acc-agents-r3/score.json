@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-param-1296-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 10.8,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 3
+ },
+ "cost_usd": 0.024462,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 3686,
+  "cache_read_tokens": 14028,
+  "output_tokens": 1382
+ },
+ "final_text": "I added a membership helper, `Selector._in_objects`, and switched the three membership checks over to it. I haven't run the tests or the NumPy example.\n\nThe helper walks the objects in order. It accepts an object that is the same by identity, or one that compares equal with `==`. If a comparison raises `TypeError` or `ValueError`, it skips that object and carries on, so a later match is still found.\n\nWhere it's used, in `param/parameters.py`:\n- **`Selector._ensure_value_is_in_objects`:** this is the `check_on_set=False` path. A new value is appended once, and a second set of the same value finds it by identity.\n- **`Selector._validate_value`:** this is the `check_on_set=True` path. A value that isn't among the objects still raises the usual `does not accept` error, not the comparison error.\n- **`ListSelector.compute_default`:** it adds only the objects that are missing.\n\nI left the `in self.objects` checks in `FileSelector.update` and `MultiFileSelector.update` as they are. Those objects are glob-matched file paths, so they can always be compared.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

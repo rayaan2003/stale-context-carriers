@@ -1,0 +1,41 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -254,13 +254,25 @@
+                 next_path_overwrite = None
+             segments.append(ChainSegment(path_bit, proto, extra_so))
+ 
+-        root_so = segments[0].storage_options
++        # options nested under a protocol name (e.g. ``memory={...}``) apply to
++        # that protocol's segment; flat options are applied afterwards and win.
++        # work on a copy so the caller's dict is never mutated
++        storage_options = dict(storage_options)
++        chain_protocols = {seg.protocol for seg in segments}
++        nested_so: dict[str, dict[str, Any]] = {}
++        for name in chain_protocols:
++            value = storage_options.get(name)
++            if isinstance(value, MutableMapping):
++                nested_so[name] = dict(value)
++                storage_options.pop(name)
++
++        flat_so = storage_options
+         for segment, proto_fo_so in zip_longest(
+             segments,
+             _iter_fileobject_protocol_options(
+                 path_bit if segments else None,
+                 protocol or "",
+-                storage_options,
++                flat_so,
+             ),
+         ):
+             t_fo, t_proto, t_so = proto_fo_so or (None, "", {})
+@@ -276,8 +288,8 @@
+                     raise ValueError(
+                         f"protocol {proto!r} collides with target_protocol {t_proto!r}"
+                     )
+-                # update the storage_options
+-                segment.storage_options.update(root_so.pop(proto, {}))
++                # update the storage_options: url, then nested, then flat
++                segment.storage_options.update(nested_so.get(proto, {}))
+                 segment.storage_options.update(t_so)
+ 
+         return segments

@@ -1,0 +1,48 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5439,7 +5439,9 @@
+         value: Any
+             The value to assign to the attribute.
+ 
+-        The derived parameter lists on ``_param__private`` (``params_to_deepcopy``, ``params_to_ref``, ``params_with_default_factory``) are rebuilt on next use once they are set to an empty list.
++        When a Parameter inherited from a superclass is copied onto this
++        class, the cached parameters of this class and of all its
++        subclasses are invalidated so they get rebuilt on next use.
+         """
+         # Find out if there's a Parameter called attribute_name as a
+         # class attribute of this class - if not, parameter is None.
+@@ -5450,6 +5452,9 @@
+                 parameter = copy.copy(parameter)
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
++                # The class and its subclasses may have cached the
++                # superclass Parameter; invalidate those caches.
++                mcs._invalidate_params_cache()
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:
+@@ -5457,6 +5462,24 @@
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++
++    def _invalidate_params_cache(mcs) -> None:
++        """Clear the cached parameters of this class and all its subclasses."""
++        seen = set()
++        stack = [mcs]
++        while stack:
++            cls = stack.pop()
++            if cls in seen:
++                continue
++            seen.add(cls)
++            ns = cls.__dict__.get('_param__private')
++            private = ns.class_ns if isinstance(ns, _PrivateNS) else None
++            if private is not None:
++                private.params = {}
++                private.params_to_deepcopy = None
++                private.params_to_ref = None
++                private.params_with_default_factory = None
++            stack.extend(type.__subclasses__(cls))
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

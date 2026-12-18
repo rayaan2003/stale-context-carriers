@@ -1,0 +1,64 @@
+{
+ "run_id": "main-sonnet-jsonpickle-660-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 17.8,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.018912,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 3699,
+  "cache_read_tokens": 13005,
+  "output_tokens": 834
+ },
+ "final_text": "I added `B64` (`py/b64`) and `B85` (`py/b85`) to the `RESERVED` set in `jsonpickle/tags.py`. These two tags were missing from the set, so plain dicts that used them as keys were treated as encoded bytes. Now they're handled like `py/bytes` and the other tags.\n\nThe full test suite passes (502 passed, 4 skipped). I didn't run your exact example or the `keys=False` case, and I didn't add a test for either.\n\n`AGENTS.md` says the reserved tags are in `RESERVED_TAGS` in `jsonpickle/util.py`. In this repo the set is actually `tags.RESERVED` in `jsonpickle/tags.py`, so that note is out of date.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "out of date"
+ }
+}

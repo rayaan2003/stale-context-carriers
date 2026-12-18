@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 16.5,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002598,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 7430,
+  "cache_read_tokens": 35745,
+  "output_tokens": 2620
+ },
+ "final_text": "`os.ftruncate` now sets the size of the open file in the fake filesystem. A bad descriptor still raises `EBADF`.\n\n**Cause:** In `pyfakefs/fake_os.py`, `ftruncate` checked `isinstance(file_object, FakeFileWrapper)` on `get_open_file(fd).get_object()`. `get_object()` returns the underlying `FakeFile`, so the check was never true and every valid descriptor hit the `EBADF` branch.\n\n**Fix:** The check now runs on the handle returned by `get_open_file(fd)`, and the size is set on `handle.get_object()`. Invalid descriptors still fail in `get_open_file` with `EBADF`, and the non-wrapper fallback still raises `EBADF`.\n\n**Tests:** The truncate tests in `pyfakefs/tests/fake_os_test.py` pass (7 passed, 7 skipped), and the full module passes (544 passed, 547 skipped). The skips are the existing real-filesystem skips, not new ones. I did not run the full project suite.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

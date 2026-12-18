@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 27.3,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 8,
+  "run_tests": 4
+ },
+ "cost_usd": 0.006421,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 24279,
+  "cache_read_tokens": 158800,
+  "output_tokens": 3592
+ },
+ "final_text": "Root can now rename files inside a `0o700` directory owned by another user in the fake filesystem. Non-root users still get `EACCES`.\n\n**Cause:** `rename` calls `lresolve()` on the source path. In `pyfakefs/fake_filesystem.py`, `lresolve` checked read permission on the parent directory without the root exemption that the other checks in this file use. Root was therefore refused on a directory it doesn't own.\n\n**Fix:** In `lresolve`, the parent read-permission check now only runs for non-root users, as `if not helpers.is_root() and not parent_obj.has_permission(helpers.PERM_READ)`.\n\n**Tests:** `fake_os_test.py` (rename subset, then the full file), and `fake_filesystem_test.py` all pass. The full-suite run crashed inside pytest's own plugin hooks, because pyfakefs patches the filesystem during the run. I did not add a test for the root case. Many root-specific tests are skipped when the suite runs as non-root, so the root path is only partly covered here.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

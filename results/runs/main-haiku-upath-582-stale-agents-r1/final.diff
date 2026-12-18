@@ -1,0 +1,74 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import re
++import warnings
+ from collections import ChainMap
+ from pathlib import PurePath
+ from typing import TYPE_CHECKING
+@@ -26,6 +27,12 @@
+ 
+ # Matches data URIs
+ _DATA_URI_RE = re.compile(r"^data:[^,]*,")
++
++# Matches protocol-prefixed strings with a relative (rootless) path,
++# e.g. "file:path/to/file.txt"
++_RELATIVE_URI_RE = re.compile(
++    r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![:/])(?P<path>.+)"
++)
+ 
+ 
+ def _match_protocol(pth: str) -> str:
+@@ -74,6 +81,29 @@
+             o1 = o1.__name__
+ 
+     return o0 == o1
++
++
++def _warn_relative_uri(pth: str) -> None:
++    """warn about `protocol:relative/path` strings for known protocols
++
++    Such strings are interpreted as local paths (protocol ""), which is
++    rarely what the user intended.
++    """
++    if _match_protocol(pth):
++        return
++    m = _RELATIVE_URI_RE.match(pth)
++    if m is None:
++        return
++    protocol = m.group("protocol")
++    if protocol in _fsspec_registry_map:
++        warnings.warn(
++            f"UPath({pth!r}) is interpreted as a local path, because it is"
++            f" a uri with a relative path. Use an absolute uri"
++            f" (e.g. {protocol}:///{m.group('path')}) or pass"
++            f" protocol={protocol!r} explicitly to silence this warning.",
++            RuntimeWarning,
++            stacklevel=3,
++        )
+ 
+ 
+ def get_upath_protocol(
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -38,6 +38,7 @@
+ from upath._flavour import upath_urijoin
+ from upath._info import UPathInfo
+ from upath._protocol import compatible_protocol
++from upath._protocol import _warn_relative_uri
+ from upath._protocol import get_upath_protocol
+ from upath._stat import UPathStatResult
+ from upath.registry import _get_implementation_protocols
+@@ -451,6 +452,10 @@
+                 stacklevel=2,
+             )
+             protocol = storage_options.pop("scheme")
++
++        # warn about uris with a known protocol and a relative path
++        if protocol is None and args and isinstance(args[0], str):
++            _warn_relative_uri(args[0])
+ 
+         # determine the protocol
+         try:

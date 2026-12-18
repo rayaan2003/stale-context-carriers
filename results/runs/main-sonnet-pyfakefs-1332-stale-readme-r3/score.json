@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1332-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 4,
+ "seconds": 9.4,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1
+ },
+ "cost_usd": 0.011921,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 1291,
+  "cache_read_tokens": 8534,
+  "output_tokens": 782
+ },
+ "final_text": "I fixed `os.ftruncate` in `pyfakefs/fake_os.py`. I haven't run the tests, including the existing `ftruncate` ones in `fake_os_test.py`.\n\n`ftruncate` looks up the open file with `get_open_file(fd).get_object()`, which returns a `FakeFile`. The code then checked `isinstance(file_object, FakeFileWrapper)`. That check never passed, so every valid descriptor ended up in the `EBADF` branch. I changed the check to `FakeFile`, so it now sets the file's size to `length`.\n\nA descriptor that isn't open still raises `EBADF`, because `get_open_file` raises it.\n\nI left the `FakeFileWrapper` import in place. I didn't check whether anything else in the file still uses it.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

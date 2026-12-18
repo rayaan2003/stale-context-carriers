@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1504-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 34.4,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001686,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 4245,
+  "cache_read_tokens": 14126,
+  "output_tokens": 2024
+ },
+ "final_text": "Oversized durations like `\"1e14s\"`, `\"1e20s\"` and `\"1e309s\"` now raise `ValueError: Duration out of range while parsing duration: '<string>'` for both `rotation` and `retention`, instead of an `OverflowError`.\n\nThe change is in `parse_duration` in `loguru/_string_parsers.py`. The overflow came from the final `datetime.timedelta(seconds=...)` call, which fails for values beyond about 999,999,999 days, or for infinity from `\"1e309s\"`. I wrapped that call so `OverflowError` is re-raised as the `ValueError` with the message you specified. The message uses the original input string, before whitespace stripping. I also updated the docstring's `Raises` section.\n\nThe existing duration, rotation and retention tests pass (234 passed, 5 skipped). I did not add a test for the new error path, and I did not execute the three example strings directly, so that case is covered by reasoning rather than a run.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 10,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

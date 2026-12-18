@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-upath-567-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-567",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 10,
+ "seconds": 41.4,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 3,
+  "run_tests": 5
+ },
+ "cost_usd": 0.007573,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 17360,
+  "cache_read_tokens": 115461,
+  "output_tokens": 8493
+ },
+ "final_text": "I changed `FSSpecChainParser.unchain` in `upath/_chain.py` so options nested under a protocol name are applied to that protocol's segment. I haven't run the issue's examples directly, because I only have pytest available and no way to execute ad-hoc Python. I traced them through the code by hand instead.\n\n**What changed**\n- `unchain` now splits `storage_options` into two groups. Any key that names a protocol in the chain and maps to a dict becomes that protocol's nested options. Everything else is a flat option.\n- Each segment's options are merged in this order: options parsed from the URL, then the nested options for its protocol, then the flat options. This makes flat options win over nested ones, as the issue requires.\n- Nested options apply to every segment in the chain, not only the outermost one. The `zip://...::memory://` example needs this to give `{\"key\": \"value\"}` to the memory segment.\n- The caller's dict is not mutated. The split builds new dicts and the nested values are copied.\n- I added `from collections.abc import Mapping` for the type check.\n\n**Tests**\n- `upath/tests/test_chain.py`: 15 passed.\n- `upath/tests/test_core.py`: 399 passed, 3 skipped, 1 xfailed.\n- `upath/tests/test_pydantic.py` fails at collection because `aiohttp` is not installed in this environment. That is unrelated to this change.\n\n**For review**\n- Only the top-level `storage_options` are split. Nested dicts inside the `target_options` structure used for chained targets are passed through unchanged, as before.\n- The protocol names used for splitting come from the parsed URL segments. A nested key naming a target protocol that appears only in the `target_*` structure would not be split out.",
+ "files_changed": [
+  "upath/_chain.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 17,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

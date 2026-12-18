@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 21,
+ "seconds": 63.2,
+ "error": "",
+ "tool_calls": 28,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 6,
+  "read_file": 10,
+  "run_tests": 5
+ },
+ "cost_usd": 0.009159,
+ "tokens": {
+  "input_tokens": 44,
+  "cache_write_tokens": 19007,
+  "cache_read_tokens": 271877,
+  "output_tokens": 8119
+ },
+ "final_text": "I added the two rejections for `jsonargparse.Unset`, but I could not run the new scenarios directly. I can only run the existing test suite here, and I did not add tests, per the instructions.\n\n**Changes**\n\n- **`jsonargparse/_typehints.py`**\n  - Added `unset_not_supported_msg` with the exact wording from the spec.\n  - `ActionTypeHint.is_supported_typehint` now raises that message when the type is `type(Unset)`, next to the existing `Namespace` check. This covers `add_argument(type=Union[type(Unset), bool])`, since the Union args are checked recursively.\n  - Added `has_unset_typehint()`, which walks `__args__` to find `Unset` nested inside a annotation.\n- **`jsonargparse/_signatures.py`**\n  - In `_add_signature_parameter`, after the dataclass `default_factory` is resolved, it raises `Unable to add parameter \"<name>\" from \"<src>\": jsonargparse.Unset is only intended ...` when the default is `Unset` or the annotation contains `Unset`.\n  - Because the check runs after `default_factory` is called, dataclass fields whose factory returns `Unset` are caught too.\n\n**Test results**\n\n- `test_signatures.py`, `test_typehints.py`, and `test_core.py` pass.\n- The full run stops at one failure in `test_argcomplete.py::test_script_value_completion_after_space`, which fails because a subprocess never writes its output file. It is unrelated to type hints, but I did not confirm it fails on the untouched repo.\n\n**For the reviewer**\n\n- The `add_argument` path raises the message without the \"Unable to add parameter\" prefix, as the spec asks. Only the class path adds that prefix.\n- `has_unset_typehint` is a conservative walk over `__args__`. Literal values that happen to be `Unset` would be missed, but `Unset` is not a sensible Literal value anyway.",
+ "files_changed": [
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

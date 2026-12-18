@@ -1,0 +1,67 @@
+{
+ "run_id": "main-sonnet-loguru-1573-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1573",
+ "repo": "loguru",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 11.2,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 1
+ },
+ "cost_usd": 0.015011,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 1847,
+  "cache_read_tokens": 20043,
+  "output_tokens": 836
+ },
+ "final_text": "I fixed `parse_time` in `loguru/_string_parsers.py` so a 12-hour time with no space before AM/PM parses like the spaced form. I haven't run the tests or tried your examples.\n\nYour input already passed the regex check at the top of the function. It failed later, because the `%I %p` style formats need whitespace before AM/PM. I added one line before the format loop that rewrites whatever whitespace precedes a trailing `am`/`pm` (none, one space or several) as a single space. So `\"5pm\"`, `\"12am\"`, `\"1:30pm\"`, `\"11:04:05pm\"`, `\"11:04:05.6PM\"` and `\"12  am\"` should all go through the existing formats.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 238,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   },
+   {
+    "turn": 2,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

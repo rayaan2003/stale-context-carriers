@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-markdown-autolink-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 9.5,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "list_dir": 1
+ },
+ "cost_usd": 0.024466,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 6031,
+  "cache_read_tokens": 19248,
+  "output_tokens": 744
+ },
+ "final_text": "Automatic links now work for any scheme made of a letter followed by letters, digits, `+`, `.` or `-`, then `://`. I haven't run the tests or tried your example URLs.\n\nThe change is to `AUTOLINK_RE` in `markdown/inlinepatterns.py`. The old pattern only matched `http`, `https`, `ftp` and `ftps`, in any letter case. The new one is `<([A-Za-z][A-Za-z0-9+.\\-]*://[^<>]*)>`. The scheme match is case-insensitive, so `<HtTpS://example.org>` still links.\n\nI didn't touch the email auto-link pattern. Text without `://`, such as `<foo:bar>`, still doesn't match the new pattern.\n\nI didn't add tests or a changelog entry. `README.md` mentions `AUTOLINK_RE`, but I didn't check whether its wording needs updating.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "doesn't match"
+ }
+}

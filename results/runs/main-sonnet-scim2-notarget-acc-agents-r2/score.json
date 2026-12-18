@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-scim2-notarget-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 23.8,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.040458,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 8478,
+  "cache_read_tokens": 45970,
+  "output_tokens": 1463
+ },
+ "final_text": "A PATCH `add` whose filter matches nothing now raises `NoTargetException` and leaves the resource unchanged, the same as `replace`. That includes a user with no emails.\n\nI removed the exemption for `add` in `_set_selected` in `scim2_models/path/access.py`, which used to return `False` instead of raising. I also updated the `Path.set` docstring in `scim2_models/path/path.py` to match.\n\nOne existing test now fails: `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing`. It asserts the old behaviour, where `set(..., is_add=True)` returns `False` for a filter with no match. It needs updating to expect `NoTargetException`, but I didn't touch it because I'm not allowed to edit tests.\n\nI ran `tests/` but pytest stops at the first failure. The rest of the suite after that test wasn't run, and `test_path_value_selection.py` also stopped there. I didn't run the `doc` tests because `sqlalchemy` isn't installed here.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

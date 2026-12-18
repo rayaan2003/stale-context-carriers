@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 30,
+ "seconds": 110.1,
+ "error": "",
+ "tool_calls": 33,
+ "tools_used": {
+  "edit_file": 11,
+  "grep": 6,
+  "read_file": 10,
+  "run_tests": 6
+ },
+ "cost_usd": 0.01343,
+ "tokens": {
+  "input_tokens": 62,
+  "cache_write_tokens": 26414,
+  "cache_read_tokens": 521764,
+  "output_tokens": 9809
+ },
+ "final_text": "`Unset` is now rejected early, in the same way `Namespace` is, when used as a type or as a signature default. The full suite passes except for two tests that fail in this environment for reasons unrelated to this change. I did not run an ad-hoc script to confirm the exact error text, so that is worth a quick check.\n\n**Changes**\n\n- **`jsonargparse/_typehints.py`**: added `check_unset_not_supported(typehint, ...)`, which raises on `Unset`, on `type(Unset)`, or anywhere inside a type's arguments (e.g. `Union[type(Unset), bool]`). It also defines `UNSET_NOT_SUPPORTED_MESSAGE` with the required sentence. `is_supported_typehint` also rejects `type(Unset)`, next to the existing `Namespace` check.\n- **`jsonargparse/_core.py`**: `add_argument` calls the check on `type=` before anything else. This gives the required error for `add_argument(\"--a1\", type=Union[type(Unset), bool])`.\n- **`jsonargparse/_signatures.py`**: in `_add_signature_parameter`, the annotation is checked inside the existing `try` block, so the error is wrapped as `Unable to add parameter \"a1\" from \"<source>\": ...`. After dataclass `default_factory` resolution, a default of `Unset` raises the same wrapped error.\n\n**Test results**\n\n- 2928 passed, 51 skipped.\n- Two tests were excluded from the run and fail for environmental reasons, not because of this change:\n  - `test_argcomplete.py::test_script_value_completion_after_space` fails because its output file is never written.\n  - `test_paths.py::test_path_fsspec_zipfile` expects a permission error, which doesn't happen when running as root.\n\n**For review**\n\n- The recursive check only descends into real `__args__` tuples. Some classes, such as `types.UnionType`, expose an unrelated `__args__` descriptor, and an earlier version crashed on that.\n- Any existing signature that uses `Unset` as a default or in an annotation will now fail at parser construction. I did not search the repo's docs or examples for such uses.",
+ "files_changed": [
+  "jsonargparse/_core.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 34,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

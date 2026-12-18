@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-cursor-none-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 15.6,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001473,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 3674,
+  "cache_read_tokens": 26774,
+  "output_tokens": 1488
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor` with the same `invalidCursor` error it uses for disallowed characters.\n\nThe change is in `scim2_models/messages/list_response.py`: the cursor regex quantifier went from `*` to `+`, and the validator docstring now explains why empty is rejected. `None` is still accepted, so an absent cursor is unaffected.\n\nI left `SearchRequest.cursor` alone. Its exception text says an empty cursor is how a client requests the first page, so rejecting it there would break valid requests. If you want consistency across both, that is a separate decision.\n\nThe `tests/` directory passes (1999 passed, 3 skipped). Running the full suite fails at collection of `doc/conftest.py` because `sqlalchemy` is not installed in this environment. I did not add a test for the empty-cursor case; you may want one next to the existing invalid-cursor test in `tests/test_list_response.py`.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

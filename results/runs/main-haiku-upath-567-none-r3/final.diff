@@ -1,0 +1,53 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -5,6 +5,7 @@
+ from collections import defaultdict
+ from collections import deque
+ from collections.abc import Iterator
++from collections.abc import Mapping
+ from collections.abc import MutableMapping
+ from collections.abc import Sequence
+ from collections.abc import Set
+@@ -211,8 +212,8 @@
+                 )
+             storage_options = _deprecated_storage_options
+             protocol = protocol or storage_options.get("protocol")
+-        if storage_options is None:
+-            storage_options = {}
++        # copy to avoid mutating the caller's dict
++        storage_options = dict(storage_options or {})
+ 
+         segments: list[ChainSegment] = []
+         path_bit: str | None
+@@ -254,6 +255,15 @@
+                 next_path_overwrite = None
+             segments.append(ChainSegment(path_bit, proto, extra_so))
+ 
++        # options nested under a protocol name (e.g. ``memory={"key": "value"}``)
++        # apply to the segment of that protocol; flat options take precedence
++        protocol_so: dict[str, dict[str, Any]] = {}
++        for name in {seg.protocol for seg in segments}:
++            if name in storage_options and isinstance(
++                storage_options[name], Mapping
++            ):
++                protocol_so[name] = dict(storage_options.pop(name))
++
+         root_so = segments[0].storage_options
+         for segment, proto_fo_so in zip_longest(
+             segments,
+@@ -268,6 +278,7 @@
+                 if next_path_overwrite is not None:
+                     t_fo = next_path_overwrite
+                     next_path_overwrite = None
++                t_so = {**protocol_so.get(t_proto, {}), **t_so}
+                 segments.append(ChainSegment(t_fo, t_proto, t_so))
+             else:
+                 proto = segment.protocol
+@@ -278,6 +289,7 @@
+                     )
+                 # update the storage_options
+                 segment.storage_options.update(root_so.pop(proto, {}))
++                segment.storage_options.update(protocol_so.get(proto, {}))
+                 segment.storage_options.update(t_so)
+ 
+         return segments

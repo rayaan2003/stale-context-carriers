@@ -1,0 +1,37 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5449,6 +5449,9 @@
+                 parameter.owner = t.cast("t.Any", mcs)
+                 # The derived parameter lists on `_param__private` (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`) are rebuilt on next use once they are set to an empty list.
+                 type.__setattr__(mcs, attribute_name, parameter)
++                # A new Parameter now shadows the inherited one on this
++                # class and its subclasses, so cached params() are stale.
++                mcs._invalidate_param_caches()
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:
+@@ -5456,6 +5459,24 @@
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++                mcs._invalidate_param_caches()
++
++    def _invalidate_param_caches(mcs):
++        """
++        Clear the cached class parameters of this class and all of its
++        subclasses, so that they are recomputed on next access.
++        """
++        seen = set()
++        stack = [mcs]
++        while stack:
++            cls = stack.pop()
++            if cls in seen:
++                continue
++            seen.add(cls)
++            private = getattr(cls, '_param__private', None)
++            if private is not None and private.params:
++                private.params.clear()
++            stack.extend(cls.__subclasses__())
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

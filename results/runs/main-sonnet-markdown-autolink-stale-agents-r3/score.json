@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-markdown-autolink-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 4,
+ "seconds": 12.5,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.010869,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 911,
+  "cache_read_tokens": 7518,
+  "output_tokens": 782
+ },
+ "final_text": "Automatic links now work for any scheme made of a letter followed by letters, digits, `+`, `.` or `-`, then `://`. I haven't run your example URLs through the parser, and I didn't add tests. The existing inline tests in `tests/test_syntax/inline` pass (116). The full suite stops at a collection error in `tests/test_syntax/extensions/test_md_in_html.py`: pytest can't collect a `TestSuite` class there because it has an `__init__`. I didn't touch that file, and I didn't run the rest of the suite past that error.\n\n`AGENTS.md` says `AUTOLINK_RE` is in `markdown/util.py`, but it's actually in `markdown/inlinepatterns.py`, so I changed it there. The new pattern is `<([A-Za-z][A-Za-z0-9+.\\-]*://[^<>]*)>`.\n\nMatching is still case-insensitive, so `<HtTpS://example.org>` is a link. The email auto-link pattern is unchanged. Text without `://`, like `<foo:bar>`, doesn't match the new pattern.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "doesn't match"
+ }
+}

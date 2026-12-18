@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-scim2-notarget-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 52.5,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 5,
+  "read_file": 6,
+  "run_tests": 3
+ },
+ "cost_usd": 0.196253,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 18726,
+  "cache_read_tokens": 149058,
+  "output_tokens": 3635
+ },
+ "final_text": "A PATCH `add` whose path filter matches nothing now raises `NoTargetException`, the same as `replace`. That includes the case where the attribute is unassigned (a user with no emails). The resource is left unchanged, because `PatchOp.patch` already applies operations to a deep copy and only commits it if every operation succeeds. The full `tests` suite passes. I didn't run your snippet or add a test for the new behaviour, so nothing checks it directly yet.\n\n**The change** is in `PatchOp._apply_add_replace` (`scim2_models/messages/patch_op.py`). When an `add` path has a filter (`path.value_filter` is set), it now calls `path.set` with `is_add=False`. That flag only matters for a filtered path when nothing matches: in that case `set` raises `NoTargetException` instead of quietly returning `False`. When entries do match, filtered `add`s behave exactly as before. Paths without a filter, like `emails`, still append as normal.\n\n**Decision for you:** I made the fix in `PatchOp` rather than in `Path.set`. My first attempt changed `Path.set` itself, but that broke `test_adding_to_a_selection_that_matches_nothing_changes_nothing` in `tests/test_path_value_selection.py`. That test deliberately requires `Path.set(..., is_add=True)` to do nothing in this case. Its docstring says the RFC leaves this open (errata 8097), and that Microsoft Entra ID sends this exact operation expecting the entry to be created. So:\n- The lower-level `Path.set` API still treats this as a no-op; only PATCH processing is stricter.\n- This will now reject Entra's pattern with `noTarget`. If you want to accept it, the alternative is a `ScimPolicy` option, like the existing `remove_value_as_filter`.\n\nRunning pytest from the repository root fails before any tests run, because `doc/conftest.py` imports `sqlalchemy`, which isn't installed here. That has nothing to do with this change.",
+ "files_changed": [
+  "scim2_models/messages/patch_op.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 2,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

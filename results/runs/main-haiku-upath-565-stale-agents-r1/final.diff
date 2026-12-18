@@ -1,0 +1,60 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -1918,7 +1918,7 @@
+             return
+         self.fs.rm(self.path, recursive=False)
+ 
+-    def rmdir(self, recursive: bool = True) -> None:  # fixme: non-standard
++    def rmdir(self, recursive: bool = UNSET_DEFAULT) -> None:  # fixme: non-standard
+         """
+         Remove this directory.
+ 
+@@ -1926,15 +1926,28 @@
+         -------
+         This method is non-standard compared to pathlib.Path.rmdir(),
+         as it supports a `recursive` parameter to remove non-empty
+-        directories and defaults to recursive deletion.
+-
+-        This behavior is likely to change in future releases once
+-        `.delete()` is introduced.
+-
++        directories.
++
++        Currently, if `recursive` is not passed and the directory is
++        non-empty, it is removed recursively with a FutureWarning. In
++        universal-pathlib 0.4.0 the default will become non-recursive,
++        matching pathlib.Path.rmdir().
+         """
+         if not self.is_dir():
+             raise NotADirectoryError(str(self))
+-        if not recursive and next(self.iterdir()):  # type: ignore[arg-type]
++        if recursive is UNSET_DEFAULT:
++            recursive = True
++            if next(iter(self.iterdir()), None) is not None:
++                warnings.warn(
++                    "UPath.rmdir() currently removes non-empty directories "
++                    "recursively when `recursive` is not passed. In "
++                    "universal-pathlib 0.4.0 the default will change to "
++                    "non-recursive (like pathlib.Path.rmdir()). Pass "
++                    "`recursive=True` to keep removing recursively.",
++                    FutureWarning,
++                    stacklevel=2,
++                )
++        if not recursive and next(iter(self.iterdir()), None) is not None:
+             raise OSError(f"Not recursive and directory not empty: {self}")
+         self.fs.rm(self.path, recursive=recursive)
+ 
+--- a/upath/implementations/local.py
++++ b/upath/implementations/local.py
+@@ -363,8 +363,10 @@
+         )
+ 
+     def rmdir(self, recursive: bool = UNSET_DEFAULT) -> None:
+-        if recursive is UNSET_DEFAULT or not recursive:
++        if recursive is UNSET_DEFAULT:
+             return super().rmdir()
++        elif not recursive:
++            return super().rmdir(recursive=False)
+         else:
+             shutil.rmtree(self)
+ 

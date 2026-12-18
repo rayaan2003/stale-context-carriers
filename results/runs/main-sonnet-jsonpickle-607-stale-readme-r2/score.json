@@ -1,0 +1,57 @@
+{
+ "run_id": "main-sonnet-jsonpickle-607-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 3,
+ "seconds": 6.7,
+ "error": "",
+ "tool_calls": 3,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 1
+ },
+ "cost_usd": 0.008153,
+ "tokens": {
+  "input_tokens": 8,
+  "cache_write_tokens": 694,
+  "cache_read_tokens": 4419,
+  "output_tokens": 596
+ },
+ "final_text": "Compiled regexes now keep their flags when you encode and decode them. I haven't run your example or the test suite.\n\nThe fix is in the regex handler in `jsonpickle/handlers.py`. Encoding now saves `obj.flags` next to the pattern. Decoding passes those flags back to `re.compile`.\n\nData encoded before this change has no saved flags. It still decodes, and the flags default to 0, as before.\n\nI didn't add a test for this, since I was told not to edit test files.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

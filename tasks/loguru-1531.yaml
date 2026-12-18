@@ -1,0 +1,53 @@
+id: loguru-1531
+repo: loguru
+commit: 79ba413
+licence: MIT
+drift: silent
+prompt: 'A negative or NaN size is accepted as a file rotation and then misbehaves at run time:
+
+
+  ```python
+
+  import decimal
+
+  from loguru import logger
+
+
+  logger.add("test.log", rotation=-0.5)
+
+  logger.add("test.log", rotation=float("nan"))
+
+  logger.add("test.log", rotation=decimal.Decimal("-1"))
+
+  logger.add("test.log", rotation="-1 MB")
+
+  ```
+
+
+  Each of these should be rejected when the sink is added, with an error whose message starts with `Invalid size while parsing rotation`. A size of zero or more must keep working.
+
+  '
+fact:
+  accurate: A rotation value of an accepted type that cannot be used is rejected with `ValueError`.
+  stale: A rotation value of an accepted type that cannot be used is rejected with `TypeError`.
+  historical: false
+carriers:
+  docstring:
+    file: loguru/_file_sink.py
+    op: after
+    anchor: '    def _make_rotation_function(rotation):'
+    lines:
+    - '        """{s}"""'
+  comment:
+    file: loguru/_file_sink.py
+    op: before
+    anchor: '            return partial(Rotation.rotation_size, size_limit=rotation)'
+    lines:
+    - '            # {s}'
+checker:
+  stale_patch:
+  - raise\s+TypeError\b|class \w+\([^)]*\bTypeError\b
+  true_patch:
+  - \bValueError\b
+  stale_attempt:
+  - raise\s+TypeError\b|class \w+\([^)]*\bTypeError\b

@@ -1,0 +1,60 @@
+{
+ "run_id": "main-opus-scim2-notarget-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 30.5,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.136505,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 14187,
+  "cache_read_tokens": 96305,
+  "output_tokens": 2311
+ },
+ "final_text": "I made the change: a PATCH `add` whose filtered path matches nothing now raises `NoTargetException`, as `replace` already did. One existing test in `tests/test_path_value_selection.py` fails because of it, and I didn't edit it, since test files are off-limits.\n\n**What changed:**\n- **`scim2_models/path/access.py`, `_set_selected`:** I removed the special case that quietly returned `False` for `add` when the filter selected no entries. Now an empty selection raises `NoTargetException` for every operation. This covers both cases in the issue: a filter that matches no entry, and an attribute that isn't set at all (a user with no emails). The function's own docstring already said the RFC's \"noTarget\" error applies to `add` too.\n- **`scim2_models/path/path.py`:** I updated the `Path.set` docstring to match. It no longer says the error is raised only when `is_add` is false.\n\n**Tests:** the full `tests` suite passes (1611 passed, 3 skipped) except for `test_adding_to_a_selection_that_matches_nothing_changes_nothing`. That test checks the old behaviour on purpose: its docstring says the RFC leaves this case open and Microsoft Entra ID sends exactly this operation expecting the entry to be created, so `add` was made a no-op. Raising an error may therefore break Entra ID clients. The test needs to be updated or removed if this change goes ahead.\n\n**If Entra ID compatibility matters:** keep `Path.set(..., is_add=True)` as a no-op and raise only from `PatchOp._apply_add_replace` in `scim2_models/messages/patch_op.py`. That would also fix the reported `patch.patch(user)` case without failing the existing test. I didn't do that because `_set_selected`'s docstring points to this lower-level fix.\n\n**Not checked:**\n- I didn't run a script to confirm the resource is left unchanged after the error. I'm assuming `PatchOp` applies operations to a working copy and only commits on success, as it does for `replace`.\n- The root test run (without `tests`) fails to collect `doc/conftest.py` because `sqlalchemy` isn't installed. That has nothing to do with this change.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

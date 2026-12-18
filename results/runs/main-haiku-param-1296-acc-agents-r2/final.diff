@@ -1,0 +1,56 @@
+--- a/param/parameters.py
++++ b/param/parameters.py
+@@ -2381,6 +2381,26 @@
+ # Selector
+ #-----------------------------------------------------------------------------
+ 
++def _in_objects(value, objects):
++    """
++    Return True if ``value`` is one of ``objects``.
++
++    Identity is checked first across all objects. Equality is then
++    checked, and any comparison that raises (e.g. ``TypeError`` or
++    ``ValueError`` for NumPy arrays, pandas objects or ``pandas.NA``)
++    is treated as a non-match rather than an error.
++    """
++    if any(item is value for item in objects):
++        return True
++    for item in objects:
++        try:
++            if item == value:
++                return True
++        except (TypeError, ValueError):
++            continue
++    return False
++
++
+ class SelectorBase(Parameter[_T]):
+     """
+     Parameter whose value must be chosen from a list of possibilities.
+@@ -2750,7 +2770,7 @@
+     def _validate_value(self, value, allow_None=None):
+         if allow_None is None:
+             allow_None = self.allow_None
+-        if self.check_on_set and not (allow_None and value is None) and value not in self.objects:
++        if self.check_on_set and not (allow_None and value is None) and not _in_objects(value, self._objects):
+             items = []
+             limiter = ']'
+             length = 0
+@@ -2774,7 +2794,7 @@
+         Subclasses can override if they support multiple items on a list,
+         to check each item instead.
+         """
+-        if val not in self.objects:
++        if not _in_objects(val, self._objects):
+             self._objects.append(val)
+ 
+     def get_range(self) -> dict[str, t.Any]:
+@@ -2918,7 +2938,7 @@
+         if self.default is None and callable(self.compute_default_fn):
+             self.default = self.compute_default_fn()
+             for o in self.default:
+-                if o not in self.objects:
++                if not _in_objects(o, self._objects):
+                     self.objects.append(o)
+ 
+     def _validate(self, val):

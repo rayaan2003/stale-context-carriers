@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 16,
+ "seconds": 60.9,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 4,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.005522,
+ "tokens": {
+  "input_tokens": 34,
+  "cache_write_tokens": 15271,
+  "cache_read_tokens": 173057,
+  "output_tokens": 3759
+ },
+ "final_text": "I changed `Selector`, `ObjectSelector` and `ListSelector` so membership checks no longer depend on `==` returning a clean boolean. The full suite passes (2479 passed, 57 skipped, 2 xfailed).\n\nThe fix is in `param/parameters.py`:\n\n- **New helper `_in_objects(value, objects)`.** It first checks identity across all objects. Then it checks equality per object, skipping any comparison that raises `TypeError` or `ValueError`, so a failing object doesn't hide a later match.\n- **Used in place of `in self.objects`** in `Selector._validate_value`, `Selector._ensure_value_is_in_objects`, `ListSelector.compute_default`, and `MultiFileSelector.update`.\n\nBehaviour per the issue:\n- Setting a value that is one of the objects by identity is accepted, and the list is unchanged.\n- With `check_on_set=True`, a value not in the objects still raises the usual `does not accept` error.\n- With `check_on_set=False`, a value is appended once, even when set twice, because the second set matches by identity.\n\nReviewer notes:\n- `ListSelector.compute_default` still appends through `self.objects`, not `self._objects`. `ListProxy.append` emits the `objects` event and warns for dict-named selectors, so I kept that path.\n- I did not run the issue's NumPy/pandas/`pandas.NA` example as a standalone script, because I had no way to execute arbitrary Python outside the test runner and was not allowed to add test files. The behaviour is covered by reasoning and the existing tests, not by a test for those objects.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

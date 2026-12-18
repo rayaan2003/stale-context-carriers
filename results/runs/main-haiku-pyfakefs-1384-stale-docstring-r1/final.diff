@@ -1,0 +1,52 @@
+--- a/pyfakefs/fake_filesystem.py
++++ b/pyfakefs/fake_filesystem.py
+@@ -945,6 +945,19 @@
+             if is_error:
+                 self.raise_os_error(errno.ENOTDIR, entry_path)
+ 
++    def raise_for_posix_path_ending_with_separator(
++        self, path: AnyStr | int, file_object: FakeFile, follow_symlinks: bool = True
++    ) -> None:
++        """Raise ``ENOTDIR`` if a non-directory path is given with a trailing
++        separator, as POSIX does for functions not covered by `stat`.
++        Does nothing under the Windows fake filesystem.
++        """
++        if isinstance(path, int) or self.is_windows_fs:
++            return
++        self.raise_for_filepath_ending_with_separator(
++            path, file_object, follow_symlinks
++        )
++
+     def chmod(
+         self,
+         path: AnyStr | int,
+@@ -965,6 +978,9 @@
+         allow_fd = not self.is_windows_fs or sys.version_info >= (3, 13)
+         file_object = self.resolve(
+             path, follow_symlinks, allow_fd=allow_fd, check_owner=True
++        )
++        self.raise_for_posix_path_ending_with_separator(
++            path, file_object, follow_symlinks
+         )
+         if self.is_windows_fs and not force_unix_mode:
+             if mode & helpers.PERM_WRITE:
+@@ -1007,6 +1023,9 @@
+         self._handle_utime_arg_errors(ns, times)
+ 
+         file_object = self.resolve(path, follow_symlinks, allow_fd=True)
++        self.raise_for_posix_path_ending_with_separator(
++            path, file_object, follow_symlinks
++        )
+         if times is not None:
+             for file_time in times:
+                 if not isinstance(file_time, (int, float)):
+--- a/pyfakefs/fake_os.py
++++ b/pyfakefs/fake_os.py
+@@ -1013,6 +1013,7 @@
+         if length < 0 and not self.filesystem.is_windows_fs:
+             self.filesystem.raise_os_error(errno.EINVAL, path)
+         file_object = self.filesystem.resolve(path)
++        self.filesystem.raise_for_posix_path_ending_with_separator(path, file_object)
+         if (
+             not isinstance(file_object, FakeDirectory)
+             and not is_root()

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 17.3,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001911,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 3427,
+  "cache_read_tokens": 65593,
+  "output_tokens": 1650
+ },
+ "final_text": "`ListResponse` validation now reads the service provider configuration through `_spc(info)`, so it sees the `ScimProvider`'s config as well as an explicit `scim_spc=`.\n\nThe change is in `scim2_models/messages/list_response.py`: the validator used to call `info.context.get(\"scim_spc\")` directly. It now calls `_spc(info)` from `provider.py`, which checks `scim_spc` first, then the provider passed as `scim_provider=`, then the ambient provider opened with `with provider:`. A cursor-only provider therefore lets the last page omit both a cursor and `totalResults` in all three call styles.\n\nThe `tests/` suite passes (2090 passed, 3 skipped). I did not run the reproduction snippet itself, since I can only run pytest and was not allowed to add a test file. Running the default target fails at collection in `doc/conftest.py` because `sqlalchemy` is not installed; that is unrelated to this change.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

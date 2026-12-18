@@ -1,0 +1,11 @@
+--- a/scim2_models/messages/list_response.py
++++ b/scim2_models/messages/list_response.py
+@@ -71,7 +71,7 @@
+ 
+         A cursor that breaks the rules is reported with ``InvalidValueException``.
+         """
+-        if value is not None and not re.fullmatch(r"[A-Za-z0-9\-._~]*", value):
++        if value is not None and not re.fullmatch(r"[A-Za-z0-9\-._~]+", value):
+             raise InvalidCursorException().as_pydantic_error()
+         return value
+ 

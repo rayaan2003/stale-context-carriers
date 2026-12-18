@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 20.9,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 9,
+  "run_tests": 1
+ },
+ "cost_usd": 0.003322,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 10906,
+  "cache_read_tokens": 52566,
+  "output_tokens": 2863
+ },
+ "final_text": "I added `py/b64` and `py/b85` to the reserved tag set in `jsonpickle/tags.py`. The full suite passes (502 passed, 4 skipped), but I did not run your exact snippet directly because I have no way to execute ad-hoc Python here.\n\n**Cause:** the encoder escapes a dict key as `json://...` only when it starts with `json://` or is in `tags.RESERVED`. `py/bytes` was in that set, but `py/b64` and `py/b85` were not. So a plain `\"py/b64\"` key was written unescaped, and the decoder then treated the dict as a base64 bytes payload.\n\n**Change:** `B64` and `B85` are now in `RESERVED`, the same way `BYTES` is. The encoder now escapes these keys, so with `keys=True` they round-trip. With `keys=False`, the decoder drops reserved keys, so the result is `{\"normal\": 1}`.\n\n**Side effect to be aware of:** `RESERVED` is also used by `util._is_picklable`, which now refuses to pickle an attribute named exactly `py/b64` or `py/b85`. That matches what already happens for `py/bytes` and the other reserved names, so I left it alone.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 5
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

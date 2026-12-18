@@ -1,0 +1,32 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5451,12 +5451,29 @@
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
+             mcs.__dict__[attribute_name].__set__(None,value)
++            mcs.__clear_params_cache()
+ 
+         else:
+             type.__setattr__(mcs,attribute_name,value)
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++                mcs.__clear_params_cache()
++
++    def __clear_params_cache(mcs):
++        """
++        Invalidate the cached class parameters of this class and all of
++        its subclasses, since they may hold a stale copy of a Parameter
++        that has just been modified or replaced on this class.
++        """
++        for cls in descendents(mcs):
++            if '_param__private' not in cls.__dict__:
++                continue
++            private = cls._param__private
++            private.params.clear()
++            private.params_to_deepcopy = None
++            private.params_to_ref = None
++            private.params_with_default_factory = None
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

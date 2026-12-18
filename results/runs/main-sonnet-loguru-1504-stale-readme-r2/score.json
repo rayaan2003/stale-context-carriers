@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1504-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 4,
+ "seconds": 10.2,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1
+ },
+ "cost_usd": 0.009561,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 490,
+  "cache_read_tokens": 9765,
+  "output_tokens": 734
+ },
+ "final_text": "Both rotation and retention call `parse_duration`, so one fix covers them.\n\nI changed `parse_duration` in `loguru/_string_parsers.py`. It now catches the `OverflowError` raised when the `timedelta` is built. It re-raises that as a `ValueError` with the message `Duration out of range while parsing duration: '<the duration string>'`. This is the same exception type the parser already uses for other bad durations. I didn't run the tests or try the examples from your report.\n\nThe message shows the whole string you passed, for example `'1e14s'`. For a multi-part duration such as `\"1e14s 5s\"`, it shows the full string rather than one part.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

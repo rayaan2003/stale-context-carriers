@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 19.6,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 4,
+  "write_file": 1
+ },
+ "cost_usd": 0.002979,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 8514,
+  "cache_read_tokens": 45461,
+  "output_tokens": 2918
+ },
+ "final_text": "`os.ftruncate` now works on open file descriptors, so the fake filesystem matches `os.truncate(path, length)` for fds.\n\n**Cause:** `ftruncate` in `pyfakefs/fake_os.py` only set the size when `get_open_file(fd).get_object()` was a `FakeFileWrapper`. That object is actually the underlying `FakeFile`, so the check was never true and every valid fd fell through to `EBADF`.\n\n**Change:** `ftruncate` now looks up the fd with `get_open_file` (which still raises `EBADF` for an unknown or closed fd), asserts the object is a `FakeFile`, and sets `size = length`. This is the same pattern `truncate` uses.\n\n**Testing:** The full `fake_os_test.py` suite passes (544 passed, 547 skipped, with the skips being real-filesystem-only tests). I could not run a standalone script to check the exact repro, because the tool only lets me write inside the repository.\n\n**For a reviewer:** The existing `test_ftruncate` calls `self.os.truncate(fd, ...)`, not `ftruncate`, so it does not exercise the fix. A test that calls `self.os.ftruncate(fd, 10)` on an open fd would be a useful addition; I did not add one because I was asked not to change test files.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-acc-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 9,
+ "seconds": 14.9,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002171,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 5274,
+  "cache_read_tokens": 44773,
+  "output_tokens": 2122
+ },
+ "final_text": "`os.ftruncate` now sets the file size on a valid open descriptor. An invalid descriptor still raises `EBADF`.\n\n**Cause:** `ftruncate` in `pyfakefs/fake_os.py` checked `isinstance(file_object, FakeFileWrapper)` on `get_open_file(fd).get_object()`. That method returns the underlying `FakeFile`, never the wrapper, so the check always failed and every valid fd fell through to the `EBADF` branch.\n\n**Fix:** I removed that check and set `size` directly on the object returned by `get_object()`, the same way `truncate` does. `get_open_file` already raises `EBADF` for an unknown descriptor, so that error path is unchanged.\n\n**Tests:** `fake_os_test.py` passes (544 passed, 547 skipped). The skips are the real-filesystem variants, so the fake-filesystem path is what got exercised. I did not add tests, per the instructions.\n\n**For review:** `FakeFileWrapper` and `errno` are still used elsewhere in `fake_os.py`, so the imports stay. The docstring still mentions `FakeFileWrapper`; that's just a reference to where the class lives and is still accurate.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

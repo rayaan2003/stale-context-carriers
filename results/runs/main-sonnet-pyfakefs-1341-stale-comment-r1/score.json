@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 11,
+ "seconds": 25.6,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 9,
+  "run_tests": 2
+ },
+ "cost_usd": 0.073572,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 17558,
+  "cache_read_tokens": 84685,
+  "output_tokens": 2116
+ },
+ "final_text": "Root can now rename a file inside a directory that belongs to another user and has mode `0o700`. Non-root users should still get `EACCES`, because only root skips the check.\n\nThe cause was in `FakeFilesystem._get_object` in `pyfakefs/fake_filesystem.py`. It checked read permission on the parent directory without the root exemption that the other permission checks have. I added `is_root()` to that condition.\n\nI didn't write a new test or run your exact snippet. `pyfakefs/tests/fake_os_test.py` passes (544 passed, 547 skipped), so existing behaviour is intact. A full `run_tests` run crashed inside pytest (an `INTERNALERROR` from `pytest_tests/hook_test/conftest.py`). I didn't investigate it, and my one-line change doesn't touch that conftest.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 8
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

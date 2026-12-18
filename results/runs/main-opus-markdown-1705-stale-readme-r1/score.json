@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-markdown-1705-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 26.7,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 4
+ },
+ "cost_usd": 0.074337,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 5858,
+  "cache_read_tokens": 38233,
+  "output_tokens": 1866
+ },
+ "final_text": "I fixed the crash: a heading with a bare `{id}` now gets a generated slug from `toc`, so `#d {id}` should render as `<h1 id=\"d\">d</h1>`. I couldn't run that example directly, so I haven't seen that output myself.\n\n**Cause:** `attr_list` stores a valueless attribute with the value `None`. `toc` only checked whether an `id` key existed, so it kept the `None` instead of generating a slug, and processing that `None` id raised the `TypeError`.\n\n**Change** (in `markdown/extensions/toc.py`): an `id` whose value is `None` is now treated as no id.\n- When `toc` decides whether a heading needs a slug, a `None` id counts as missing, so a slug is generated as for any heading without an id.\n- When `toc` collects the ids already used in the document, `None` values are skipped.\n\nA heading with a real id, such as `# Title {#custom}`, keeps it. One limit: only a missing value counts as no id. An empty string (`id=\"\"`) is still kept as a real id.\n\n**Tests:** the toc tests (67), attr_list tests (27) and `tests/test_apis.py` (89) all pass. Running the whole suite stops before any tests run, because pytest refuses to collect `TestSuite` in `tests/test_syntax/extensions/test_md_in_html.py` (it has an `__init__` constructor). That error has nothing to do with this change. I didn't add a test for the bare-`{id}` case, since the task said not to edit test files.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

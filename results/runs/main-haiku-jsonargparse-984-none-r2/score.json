@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-jsonargparse-984-none-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 17,
+ "seconds": 50.0,
+ "error": "",
+ "tool_calls": 26,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 16,
+  "run_tests": 3,
+  "write_file": 1
+ },
+ "cost_usd": 0.007711,
+ "tokens": {
+  "input_tokens": 36,
+  "cache_write_tokens": 21325,
+  "cache_read_tokens": 219503,
+  "output_tokens": 5693
+ },
+ "final_text": "`--print_config` now prints the config when a required subcommand is missing, instead of failing with the \"expected ... to be one of\" error.\n\n**Cause:** `parse_args` runs argparse with required actions suppressed, then `_parse_common` calls `handle_subcommands(..., fail_no_subcommand=True)`. That raised for the missing subcommand before `print_config_if_requested` could run.\n\n**Change:** In `_parse_common` (`jsonargparse/_core.py`), `fail_no_subcommand` is set to `False` when a print-config request is active (checked with `_ActionPrintConfig.is_print_config_requested`). The flag is passed down through `handle_subcommands` to nested levels, so:\n- No subcommand given: only the parent config is printed, with required args as `null`.\n- Subcommand given but its own required nested subcommand missing: output stops at the level that was given.\n\n**Verification:**\n- The existing print_config and subcommand tests pass (104 tests).\n- Full suite: two failures, both outside this change. `test_argcomplete.py::test_script_value_completion_after_space` fails with a missing output file from a subprocess. `test_paths.py::test_path_fsspec_zipfile` fails with \"DID NOT RAISE\". The run stops at the first failure, so I excluded argcomplete and got past the fsspec one, but I did not run the full suite to completion.\n- I did not run the issue's exact example directly (I couldn't write a scratch script outside the repo), and I did not add a test for it since test files were off-limits.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

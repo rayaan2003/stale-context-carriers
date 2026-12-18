@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-spc-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 23.8,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.016836,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 1894,
+  "cache_read_tokens": 24113,
+  "output_tokens": 966
+ },
+ "final_text": "`ListResponse` validation now picks up the service provider configuration from a `ScimProvider`. This works whether you pass `scim_provider=` or use `with provider:`. A cursor-only provider no longer requires `totalResults` on the last page.\n\nThe change is in `scim2_models/messages/list_response.py`. The validator used to read only `scim_spc` from the validation context. It now calls the existing `_spc` helper from `provider.py`, which `provider.py` already uses elsewhere. The helper checks an explicit `scim_spc=` first, then the provider passed at the call, then the provider from an enclosing `with` block. I import it inside the function to avoid a circular import.\n\nThe `tests` directory passes (2090 passed, 3 skipped). I didn't run your three examples directly, and I added no new test for this case. A bare `run_tests` fails at collection because `doc/conftest.py` imports `sqlalchemy`, which isn't installed here, so I ran `tests` only.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

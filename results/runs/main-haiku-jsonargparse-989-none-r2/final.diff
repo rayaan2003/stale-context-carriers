@@ -1,0 +1,50 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -27,6 +27,7 @@
+     config_schema_key,
+     debug_mode_active,
+     get_optionals_as_positionals_actions,
++    LoggerProperty,
+     get_parsing_setting,
+     is_subclasses_disabled,
+     lenient_check,
+@@ -1201,7 +1202,10 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        self._logger.error(message)
++        # an error already logged by a nested parser (e.g. subcommand or config) is not logged again
++        if not getattr(ex, "already_logged", False):
++            self._logger.error(message)
++        error.already_logged = True  # type: ignore[attr-defined]
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():
+@@ -1547,6 +1551,27 @@
+     ## Properties ##
+ 
+     @property
++    def logger(self) -> logging.Logger:
++        """The logger property for the parser, also used by its subcommand parsers.
++
++        :getter: Returns the current logger.
++        :setter: Sets the logger, see :class:`.LoggerProperty`. The logger is also set for
++                 the subcommand parsers that were already added.
++
++        Raises:
++            ValueError: If an invalid logger value is given.
++        """
++        return LoggerProperty.logger.fget(self)  # type: ignore[attr-defined]
++
++    @logger.setter
++    def logger(self, logger: bool | str | dict | logging.Logger):
++        LoggerProperty.logger.fset(self, logger)  # type: ignore[attr-defined]
++        subcommands = self._subcommands_action
++        if subcommands is not None:
++            for subparser in subcommands._name_parser_map.values():
++                subparser.logger = self._logger
++
++    @property
+     def default_config_files(self) -> list[str]:
+         """Default config file locations.
+ 

@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-scim2-notarget-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 27.0,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.045524,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 10830,
+  "cache_read_tokens": 48226,
+  "output_tokens": 1359
+ },
+ "final_text": "A PATCH `add` whose path filter matches nothing now raises `NoTargetException` and leaves the resource unchanged, the same as `replace`. This also covers a user with no emails.\n\nI removed the `if is_add: return False` branch in `_set_selected` in `scim2_models/path/access.py`. The docstring there already said `noTarget` applies to add as well. I also updated the `:raises NoTargetException:` note on `Path.set` in `scim2_models/path/path.py`.\n\nOne existing test now fails: `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing`. It asserts that `set(..., is_add=True)` returns `False` when nothing matches, which is the behaviour this change removes. I didn't edit it because test files are off-limits. It should be updated to expect `NoTargetException` and check the resource is unchanged.\n\nThe rest of `tests` passes (1611 passed, 3 skipped) with that test deselected. The full `run_tests` run stops at collection because `doc/conftest.py` imports `sqlalchemy`, which isn't installed here, so I ran only `tests`.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1220-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 16.6,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.029468,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 5137,
+  "cache_read_tokens": 22092,
+  "output_tokens": 1438
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so `isinstance(condition.rx.where('A', 'B'), rx)` should hold. Operators such as `'Mode: ' + condition.rx.where('on', 'off') + '!'` and `.rx.value` should work on it too. The fix is in `param/reactive.py`: the bound function that `where` built is now wrapped with `.rx()`, the same way `when` does it.\n\nThe existing `where` tests pass (7 passed). I didn't run the full suite. I also didn't run your two examples or add a test for them. The check that a change to `y` stays silent while the condition is true is untested too.\n\nI didn't change that behaviour. It comes from the existing `trigger_y` callback, which only fires when the condition is false, and `trigger_x` works the same way for `x`.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

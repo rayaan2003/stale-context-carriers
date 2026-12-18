@@ -1,0 +1,17 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -419,7 +419,13 @@
+ 
+         with value_source_context(None):
+             if not skip_subcommands:
+-                handle_subcommands(self, cfg, env=env, defaults=defaults, fail_no_subcommand=fail_no_subcommand)
++                handle_subcommands(
++                    self,
++                    cfg,
++                    env=env,
++                    defaults=defaults,
++                    fail_no_subcommand=fail_no_subcommand and not _ActionPrintConfig.is_print_config_requested(self),
++                )
+ 
+             if defaults:
+                 with parser_context(lenient_check=True):

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 19.8,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.003252,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 12531,
+  "cache_read_tokens": 87478,
+  "output_tokens": 1617
+ },
+ "final_text": "`ListResponse` validation now honours the service provider configuration from a `ScimProvider`, whether it's passed with `scim_provider=` or opened as a `with provider:` block.\n\n**Change** (`scim2_models/messages/list_response.py`):\n- The `_check_results_number` validator read only `info.context[\"scim_spc\"]`. It now calls `_spc(info)` from `scim2_models/provider.py`, as AGENTS.md specifies. That helper uses a call-site `scim_spc=` first, then falls back to the provider's `config`, and to the ambient provider inside a `with` block.\n- I added the `from ..provider import _spc` import. `bulk.py` already imports from `provider`, so this introduces no new cycle.\n\n**Tests:** the `tests/` suite passes (2090 passed, 3 skipped). I did not add a test for the provider paths from the report, and I did not run the reproduction script itself. Running the whole project with `run_tests` with no target fails during collection of `doc/`, because `sqlalchemy` isn't installed in this environment. That failure is unrelated to this change.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

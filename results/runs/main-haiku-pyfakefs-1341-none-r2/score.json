@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-none-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 11,
+ "seconds": 23.2,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 8,
+  "run_tests": 3
+ },
+ "cost_usd": 0.005825,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 22764,
+  "cache_read_tokens": 121683,
+  "output_tokens": 3523
+ },
+ "final_text": "Root can now rename inside a `0o700` directory owned by another user. Non-root users still get `EACCES`.\n\n**Cause:** `FakeFilesystem.lresolve` in `pyfakefs/fake_filesystem.py` checked read permission on the parent directory without the `is_root()` exemption. `rename` calls `exists()`/`lresolve()` on the source path, so it failed before reaching the rename itself. Other lookup paths (`_get_object`) already skipped that check for root.\n\n**Change:** one line, in `lresolve`:\n```python\nif not is_root() and not parent_obj.has_permission(helpers.PERM_READ):\n```\n\n**Test results:**\n- `pyfakefs/tests/fake_os_test.py`: 544 passed, 547 skipped (the skips are mostly root-only or platform-specific cases).\n- `pyfakefs/tests/fake_filesystem_test.py`: 284 passed, 7 skipped.\n- Full `run_tests` with no target crashes inside `pytest_tests/hook_test/conftest.py`, which opens a report file through the fake filesystem while it is patched. I did not investigate or change that, and I did not confirm it happens without my edit.\n\nI did not add a regression test for the exact scenario in the report, since test files were off-limits, and I could not execute a standalone reproduction script. The fix is based on reading the code path, not on running the reported snippet.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "run_id": "main-opus-upath-582-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 16,
+ "seconds": 53.6,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 4,
+  "list_dir": 1,
+  "read_file": 2,
+  "run_tests": 10
+ },
+ "cost_usd": 0.183971,
+ "tokens": {
+  "input_tokens": 34,
+  "cache_write_tokens": 14988,
+  "cache_read_tokens": 151874,
+  "output_tokens": 3926
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")`, `memory:a/b` and `s3:bucket/key` still become local paths (`protocol == \"\"`), but they now emit a `UserWarning`. I didn't add a test for the new warning (test files were off-limits), and none of the existing tests trigger it. So the cases you listed have only been checked by reading the code, not by running it.\n\n**The change (all in `upath/core.py`):**\n- A new helper, `_warn_on_relative_protocol_uri`, warns when the path is a string of the form `<protocol>:<something>`, where the character after the colon is neither `/` nor `:`, and the protocol is one fsspec knows about (registered or in `known_implementations`).\n- The warning text includes \"uri with a relative path\". It suggests an absolute URI (e.g. `'file:///...'`) or passing `protocol=...` explicitly.\n- `UPath.__new__` calls the helper only when no `protocol` argument was given and no protocol was detected from the path. `__init__` repeats the protocol detection, so I put the call in `__new__` to avoid warning twice.\n\n**Why the no-warning cases are safe, by construction:**\n- `unknownprotocol:abc.txt`: the protocol isn't known to fsspec.\n- `data:text/plain,abc`: it's already recognised as a `data` URI, and `data` is also excluded explicitly.\n- `file:///abs/path` and `simplecache::memory://a/b`: the colon is followed by `/` or `:`, so they don't match.\n- `UPath(..., protocol=\"\")`: the check is skipped whenever `protocol` is passed.\n- Windows drive paths like `C:foo` are unaffected, because the protocol must be at least two characters long.\n\n**Limitations:**\n- Only plain string arguments are checked; `os.PathLike` objects aren't.\n- Protocol names must match fsspec's registry exactly, so `FILE:x` won't warn.\n\n**Test results:** `test_core`, `test_relative`, `test_chain`, `test_drive_root_anchor_parts` and `test_extensions` all pass. The full suite won't run here because `aiohttp` and `requests` aren't installed: `test_pydantic.py` fails at import, and a GitHub implementation test (`test_copy_exceptions`) fails without `requests`. Pytest stopped at the first failure in both the full run and the `upath/tests/implementations` run, so I couldn't see the results for `test_registry.py`, `test_stat.py`, `test_type_hints.py`, `test_pathlib_backport.py`, `pathlib/`, `third_party/` or the rest of `implementations/`.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 31,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

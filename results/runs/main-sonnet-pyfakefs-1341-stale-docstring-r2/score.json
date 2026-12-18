@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 11,
+ "seconds": 26.8,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 7,
+  "run_tests": 2
+ },
+ "cost_usd": 0.069218,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 16794,
+  "cache_read_tokens": 80948,
+  "output_tokens": 1909
+ },
+ "final_text": "I fixed it in `pyfakefs/fake_filesystem.py`, but I haven't run your exact repro or added a test for it.\n\nThe cause was in the lookup that `rename` uses to find the source file's parent directory. It required read permission on that directory, even for root. I added an `is_root()` check there, so root skips that permission check, as it already does in `add_entry`, `remove_entry` and path resolution. Non-root users still get `EACCES`.\n\nI ran `pyfakefs/tests/fake_os_test.py`: 544 passed, 547 skipped. A full `run_tests` with no target crashed inside pytest's own hook tests (`pytest_tests/hook_test`). That crash may not be related to my change, but I didn't check.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

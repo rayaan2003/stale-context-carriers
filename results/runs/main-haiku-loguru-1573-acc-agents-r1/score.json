@@ -1,0 +1,58 @@
+{
+ "run_id": "main-haiku-loguru-1573-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1573",
+ "repo": "loguru",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 125.7,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001869,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 7884,
+  "cache_read_tokens": 15220,
+  "output_tokens": 1462
+ },
+ "final_text": "`parse_time` now accepts AM/PM with no space, so `rotation=\"5pm\"` works like `\"5 pm\"`. The full test suite passes (1765 passed, 49 skipped).\n\nThe change is in `loguru/_string_parsers.py`. The validation regex already accepted the no-space form, but the `%I %p` strptime formats need a space. Before trying the formats, `parse_time` now rewrites any whitespace (including none) before a trailing am/pm into a single space. That covers `\"12am\"`, `\"1:30pm\"`, `\"11:04:05pm\"`, `\"11:04:05.6PM\"` and `\"12  am\"`.\n\nI didn't add tests for the new inputs, and the full-suite run doesn't exercise them directly. I checked the examples by tracing the normalised strings through the formats by hand.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 238,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

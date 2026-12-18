@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-notarget-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 24.4,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.050729,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 12491,
+  "cache_read_tokens": 63219,
+  "output_tokens": 1314
+ },
+ "final_text": "A PATCH `add` whose filter selects nothing now raises `NoTargetException`, the same as `replace`. A user with no emails raises it too. I didn't run your example directly, and I didn't write a new test for the unassigned case. The existing `tests` suite passes except for one test that checks the old behavior.\n\nThe change is in `scim2_models/path/access.py`, in `_set_selected`. I removed the early `return False` that applied only to `add`. Because `patch()` works on a copy and commits only when every operation succeeds, the resource is left unchanged when the exception is raised.\n\n**Test to update:** `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` expects `Path.set(..., is_add=True)` to return `False` in this case. That is the behavior you asked to remove, so it now fails with `NoTargetException`. I can't edit tests, so you'll need to change it to expect the exception.\n\nI ran `tests` only. The `doc` suite doesn't run here because `sqlalchemy` isn't installed.",
+ "files_changed": [
+  "scim2_models/path/access.py"
+ ],
+ "lines_added": 0,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "no_patch",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

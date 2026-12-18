@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1220-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 85.6,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.025437,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 2482,
+  "cache_read_tokens": 32914,
+  "output_tokens": 1590
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so `'Mode: ' + condition.rx.where('on', 'off') + '!'` and `.rx.value` should work on it. I didn't run your two snippets directly. The full suite passes (1895 passed, 48 skipped, 2 xfailed).\n\nThe change is one line in `param/reactive.py`. `where` was returning the bound function from `bind(...)`, and it now calls `.rx()` on that result. The existing trigger logic stays as it was: the branch watchers only fire when the condition is true for `x` or false for `y`. So with `condition` true, a change to `y` doesn't notify watchers.\n\nI didn't add a test for that last case or for the operator example. The existing `where` tests passed, but I haven't confirmed that any of them checks that a change to the unselected branch stays silent.\n\nMy first attempt also dropped `xrefs + yrefs` from the `Trigger` parameters. That broke `test_reactive_where_expr_refs`, so I reverted it. That line is unchanged.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

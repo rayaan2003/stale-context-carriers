@@ -1,0 +1,57 @@
+{
+ "run_id": "main-sonnet-jsonpickle-607-none-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 3,
+ "seconds": 6.7,
+ "error": "",
+ "tool_calls": 3,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 1
+ },
+ "cost_usd": 0.011436,
+ "tokens": {
+  "input_tokens": 8,
+  "cache_write_tokens": 2011,
+  "cache_read_tokens": 3022,
+  "output_tokens": 609
+ },
+ "final_text": "Compiled regex flags now survive an encode/decode round trip. I haven't run the tests or your example.\n\nThe fix is in `RegexHandler` in `jsonpickle/handlers.py`. When encoding, it now stores `obj.flags` next to the pattern. When decoding, it passes those flags to `re.compile`.\n\nData encoded before this change has no `flags` entry. It decodes with flags set to 0, as it did before.\n\nOne thing to check: `obj.flags` includes the implicit `re.UNICODE` flag (32) that Python adds to str patterns. Your example's expected value of 42 already counts it. Passing it back to `re.compile` is harmless, so the decoded flags should equal the original's.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

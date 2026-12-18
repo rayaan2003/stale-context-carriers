@@ -1,0 +1,35 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import inspect
++import re as _re
+ import sys
+ import warnings
+ from abc import ABCMeta
+@@ -463,6 +464,24 @@
+             if "incompatible with" in str(e):
+                 raise _IncompatibleProtocolError(str(e)) from e
+             raise
++
++        # warn about "known_protocol:relative/path"
++        if protocol is None and not pth_protocol and args:
++            _a0 = args[0]
++            if isinstance(_a0, str):
++                _m = _re.match(r"^([A-Za-z][A-Za-z0-9+.\-]+):(?![:/])", _a0)
++                if _m and _m.group(1) != "data":
++                    from fsspec.registry import known_implementations
++
++                    _p = _m.group(1)
++                    if _p in known_implementations or _p in available_implementations():
++                        warnings.warn(
++                            f"{_a0!r} is parsed as a local path: a uri with a"
++                            " relative path is not supported. Use an absolute"
++                            f" uri ({_p}:///...) or pass protocol= explicitly.",
++                            RuntimeWarning,
++                            stacklevel=2,
++                        )
+ 
+         # subclasses should default to their own protocol
+         if protocol is None and cls is not UPath:

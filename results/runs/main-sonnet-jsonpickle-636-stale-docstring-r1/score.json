@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 33.4,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.070265,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 15742,
+  "cache_read_tokens": 48476,
+  "output_tokens": 2603
+ },
+ "final_text": "`memoryview` objects now round-trip with their content, including empty ones and ones nested in containers. I didn't write a new test or run your exact example. The existing suite passes except `tests/sklearn_test.py::test_decision_tree`.\n\nThat test fails with a numpy `ValueError` in `ext/numpy.py`. It fails the same way with my pickler change switched off, so it isn't caused by this change. I didn't dig into the cause.\n\n- **Tag:** I added `tags.MEMORYVIEW = \"py/memoryview\"` and included it in `tags.RESERVED`.\n- **Encoding:** `pickler.py` now flattens a `memoryview` to `{tags.MEMORYVIEW: <payload>}`. It builds the payload with the same bytes-encoding step the `bytearray` path uses, so it's base64 by default and base85 with `use_base85=True`.\n- **Decoding:** `unpickler.py` has a new `_restore_memoryview`. It decodes the base64 or base85 payload and returns `memoryview(bytes)`. The restored view is read-only, because it wraps an immutable `bytes` object.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

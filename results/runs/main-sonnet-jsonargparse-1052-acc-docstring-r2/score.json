@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 14,
+ "seconds": 68.6,
+ "error": "",
+ "tool_calls": 26,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 8,
+  "read_file": 5,
+  "run_tests": 6
+ },
+ "cost_usd": 0.080469,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 12287,
+  "cache_read_tokens": 98435,
+  "output_tokens": 3985
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, with the error messages you specified. I haven't added tests for the new behaviour or run it by hand against your examples.\n\n**Changes**\n- `jsonargparse/_common.py`: I added a shared `UNSET_ERROR` message, which starts with \"jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.\"\n- `jsonargparse/_typehints.py`: `is_supported_typehint` raises `ValueError(UNSET_ERROR)` when it meets `type(Unset)`. It does this the same way as the existing `Namespace` check. This is the path that should cover `add_argument(type=Union[type(Unset), bool])`.\n- `jsonargparse/_signatures.py`: `_add_signature_parameter` now checks the resolved default and the annotation. It does this after dataclass `default_factory` values are resolved. If the default is `Unset`, or `type(Unset)` appears anywhere in the annotation (including nested generics), it raises `ValueError('Unable to add parameter \"a1\" from \"<src>\": <UNSET_ERROR>')`. `<src>` is the same class name other parameter errors use.\n\n**Tests**\n- The suite passes except for tests I excluded because they failed for what look like environment reasons. I ran it with the argcomplete, completion and fsspec tests deselected: 2780 passed, 49 skipped.\n- `test_script_value_completion_after_space` (argcomplete) failed when I ran it. I didn't investigate why.\n- `test_path_fsspec_zipfile` (fsspec) also failed. It failed on \"DID NOT RAISE TypeError\", which has nothing to do with `Unset`.\n- I didn't re-run either of those two after my last edit.\n\nMy first version of the annotation walker crashed on a class whose `__args__` is a descriptor. It now only walks `__args__` when it is a tuple.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

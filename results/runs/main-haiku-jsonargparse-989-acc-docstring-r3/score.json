@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-acc-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 21,
+ "seconds": 73.9,
+ "error": "",
+ "tool_calls": 30,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 7,
+  "read_file": 12,
+  "run_tests": 7,
+  "write_file": 1
+ },
+ "cost_usd": 0.011584,
+ "tokens": {
+  "input_tokens": 44,
+  "cache_write_tokens": 27856,
+  "cache_read_tokens": 423094,
+  "output_tokens": 7730
+ },
+ "final_text": "Both logging problems are fixed in `jsonargparse/_core.py`. The suite passes except for two tests I deselected: an argcomplete subprocess test and `test_path_fsspec_zipfile`. Both look environmental, but I didn't confirm that against the original code.\n\n**Changes**\n\n1. **Nested errors logged more than once.** The inner parser logs the `Parser key \"int\"` error and raises an `ArgumentError`. That error propagates to the outer `parse_args`, whose `error()` logged it again. `error()` now marks the error it creates with `already_logged`, and skips logging when the incoming exception already carries that flag. The exception still propagates or exits as before.\n\n2. **`parser.logger` not reaching subcommands.** `ArgumentParser` now overrides the `logger` property. Its setter delegates to `LoggerProperty` and then assigns the same logger to every subcommand parser. Subcommands added before the assignment get it too. Because each subparser's own setter runs, nested subcommands propagate as well.\n\n**Verification**\n\n- The existing subcommand, core, and full-suite tests pass.\n- I could not run the two issue scenarios as new tests. The `run_tests` tool only accepts paths inside the repo, and I was not supposed to add test files. The reasoning covers both cases, but they are not exercised directly. Adding regression tests for both to the test suite would be worth doing.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 18,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

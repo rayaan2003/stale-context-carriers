@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 14.4,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002126,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 5223,
+  "cache_read_tokens": 24884,
+  "output_tokens": 2447
+ },
+ "final_text": "`os.ftruncate` now sets the size of the open file in the fake filesystem. A bad descriptor still raises `EBADF`.\n\n**The bug:** in `pyfakefs/fake_os.py`, `ftruncate` called `get_object()` on the open-file wrapper first, then checked `isinstance(..., FakeFileWrapper)`. `get_object()` returns the underlying `FakeFile`, never the wrapper, so the check always failed and every valid fd raised `EBADF`.\n\n**The fix:** `ftruncate` now checks the wrapper returned by `get_open_file(fd)`. If it is a `FakeFileWrapper`, it sets `size` on `open_file.get_object()`. Otherwise it raises `EBADF`. An unknown fd still fails in `get_open_file` with `EBADF`.\n\n**Tests:** `fake_os_test.py` passes (544 passed, 547 skipped; the skips are the real-filesystem-only cases). I didn't add a test. The existing `test_ftruncate` only exercises `os.truncate` on an fd, so it doesn't cover `os.ftruncate` on a valid fd. A reviewer may want a test that calls `self.os.ftruncate(fd, 10)` directly.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 11,
+ "seconds": 48.4,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 3,
+  "read_file": 6,
+  "run_tests": 3
+ },
+ "cost_usd": 0.088144,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 18541,
+  "cache_read_tokens": 100625,
+  "output_tokens": 3168
+ },
+ "final_text": "A `memoryview` now round-trips with its content, including when it is empty or nested in a container. I didn't run your exact snippet. The existing suite passes except `tests/sklearn_test.py::test_decision_tree`, which fails with or without my change. I did not run an empty or nested `memoryview` either; no existing test covers them, and I added no tests.\n\n- **Tag:** `tags.MEMORYVIEW = \"py/memoryview\"` is in `jsonpickle/tags.py` and in `RESERVED`.\n- **Encoding:** the pickler writes `{tags.MEMORYVIEW: <payload>}`. The payload is built the same way as a `bytearray` payload, so it is base64 by default and base85 with `use_base85=True`.\n- **Decoding:** the unpickler reads either payload form and returns `memoryview(bytes)`. The restored view is read-only, because it wraps `bytes`. A `bytearray` payload restores as writable.\n- **Pre-existing failure:** `test_decision_tree` fails in the numpy handler with \"could not assign tuple of length 0 to structure with 10 fields\". I confirmed this by turning my pickler change off and re-running the test. The other 459 tests pass, with 4 skipped.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

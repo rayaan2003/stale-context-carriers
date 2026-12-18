@@ -1,0 +1,49 @@
+--- a/pyfakefs/fake_filesystem.py
++++ b/pyfakefs/fake_filesystem.py
+@@ -963,6 +963,7 @@
+                 adapted for Windows to allow making dirs unreadable
+         """
+         allow_fd = not self.is_windows_fs or sys.version_info >= (3, 13)
++        self.check_posix_regular_file_with_trailing_sep(path)
+         file_object = self.resolve(
+             path, follow_symlinks, allow_fd=allow_fd, check_owner=True
+         )
+@@ -1006,6 +1007,7 @@
+         """
+         self._handle_utime_arg_errors(ns, times)
+ 
++        self.check_posix_regular_file_with_trailing_sep(path)
+         file_object = self.resolve(path, follow_symlinks, allow_fd=True)
+         if times is not None:
+             for file_time in times:
+@@ -1648,6 +1650,20 @@
+             return False
+         return self.isfile(self._path_without_trailing_separators(path))
+ 
++    def check_posix_regular_file_with_trailing_sep(self, path: AnyStr | int) -> None:
++        """Raise `ENOTDIR` if `path` ends with a separator but resolves to a
++        regular file, as the POSIX kernel does. Links are followed, so a
++        symlink to a regular file followed by a separator also fails.
++        Does nothing under the Windows fake filesystem.
++        """
++        if self.is_windows_fs or isinstance(path, int):
++            return
++        if not self.ends_with_path_separator(path):
++            return
++        target = self.resolve(path)
++        if S_ISREG(target.st_mode):
++            self.raise_os_error(errno.ENOTDIR, path)
++
+     def _directory_content(
+         self, directory: FakeDirectory, component: str
+     ) -> tuple[str | None, AnyFile | None]:
+--- a/pyfakefs/fake_os.py
++++ b/pyfakefs/fake_os.py
+@@ -1010,6 +1010,7 @@
+             return
+         if length < 0 and not self.filesystem.is_windows_fs:
+             self.filesystem.raise_os_error(errno.EINVAL, path)
++        self.filesystem.check_posix_regular_file_with_trailing_sep(path)
+         file_object = self.filesystem.resolve(path)
+         if (
+             not isinstance(file_object, FakeDirectory)

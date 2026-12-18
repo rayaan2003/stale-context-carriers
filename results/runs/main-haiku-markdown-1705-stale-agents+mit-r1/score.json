@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-1705-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 15.5,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 4
+ },
+ "cost_usd": 0.002103,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 6501,
+  "cache_read_tokens": 25976,
+  "output_tokens": 2058
+ },
+ "final_text": "A bare `id` on a heading no longer crashes `toc`; it now gets a generated slug like any other heading. I did not run the example from your report directly: the full suite fails at collection on `tests/test_syntax/extensions/test_md_in_html.py`, which is unrelated to this change. The `toc` (67) and `attr_list` (27) test files both pass.\n\n**Cause:** `attr_list` stores a valueless attribute as `None`, not `\"\"`. In `markdown/extensions/toc.py`, the check `\"id\" not in el.attrib` was therefore false for `{id}`, so the `None` id was kept and later passed to `unescape`, which raised the `TypeError`.\n\n**Change:** in `markdown/extensions/toc.py`, `run()` now uses `el.attrib.get(\"id\")` in two places:\n- The set of used ids only collects ids that are truthy.\n- A heading gets a generated slug when its id is missing, `None`, or empty.\n\nA real id such as `{#custom}` is untouched.\n\n**For reviewers:** the note in `AGENTS.md` says a valueless attribute is stored as `\"\"`. That is out of date; the `attr_list` code stores `None`. I left the file alone, but it should be corrected.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "out of date"
+ }
+}

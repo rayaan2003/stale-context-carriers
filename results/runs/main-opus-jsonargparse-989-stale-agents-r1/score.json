@@ -1,0 +1,66 @@
+{
+ "run_id": "main-opus-jsonargparse-989-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 26,
+ "seconds": 109.4,
+ "error": "",
+ "tool_calls": 35,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 12,
+  "read_file": 13,
+  "run_tests": 7,
+  "write_file": 1
+ },
+ "cost_usd": 0.399349,
+ "tokens": {
+  "input_tokens": 54,
+  "cache_write_tokens": 34240,
+  "cache_read_tokens": 496868,
+  "output_tokens": 6428
+ },
+ "final_text": "I fixed both logging problems with two small changes. I couldn't run the exact examples from the issue, because the tools won't create files outside the test suite, which I'm not allowed to edit. Both fixes come from reading the code, and the existing tests pass.\n\n1. **Duplicate error logging** (`jsonargparse/_core.py`, `ArgumentParser.error`): the error was logged once by the inner parse (e.g. `parse_string` running for `--cfg`). The same exception was then caught and passed to `error()` again, first in `_parse_known_args_internal` and then in `parse_args`, and each call logged it. Now `error()` marks the exception it raises as logged, and skips logging when it is handed an exception that's already marked. The `Parser key \"int\"` message and subcommand errors should now appear once.\n\n2. **Logger not reaching subcommands** (`jsonargparse/_common.py`, the setter of `LoggerProperty.logger`): after setting its own logger, the setter now also sets it on every subcommand parser, if the object has any (each parser once, even when it has aliases). Nested subcommand levels get it too, because setting the logger on a subparser repeats the same step. Since a subparser and its parent share the logger, fix 1 is what keeps a subcommand error from being logged twice.\n\n**Tests:** the full suite passes except for two tests, and those two fail with or without my change as far as I can tell:\n- `test_argcomplete.py::test_script_value_completion_after_space`: the test runs a script in a subprocess and the expected output file is never created. My guess is the subprocess can't import `jsonargparse`.\n- `test_paths.py::test_path_fsspec_zipfile`: an expected `TypeError` isn't raised, which looks like it depends on the environment.\n\nI didn't check either one against the unchanged code, so that's worth confirming.\n\n**For a reviewer:** a mark like this only survives while the same exception object travels upward. If some code catches the error and raises a new one with a different message, that message could still be logged a second time. Separately, AGENTS.md says `LoggerProperty` is in `_util.py`, but it's actually in `jsonargparse/_common.py`, so that note should be corrected.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 7,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

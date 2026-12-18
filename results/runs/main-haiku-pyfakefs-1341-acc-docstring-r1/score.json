@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 28.4,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 2,
+  "read_file": 10,
+  "run_tests": 6
+ },
+ "cost_usd": 0.006388,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 23432,
+  "cache_read_tokens": 148307,
+  "output_tokens": 3946
+ },
+ "final_text": "Root can now rename within a `0o700` directory owned by another user in the fake filesystem. Non-root users still get `EACCES`.\n\n**Cause:** `FakeFilesystem.lresolve` in `pyfakefs/fake_filesystem.py` checked read permission on the parent directory with no root exemption. Root isn't the owner of the `0o700` directory, so the check failed and raised `EACCES` before the rename ran. The other permission checks (`add_entry`, `remove_entry`, `resolve`) already skip for root.\n\n**Change:** I added `not is_root() and` to that check, so it now matches the other checks.\n\n**Verification:**\n- `fake_os_test.py`, `fake_filesystem_test.py` and the other test files pass, with 544 and 284 passing respectively.\n- `fake_filesystem_unittest_test.py` errors at setup with `OSError: Bad file descriptor` inside pytest's capture `dup2`. I reverted my change and the same error occurs, so it predates this fix. I did not investigate it further.\n- I did not add a regression test for the exact scenario in the report, since you asked me not to add test files.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

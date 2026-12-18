@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1531-none-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 11.0,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 3,
+  "read_file": 1
+ },
+ "cost_usd": 0.023908,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 3845,
+  "cache_read_tokens": 17968,
+  "output_tokens": 1247
+ },
+ "final_text": "Negative and NaN sizes are now rejected when the sink is added, with `ValueError(\"Invalid size while parsing rotation: '<value>'\")`. I haven't run the tests or your four examples.\n\nThe check is in `FileSink._make_rotation_function` in `loguru/_file_sink.py`, on the numeric branch. A string like `\"-1 MB\"` is parsed to a number and then goes through the same branch, so it hits the same check. A size of zero or more still works.\n\nThe NaN test is written `rotation != rotation or not rotation >= 0`. I did it that way because `Decimal(\"nan\") >= 0` raises `InvalidOperation` instead of returning False. The `!=` comparison catches NaN first, so a `Decimal` NaN gets the same error message.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1220-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 22.0,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.016523,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 1039,
+  "cache_read_tokens": 20039,
+  "output_tokens": 1189
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so it works with operators and `.rx.value`. The existing `where` tests pass (7 passed). I did not run the full suite. I also did not run your two examples (the `isinstance` assert and the `'Mode: ' + ... + '!'` expression), or check that a change to `y` leaves watchers alone when the condition is true.\n\nThe change is one line in `param/reactive.py`: `where` returned the bound function directly, and it now returns `bind(...).rx()`. `rx.pipe`-style code at line 1747 already wraps its result the same way.\n\nI did not touch the notification logic. The existing code already triggers only when the changed branch is the currently selected one. It checks `self.value` in the `x` and `y` watchers, so a change to `y` while the condition is true shouldn't fire.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

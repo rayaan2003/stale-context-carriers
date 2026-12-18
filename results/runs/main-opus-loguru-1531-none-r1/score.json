@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-loguru-1531-none-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 34.4,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.045707,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 4205,
+  "cache_read_tokens": 11167,
+  "output_tokens": 1120
+ },
+ "final_text": "Negative and NaN size rotations are now rejected when the sink is added. The error is a `ValueError` whose message starts with `Invalid size while parsing rotation`. Sizes of zero or more work as before. The existing rotation tests pass (168 passed, 5 skipped). I didn't run your four examples directly.\n\n**What changed:** one check in `FileSink._make_rotation_function` in `loguru/_file_sink.py`, in the branch that handles numeric rotations (`numbers.Real` / `decimal.Decimal`). A value is accepted only if `rotation >= 0` is true:\n- **Negative numbers** fail the check.\n- **Float NaN** fails too, because any comparison with NaN is false.\n- **`Decimal` NaN** raises an exception when compared instead of returning false, so the check catches that and treats it as invalid as well.\n\n**String sizes** like `\"-1 MB\"` are covered by the same check: the string parser turns them into a plain number and passes it back through this function.\n\nThe full message is \"Invalid size while parsing rotation, it should be a positive number or zero: '<value>'\".",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 9,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

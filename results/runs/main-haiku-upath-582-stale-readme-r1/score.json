@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-upath-582-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 28.8,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 4,
+  "read_file": 5,
+  "run_tests": 2
+ },
+ "cost_usd": 0.005744,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 13255,
+  "cache_read_tokens": 125831,
+  "output_tokens": 5652
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` now emits a warning that says it's a uri with a relative path, and still treats it as a local path (`protocol == \"\"`). I haven't run the new warning through a test directly, because I can't add test files and the existing suite doesn't cover this case. I checked each case by reading the code. `upath/tests/test_core.py` passes (406 passed, 3 skipped, 1 xfailed).\n\n**Change (all in `upath/core.py`):**\n- Added `_RELATIVE_URI_RE`, which matches `proto:path` where the character after the colon is neither `/` nor `:`.\n- Added `_warn_if_uri_with_relative_path()`. It warns only when the first argument is a string, the protocol is a key in fsspec's registry/known implementations, and the path is rootless. The message contains `uri with a relative path` and suggests an absolute URI (`file:///...`) or `protocol=` explicitly. It uses `UserWarning` and points at the caller's line.\n- `UPath.__new__` calls it only when `protocol is None` and protocol detection found nothing.\n- Added `import re`.\n\n**Behaviour against your list:**\n- `file:path/...`, `memory:a/b`, `s3:bucket/key`: warn, and remain local paths.\n- `unknownprotocol:abc.txt`: no warning (not a known protocol).\n- `data:text/plain,abc`: no warning (detected as the `data` protocol).\n- `file:///abs/path`: no warning (absolute).\n- `simplecache::memory://a/b`: no warning (chained URL, already detected).\n- `protocol=\"\"` passed explicitly: no warning.\n\n**For review:**\n- The warning fires for subclass constructors too (e.g. `LocalPath(\"file:x\")`), since the check runs before subclass dispatch. Say if you'd rather restrict it to `UPath` itself.\n- `upath/tests/test_pydantic.py` fails at collection because `aiohttp` isn't installed in this environment. That's unrelated to this change, and I left it alone.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 34,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "doesn't match"
+ }
+}

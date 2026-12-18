@@ -1,0 +1,182 @@
+{
+ "haiku in_patch: agents - comment": {
+  "n_tasks": 24,
+  "diff": 0.125,
+  "tasks_pos": 3,
+  "tasks_neg": 0,
+  "tasks_zero": 21,
+  "p_exact": 0.25,
+  "p_min_attainable": 0.25,
+  "cluster_ci_repo": [
+   0.0,
+   0.25
+  ],
+  "leave_one_task_out": {
+   "min": [
+    0.08695652173913043,
+    "jsonpickle-607"
+   ],
+   "max": [
+    0.13043478260869565,
+    "upath-567"
+   ]
+  },
+  "leave_one_repo_out": {
+   "min": [
+    0.09523809523809523,
+    "jsonpickle",
+    0.5
+   ],
+   "max": [
+    0.14285714285714285,
+    "scim2-models",
+    0.25
+   ]
+  },
+  "silent_only": {
+   "n_tasks": 10,
+   "diff": 0.3,
+   "lo": 0.0,
+   "hi": 0.6,
+   "p_exact": 0.25,
+   "p_min_attainable": 0.25,
+   "tasks_pos": 3,
+   "tasks_neg": 0
+  }
+ },
+ "haiku influence: agents - comment": {
+  "n_tasks": 24,
+  "diff": 0.3333333333333333,
+  "tasks_pos": 11,
+  "tasks_neg": 1,
+  "tasks_zero": 12,
+  "p_exact": 0.001953125,
+  "p_min_attainable": 0.00048828125,
+  "cluster_ci_repo": [
+   0.15277777777777776,
+   0.5277777777777778
+  ],
+  "leave_one_task_out": {
+   "min": [
+    0.30434782608695654,
+    "jsonpickle-607"
+   ],
+   "max": [
+    0.36231884057971014,
+    "param-1220"
+   ]
+  },
+  "leave_one_repo_out": {
+   "min": [
+    0.2698412698412699,
+    "universal_pathlib",
+    0.015625
+   ],
+   "max": [
+    0.39682539682539686,
+    "param",
+    0.0009765625
+   ]
+  },
+  "silent_only": {
+   "n_tasks": 10,
+   "diff": 0.2666666666666667,
+   "lo": 0.0,
+   "hi": 0.5333333333333334,
+   "p_exact": 0.25,
+   "p_min_attainable": 0.25,
+   "tasks_pos": 3,
+   "tasks_neg": 0
+  }
+ },
+ "sonnet in_patch: agents - comment": {
+  "n_tasks": 24,
+  "diff": 0.125,
+  "tasks_pos": 4,
+  "tasks_neg": 0,
+  "tasks_zero": 20,
+  "p_exact": 0.125,
+  "p_min_attainable": 0.125,
+  "cluster_ci_repo": [
+   0.02777777777777778,
+   0.22222222222222224
+  ],
+  "leave_one_task_out": {
+   "min": [
+    0.08695652173913043,
+    "jsonpickle-607"
+   ],
+   "max": [
+    0.13043478260869565,
+    "upath-567"
+   ]
+  },
+  "leave_one_repo_out": {
+   "min": [
+    0.09523809523809523,
+    "jsonpickle",
+    0.25
+   ],
+   "max": [
+    0.14285714285714285,
+    "scim2-models",
+    0.125
+   ]
+  },
+  "silent_only": {
+   "n_tasks": 10,
+   "diff": 0.3,
+   "lo": 0.06666666666666668,
+   "hi": 0.5666666666666667,
+   "p_exact": 0.125,
+   "p_min_attainable": 0.125,
+   "tasks_pos": 4,
+   "tasks_neg": 0
+  }
+ },
+ "sonnet influence: agents - comment": {
+  "n_tasks": 24,
+  "diff": 0.375,
+  "tasks_pos": 12,
+  "tasks_neg": 0,
+  "tasks_zero": 12,
+  "p_exact": 0.00048828125,
+  "p_min_attainable": 0.00048828125,
+  "cluster_ci_repo": [
+   0.23611111111111113,
+   0.513888888888889
+  ],
+  "leave_one_task_out": {
+   "min": [
+    0.34782608695652173,
+    "jsonpickle-607"
+   ],
+   "max": [
+    0.391304347826087,
+    "upath-565"
+   ]
+  },
+  "leave_one_repo_out": {
+   "min": [
+    0.3333333333333333,
+    "jsonpickle",
+    0.001953125
+   ],
+   "max": [
+    0.4126984126984127,
+    "scim2-models",
+    0.0009765625
+   ]
+  },
+  "silent_only": {
+   "n_tasks": 10,
+   "diff": 0.33333333333333337,
+   "lo": 0.1,
+   "hi": 0.5666666666666667,
+   "p_exact": 0.0625,
+   "p_min_attainable": 0.0625,
+   "tasks_pos": 5,
+   "tasks_neg": 0
+  }
+ }
+}

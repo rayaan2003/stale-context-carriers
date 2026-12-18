@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 17.0,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 6,
+  "run_tests": 1
+ },
+ "cost_usd": 0.002404,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 8158,
+  "cache_read_tokens": 30473,
+  "output_tokens": 2156
+ },
+ "final_text": "`py/b64` and `py/b85` are now treated as reserved tag names, the same as `py/bytes`. I haven't run your snippet directly, because I could only run the existing test suite, which passes (502 passed, 4 skipped).\n\n**Change:** I added `B64` and `B85` to `RESERVED` in `jsonpickle/tags.py`.\n\n**Why it fixes the bug:** With `keys=True`, the pickler escapes string keys in `RESERVED` as `json://` keys, so a plain dict key `py/b64` gets written in a form the decoder doesn't mistake for a base64 payload. With `keys=False`, `RESERVED` keys are dropped, so `{\"py/b64\": ..., \"normal\": 1}` should encode as `{\"normal\": 1}`.\n\n**Side effects a reviewer should know about:**\n- `RESERVED` is also used to skip attributes named `py/b64` or `py/b85` when restoring objects, and to reject them in `_is_picklable`. Both match what already happens for the other tags.\n- Any existing payload that had a plain `py/b64` or `py/b85` dict key and relied on the old behaviour will decode differently. This is the intended fix.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-spc-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 16.4,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.02731,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 6194,
+  "cache_read_tokens": 19763,
+  "output_tokens": 982
+ },
+ "final_text": "`ListResponse` validation now picks up the service provider configuration from a `ScimProvider`. That covers a provider passed as `scim_provider=` and one that's active in a `with provider:` block. With a cursor-only provider, a last page with no cursor and no `totalResults` now validates.\n\nThe change is in `scim2_models/messages/list_response.py`. The validator used to read only `scim_spc` from the validation context. It now calls the existing `_spc` helper in `scim2_models/provider.py`. That helper uses an explicit `scim_spc=` first, then the provider's config, whether passed directly or ambient. I imported `_spc` inside the validator rather than at module level, on the assumption that a top-level import would be circular; I didn't test that.\n\n`tests/` passes (2090 passed, 3 skipped). I did not run your three examples directly, and I added no new test for the provider cases. The default `run_tests` run (no target) fails at collection because `doc/conftest.py` imports `sqlalchemy`, which isn't installed here, so I ran `tests/` only.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

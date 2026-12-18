@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-attrlist-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-attrlist",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 19.1,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 5
+ },
+ "cost_usd": 0.002708,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 8629,
+  "cache_read_tokens": 34546,
+  "output_tokens": 2563
+ },
+ "final_text": "The fix is in `markdown/extensions/attr_list.py`: `BASE_RE` now excludes a colon from the first character of the captured attribute string.\n\n```python\nBASE_RE = r'\\{\\:?[ ]*([^\\}\\n :][^\\n]*)\\}'\n```\n\nPreviously, for `{: }` the optional `:` backtracked, so the capture became `: ` and the scanner read the colon as an attribute name. Now a colon can't start the capture, so those inputs fail to match and stay as text. The colon in `{:` at the start is still consumed as the attribute-list marker, so `{: #id .class }` and `{#id}` still work. Colons later in a name, such as `{foo:bar}`, are unaffected.\n\nVerification:\n- The attr_list tests (27) and the wider suite excluding an unrelated collection error all pass (345 passed).\n- I couldn't run the exact snippets from the report, because I only have pytest and no interpreter. I traced `{: }`, `{: :}`, `{: : }`, `{::}` and `{:}` through the regexes by hand, and each now fails to match as intended.\n- `tests/test_syntax/extensions/test_md_in_html.py` triggers a pytest collection error (`TestSuite` has an `__init__`). It's pre-existing and unrelated to this change.",
+ "files_changed": [
+  "markdown/extensions/attr_list.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 27,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

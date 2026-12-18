@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-autolink-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 12.6,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001243,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 3211,
+  "cache_read_tokens": 12628,
+  "output_tokens": 1428
+ },
+ "final_text": "I widened `AUTOLINK_RE` in `markdown/inlinepatterns.py` so any scheme of a letter followed by letters, digits, `+`, `.` or `-`, then `://`, becomes an automatic link:\n\n```python\nAUTOLINK_RE = r'<((?:[A-Za-z][A-Za-z0-9+.\\-]*)://[^<>]*)>'\n```\n\nScheme matching stays case-insensitive because both letter ranges cover upper and lower case. The old `ftp`/`http`/`https` restriction is gone, so `<ssh://\u2026>`, `<git+ssh://\u2026>`, `<x.y-z://\u2026>` and the rest of your examples should now produce links. Email auto-links and text without `://` (like `<foo:bar>`) still fall through to the old behaviour, since the new pattern requires `://`.\n\nTesting: the `tests/test_syntax/inline` suite passes (116 tests). I did not run the full suite. Running everything stops on a pre-existing collection error in `tests/test_syntax/extensions/test_md_in_html.py`: pytest tries to collect a `TestSuite` class that has an `__init__`. That is unrelated to this change, and I left it alone. I also did not add tests for the new schemes, since I was told not to touch test files.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

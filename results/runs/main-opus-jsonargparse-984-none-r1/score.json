@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-jsonargparse-984-none-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 14,
+ "seconds": 67.3,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 5,
+  "read_file": 7,
+  "run_tests": 3
+ },
+ "cost_usd": 0.260568,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 27939,
+  "cache_read_tokens": 210664,
+  "output_tokens": 3931
+ },
+ "final_text": "With `--print_config`, a missing required subcommand is now handled like any other missing required argument: the config is printed up to the level that was given, and the parser exits. I haven't run your example itself, though, and no test covers the new behaviour yet.\n\n**The change:** it's in `get_subcommands` in `jsonargparse/_subcommands.py`. That function used to raise the \"expected subcommand to be one of {...}\" error. Now, if no subcommand was given and `--print_config` was requested (on this parser or any parent), it returns \"no subcommand\" instead. The rest of the parse then carries on as it would for an optional subcommand.\n- **No subcommand given:** only the parent parser's config is printed. For your example that should be `p: null`.\n- **Subcommand given, its nested one missing:** the same rule applies one level down, because the nested level goes through the same function. The output stops at the level that was given.\n- **Subcommand chosen in a config file:** it is still picked up automatically. I put the change here rather than turning off the required-subcommand check for the whole parse, because that would have broken this.\n- **Output:** the subcommand key itself is removed from printed configs, so no `subcommand: null` line should appear.\n\n**Tests:** the full suite passes (2321 passed) when two tests are left out:\n- `test_script_value_completion_after_space` in `test_argcomplete.py`: the completion subprocess never wrote its output file.\n- `test_path_fsspec_zipfile` in `test_paths.py`: it expects a `TypeError` that isn't raised.\n\nBoth are in code this change doesn't touch, so they look like environment problems, but I didn't run them without my change to confirm that.\n\nThe obvious next step is a test for the two cases above, which I couldn't add because I'm not allowed to change test files.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

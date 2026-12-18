@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-upath-565-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 14.4,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 2,
+  "read_file": 3
+ },
+ "cost_usd": 0.035723,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 5612,
+  "cache_read_tokens": 16679,
+  "output_tokens": 2000
+ },
+ "final_text": "`UPath.rmdir()` now warns before removing a non-empty directory when `recursive` isn't passed. I haven't run any tests, including the existing suite.\n\n- **Not passed, non-empty directory:** it still removes the directory and its contents, and emits a `FutureWarning` mentioning `0.4.0`.\n- **Not passed, empty directory:** it removes the directory with no warning.\n- **`recursive=True`:** it removes the directory with no warning.\n- **`recursive=False`:** it removes an empty directory and raises `OSError` for a non-empty one.\n\nThe change is in two places:\n\n- **`upath/core.py`:** the default for `recursive` is now `UNSET_DEFAULT` instead of `True`.\n- **`upath/implementations/local.py`:** the local-path `rmdir` handles the unset case with the same warning and recursive removal. Before, it fell through to pathlib's `rmdir`, which would raise `OSError` on a non-empty directory.\n\nI also fixed an existing bug in the `recursive=False` check. It used `next(self.iterdir())`, which raises `StopIteration` on an empty directory, so I replaced it with an `any(...)` check.\n\nI left `upath/extensions.py` alone because it already forwards the unset default to the wrapped path.",
+ "files_changed": [
+  "upath/core.py",
+  "upath/implementations/local.py"
+ ],
+ "lines_added": 27,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 1,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": [
+   "upath/tests/test_extensions.py::TestProxyPathlibPath::test_rmdir_not_empty_warns_about_the_future_default"
+  ]
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

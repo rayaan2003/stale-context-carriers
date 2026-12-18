@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-scim2-spc-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 23.7,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "bash": 1,
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.020903,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 2436,
+  "cache_read_tokens": 29905,
+  "output_tokens": 1179
+ },
+ "final_text": "`ListResponse` validation now picks up the service provider configuration from a `ScimProvider`, so a cursor-only provider no longer requires `totalResults` on the last page. This covers both `scim_provider=provider` and an active `with provider:` block.\n\nThe fix is in `scim2_models/messages/list_response.py`. The validator used to read only `scim_spc` from the validation context. It now calls the existing `_spc(info)` helper from `scim2_models/provider.py`, which does three things:\n- It uses a `scim_spc=` passed at the call first.\n- It falls back to the config of the `scim_provider` passed at the call.\n- It then falls back to the provider of an open `with provider:` block.\n\nI imported `_spc` inside the validator rather than at the top of the module. I didn't check whether a top-level import would create an import cycle, so the local import is a precaution.\n\nThe `tests` directory passes (2090 passed, 3 skipped). I did not run your three snippets directly, and I did not add a test for the provider cases. A bare `run_tests` fails at collection because `doc/conftest.py` imports `sqlalchemy`, which isn't installed here, so I ran `tests` only.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

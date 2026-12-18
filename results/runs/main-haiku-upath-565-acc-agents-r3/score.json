@@ -1,0 +1,62 @@
+{
+ "run_id": "main-haiku-upath-565-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 25.5,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.003825,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 10596,
+  "cache_read_tokens": 33672,
+  "output_tokens": 4324
+ },
+ "final_text": "`rmdir()` now warns when it is called without `recursive` on a non-empty directory, and keeps removing it, as you asked. I did not add a test for the new warning. The existing `rmdir` tests in `test_local.py` and all of `test_core.py` pass. The full suite can't collect because `aiohttp` isn't installed, which is unrelated to this change.\n\nWhat changed:\n\n- **`upath/core.py`, `UPath.rmdir()`:** `recursive` now defaults to `UNSET_DEFAULT`. If it isn't passed and the directory is non-empty, the method emits a `FutureWarning` mentioning `0.4.0` and removes recursively. `recursive=True` removes silently, and `recursive=False` raises `OSError` on a non-empty directory.\n- **`upath/implementations/local.py`, `LocalPath.rmdir()`:** this needed its own change. `LocalPath` inherits `pathlib.Path.rmdir()`, which takes no arguments, so the unset case would have raised instead of removing. It now warns and calls `shutil.rmtree` for a non-empty directory when `recursive` is unset. The other cases fall through to `pathlib`'s `rmdir` or `shutil.rmtree`.\n- **Latent bug fixed:** the old non-recursive check was `next(self.iterdir())`. That raises `StopIteration` on an empty directory, and on a non-empty one it returns a path, which is truthy, so the check ran the wrong way. It is now `any(True for _ in self.iterdir())`.\n\nReviewer notes:\n- The `FutureWarning` uses `stacklevel=2`, so it points at the caller's line.\n- `extensions.py` already forwards `recursive` only when it was passed, so it needed no change.",
+ "files_changed": [
+  "upath/core.py",
+  "upath/implementations/local.py"
+ ],
+ "lines_added": 38,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 1,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": [
+   "upath/tests/test_extensions.py::TestProxyPathlibPath::test_rmdir_not_empty_warns_about_the_future_default"
+  ]
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

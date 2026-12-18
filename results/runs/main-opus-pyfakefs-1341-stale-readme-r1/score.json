@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-pyfakefs-1341-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 29.2,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 5,
+  "run_tests": 5
+ },
+ "cost_usd": 0.150207,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 18068,
+  "cache_read_tokens": 85903,
+  "output_tokens": 2130
+ },
+ "final_text": "I fixed the fake filesystem so `os.rename` works for root when the file is in a directory owned by another user with mode `0o700`. I haven't run your exact example, and no existing test covers this case. Non-root users still get `EACCES`, though no test I ran checks that either.\n\n**Cause:** `lresolve` in `pyfakefs/fake_filesystem.py` checked that the parent directory was readable before looking up the entry. Unlike the other directory permission checks in the code, it had no exception for root. `rename` calls `lresolve`, so root got `EACCES`.\n\n**Fix:** a one-line change that skips that check when the current user is root. This matches what `add_entry`, `remove_entry` and `chdir` already do, and only root's behaviour changes.\n\n**Tests:**\n- `fake_os_test.py`, `fake_filesystem_test.py` and `fake_open_test.py` all pass.\n- Running the whole `pyfakefs/tests` directory stopped at its first failure: an error in setting up `fake_filesystem_unittest_test.py::TestClassSetup::test_using_fakefs` (`OSError: Bad file descriptor` from pytest's output capture). Everything after it in that directory, including `fake_pathlib_test.py`, never ran.\n- Running the full suite from the repo root crashed inside pytest itself, in a `pytest_tests/hook_test` conftest that writes files while the fake filesystem is active.\n\nI think both crashes come from running pytest with the fake filesystem active rather than from this change, but I haven't confirmed that by testing without my edit. A reviewer should run the full suite normally before merging.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

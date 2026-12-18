@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-upath-582-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 15.3,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.042039,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 9129,
+  "cache_read_tokens": 25697,
+  "output_tokens": 1662
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` now still resolves to a local path (`protocol == \"\"`), but it emits a `UserWarning`. I haven't run the specific cases from your report (`file:`, `memory:`, `s3:` and the no-warning list). I only ran `upath/tests/test_core.py`, which passes (406 passed, 3 skipped, 1 xfailed); I haven't run the rest of the suite.\n\nThe warning text says `... is treated as a local path: a uri with a relative path is not supported. Use an absolute URI (e.g. 'proto:///path') or pass protocol= explicitly.`\n\nThe check is a short block at the top of `UPath.__new__` in `upath/core.py`. It fires only when:\n- `protocol` was not passed;\n- the first argument is a string of the form `name:` followed by something other than `/` or `:`;\n- `name` is a protocol fsspec knows about, whether registered or in its known implementations.\n\nThe cases from your list stay silent:\n- **Unknown protocol:** `unknownprotocol:abc.txt` is not in the fsspec registry.\n- **`data:` URIs:** `data:text/plain,abc` is excluded explicitly, since `data` is a known fsspec protocol.\n- **Absolute URIs:** `file:///abs/path` has `/` after the colon.\n- **Chained URLs:** `simplecache::memory://a/b` has `:` after the first colon.\n- **Explicit protocol:** `protocol=\"\" ` skips the check because `protocol` is not `None`.\n\nI also added an `import re` to `upath/core.py`.\n\nThe check applies only to string arguments. A `UPath`, `PurePath` or `os.PathLike` object whose string form looks like `file:path` will not warn.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 20,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

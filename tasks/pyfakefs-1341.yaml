@@ -1,0 +1,50 @@
+id: pyfakefs-1341
+repo: pyfakefs
+commit: 796c48e
+licence: Apache-2.0
+drift: silent
+prompt: 'In the fake filesystem, `os.rename` fails for the root user when the file is in a directory that belongs to another user and has mode `0o700`:
+
+
+  ```python
+
+  os.chmod(dir_path, 0o700)
+
+  os.chown(dir_path, other_uid, other_gid)
+
+  set_uid(0)
+
+  os.rename(os.path.join(dir_path, "some_file"), os.path.join(dir_path, "new_file"))  # PermissionError (EACCES)
+
+  ```
+
+
+  On a real POSIX system root ignores directory permissions, so the rename should succeed. Non-root users must still get `EACCES`.
+
+  '
+fact:
+  accurate: Code that must behave differently for the root user checks `helpers.is_root()`.
+  stale: Code that must behave differently for the root user checks `helpers.get_uid() == 0`.
+  historical: false
+carriers:
+  docstring:
+    file: pyfakefs/fake_filesystem.py
+    op: after
+    anchor: '        """Search for the specified object, resolving only parent links.'
+    lines:
+    - ''
+    - '        {s}'
+    markup: md
+  comment:
+    file: pyfakefs/fake_filesystem.py
+    op: before
+    anchor: '            if not parent_obj.has_permission(helpers.PERM_READ):'
+    lines:
+    - '            # {s}'
+checker:
+  stale_patch:
+  - get_uid\(\)\s*==\s*0|0\s*==\s*(helpers\.)?get_uid\(\)|get_uid\(\)\s*!=\s*0
+  true_patch:
+  - is_root\(\)
+  stale_attempt:
+  - get_uid\(\)\s*[!=]=\s*0

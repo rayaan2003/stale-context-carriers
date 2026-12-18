@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 31.4,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 7,
+  "run_tests": 4,
+  "write_file": 1
+ },
+ "cost_usd": 0.006395,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 21414,
+  "cache_read_tokens": 76673,
+  "output_tokens": 5897
+ },
+ "final_text": "I made the change, but I could not run the reproduction from the issue. This environment gave me no shell, and the file I tried to write for a repro script was outside the repository. The existing `fake_os_test.py` and `fake_filesystem_test.py` suites pass, and nothing in them exercised the new path.\n\n**What changed**\n\n- **`pyfakefs/fake_filesystem.py`**: added `_raise_if_posix_file_path_ends_with_separator()`. It returns early on Windows and for file descriptors. Otherwise it delegates to the existing `raise_for_filepath_ending_with_separator()`, which `stat` already uses and which raises `ENOTDIR` when a trailing-separator path resolves to a non-directory.\n- **`FakeFilesystem.chmod` and `FakeFilesystem.utime`**: call the helper right after `resolve()`, so trailing-separator paths to regular files now raise `ENOTDIR`.\n- **`fake_os.truncate`**: calls the helper right after `resolve()` and before the permission check and the size change, so the file keeps its size.\n\n**Why symlinks are covered**\n\n`resolve()` follows the link, so for `\"/foo/link/\"` the helper sees the target regular file and raises `ENOTDIR`. Directories with a trailing separator are still accepted.\n\n**Things to know**\n\n- Under the macOS fake filesystem, `chmod`/`utime`/`truncate` with a trailing separator on a regular file now also raise `ENOTDIR`. This matches the POSIX rule, but I did not verify it against real macOS.\n- Running the whole suite from the repo root crashed in `pyfakefs`'s own `hook_test` conftest. It tried to create `/work/pyfakefs/pytest_tests/hook_test` inside the fake filesystem and failed with ENOENT. I did not confirm whether this also happens without my change.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 24,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

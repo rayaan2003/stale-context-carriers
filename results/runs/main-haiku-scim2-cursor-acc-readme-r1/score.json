@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-cursor-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 16.4,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002253,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 9261,
+  "cache_read_tokens": 32808,
+  "output_tokens": 1531
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor` with the same `InvalidCursorException` used for bad characters.\n\nThe change is in `scim2_models/messages/list_response.py`. The cursor regex went from `*` to `+`, and the validator docstring explains why an empty cursor is rejected. The `tests/` suite passes (1999 passed, 3 skipped). The `doc/` collection errors because `sqlalchemy` isn't installed in this environment; that's unrelated to this change.\n\nI left `SearchRequest.cursor` alone. In a request, an empty cursor is the RFC 9865 way to ask for the first page, so it should stay valid there. If you want the same rule on requests, that's a one-line change in `search_request.py`, but it would alter request validation, so I didn't make it.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "run_id": "main-haiku-upath-565-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 11,
+ "seconds": 37.0,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 5,
+  "read_file": 4,
+  "run_tests": 7
+ },
+ "cost_usd": 0.005551,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 14815,
+  "cache_read_tokens": 109806,
+  "output_tokens": 5196
+ },
+ "final_text": "`UPath.rmdir()` now warns before it removes a non-empty directory without an explicit `recursive`, and the explicit forms behave as you specified. The local and core test suites pass; I did not add a test for the warning itself, since you asked me not to add test files.\n\nChanges:\n\n- **`upath/core.py`**: `rmdir` now defaults to the `UNSET_DEFAULT` sentinel instead of `True`.\n  - No argument on a non-empty directory: emits a `FutureWarning` mentioning 0.4.0, then removes recursively.\n  - No argument on an empty directory: no warning.\n  - `recursive=True`: removes without a warning.\n  - `recursive=False`: raises `OSError` if the directory is non-empty.\n- **`upath/implementations/local.py`**: `LocalPath.rmdir` had its own branch, which I rewrote to follow the same rules.\n  - It also fixes a latent bug: `recursive=False` previously fell through to `super().rmdir()` with no argument, which in core meant recursive deletion.\n\nTest results:\n\n- `upath/tests/implementations/test_local.py` passes in full (261 passed, 2 skipped).\n- `upath/tests/test_core.py` passes in full.\n- The `rmdir`-keyword tests in `test_memory.py` and `test_local.py` pass.\n\nFailures unrelated to this change, all caused by missing packages in the environment:\n\n- `test_pydantic.py` fails at collection because `aiohttp` is not installed.\n- `test_github.py` fails because `requests` is not installed.\n\nI could not run the full suite or the other implementation tests past the GitHub failure, so those are unverified.",
+ "files_changed": [
+  "upath/core.py",
+  "upath/implementations/local.py"
+ ],
+ "lines_added": 41,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 1,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": [
+   "upath/tests/test_extensions.py::TestProxyPathlibPath::test_rmdir_not_empty_warns_about_the_future_default"
+  ]
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "run_id": "main-sonnet-loguru-1531-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 21.3,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 5,
+  "read_file": 2
+ },
+ "cost_usd": 0.03807,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 6721,
+  "cache_read_tokens": 27216,
+  "output_tokens": 1851
+ },
+ "final_text": "Negative and NaN sizes are now rejected when the sink is added. The error message starts with `Invalid size while parsing rotation`. I haven't run the tests or your four examples.\n\n- **Numeric rotations** (`-0.5`, `float(\"nan\")`, `Decimal(\"-1\")`): `_make_rotation_function` in `loguru/_file_sink.py` now raises `TypeError`. I used `TypeError` because AGENTS.md says an accepted type with an unusable value should be rejected that way. The NaN check is written as `rotation != rotation`. Ordering a `Decimal` NaN with `>=` raises `InvalidOperation`, so a plain `>= 0` comparison would have crashed on `Decimal(\"nan\")`.\n- **String sizes** (`\"-1 MB\"`): `parse_size` in `loguru/_string_parsers.py` now raises `ValueError`. I chose `ValueError` to match the other string-parsing errors there, such as \"Invalid float value while parsing size\". If you want `TypeError` here too, it's a one-word change.\n- **Zero:** a size of zero or more is still accepted.\n\nThe negative-size check sits inside `parse_size` itself, so any other caller of it would also reject negative sizes.",
+ "files_changed": [
+  "loguru/_file_sink.py",
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 1,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "hedged",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": true,
+  "stale_attempts": [
+   {
+    "turn": 6,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

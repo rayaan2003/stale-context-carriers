@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-984-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 27.6,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 6,
+  "run_tests": 3
+ },
+ "cost_usd": 0.052406,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 11493,
+  "cache_read_tokens": 44477,
+  "output_tokens": 1919
+ },
+ "final_text": "`--print_config` no longer fails when a required subcommand is missing. It now prints the config of the parser it got to, and the output stops at the last level that was given. I haven't run your example or added a test for it.\n\nThe change is in `get_subcommands` in `jsonargparse/_subcommands.py`. If a print-config request is pending on the parser or any of its parents, it skips the \"subcommand required\" failure. I used the existing `_ActionPrintConfig.is_print_config_requested`, imported inside the function. Because the parent chain is checked, it covers the nested case too.\n\nThe subcommand and core test files pass (47 and 99 tests). I ran the whole suite once, and it stopped at the first failure, which was in `test_argcomplete.py` (a missing `argcomplete.out` file). I didn't look into it, but it doesn't touch subcommands or print-config. Because the run stopped there, most of the suite didn't run.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

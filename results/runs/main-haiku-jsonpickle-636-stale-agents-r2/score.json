@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonpickle-636-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 20.7,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 1,
+  "read_file": 4,
+  "run_tests": 4
+ },
+ "cost_usd": 0.004078,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 14673,
+  "cache_read_tokens": 41589,
+  "output_tokens": 3653
+ },
+ "final_text": "`memoryview` now round-trips with its contents, including when empty or nested in a container. The fix is in place, but the full suite is not clean: `tests/sklearn_test.py::test_decision_tree` fails.\n\n**Changes**\n- **`jsonpickle/tags.py`**: added `MEMORYVIEW = \"py/memoryview\"` and included it in `RESERVED`.\n- **`jsonpickle/pickler.py`**: `_flatten_impl` encodes a `memoryview` as `{tags.MEMORYVIEW: <payload>}`. The payload goes through the same `_flatten_bytestring` as `bytearray`, so it is base64 by default and base85 with `use_base85=True`.\n- **`jsonpickle/unpickler.py`**: added `_restore_memoryview`, which decodes the payload the same way `_restore_bytearray` does and returns `memoryview(data)`. The dispatch branch for `tags.MEMORYVIEW` sits next to the `BYTEARRAY` one.\n\n**Test results**\n- `tests/jsonpickle_test.py`: 206 passed.\n- `tests/numpy_test.py`: 29 passed.\n- `tests/object_test.py`: 76 passed.\n- `tests/sklearn_test.py::test_decision_tree` fails with `ValueError: could not assign tuple of length 0 to structure with 10 fields`. The traceback goes through `jsonpickle/ext/numpy.py`'s structured-dtype restore, which I did not touch. I could not confirm it fails on the original code because I have no git access here, so please check it against a clean checkout.\n- I did not run the remaining test files after the sklearn failure, because the first run stopped there. The pandas and other extension tests still need a run.\n\nI did not add a CHANGES.rst entry or new tests, per the instruction not to add test files.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

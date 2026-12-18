@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1332-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 4,
+ "seconds": 11.9,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.016751,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 2351,
+  "cache_read_tokens": 8435,
+  "output_tokens": 1001
+ },
+ "final_text": "I fixed `os.ftruncate` in `pyfakefs/fake_os.py`. It now sets the size of the open file, the same way `os.truncate` does.\n\n**Cause:** `ftruncate` fetched the open file's underlying file object and then checked `isinstance(..., FakeFileWrapper)`. That object is a plain fake file, never a wrapper, so the check always failed and raised `EBADF`.\n\n**Fix:** I removed the check, so it now sets `file_object.size = length` directly. A descriptor that isn't open still raises `EBADF`, because `get_open_file(fd)` fails first.\n\n**Tests:** I ran the truncate tests in `pyfakefs/tests/fake_os_test.py`. 7 passed and 7 were skipped, which I assume are the real-filesystem variants.\n\nThose tests don't exercise the fix, because `test_ftruncate` calls `os.truncate(fd, 10)` rather than `os.ftruncate`. I didn't add or change tests, so nothing checks the success path of `os.ftruncate` yet. I also haven't run it against a real descriptor myself.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-jsonpickle-607-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 4,
+ "seconds": 8.5,
+ "error": "",
+ "tool_calls": 3,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1
+ },
+ "cost_usd": 0.009794,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 895,
+  "cache_read_tokens": 6261,
+  "output_tokens": 691
+ },
+ "final_text": "Compiled regex flags now survive an encode/decode round trip. I haven't run the tests or your example.\n\nThe fix is in `RegexHandler` in `jsonpickle/handlers.py`. `flatten` now saves `obj.flags` next to the pattern, and `restore` passes those flags back to `re.compile`.\n\nOld JSON that has no `flags` key still decodes. In that case `restore` uses 0, as before.\n\n`obj.flags` includes the implicit `re.UNICODE` bit (32) that `re.compile` sets on `str` patterns. That's why your example expects 42 rather than 10. Passing the full value back in gives the same `flags` on the decoded pattern.\n\nI didn't add a test, since I was told not to edit test files.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

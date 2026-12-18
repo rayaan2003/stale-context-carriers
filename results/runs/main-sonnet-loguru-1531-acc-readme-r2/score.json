@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1531-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 10.9,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 1
+ },
+ "cost_usd": 0.020918,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 2642,
+  "cache_read_tokens": 16583,
+  "output_tokens": 1263
+ },
+ "final_text": "Negative and NaN sizes are now rejected when the sink is added, with a `ValueError` whose message starts with `Invalid size while parsing rotation`. I haven't run the tests or your four examples.\n\nThe change is in `loguru/_file_sink.py`, in `_make_rotation_function`:\n- **Numeric rotations:** `int`, `float` and `Decimal` values that are NaN or below zero are rejected, which covers `-0.5`, `float(\"nan\")` and `Decimal(\"-1\")`.\n- **String rotations:** a string that parses as a size, such as `\"-1 MB\"`, is rejected if the result is NaN or negative.\n- **Zero:** a size of zero or more is accepted as before.\n\nThe NaN check is written as `x != x`. I did that because ordering comparisons on a `Decimal` NaN raise `InvalidOperation` rather than returning `False`. I didn't try a signalling NaN (`Decimal(\"sNaN\")`), which may behave differently.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

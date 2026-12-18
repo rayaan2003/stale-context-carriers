@@ -1,0 +1,58 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "max_turns",
+ "turns": 30,
+ "seconds": 79.6,
+ "error": "",
+ "tool_calls": 37,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 13,
+  "read_file": 21
+ },
+ "cost_usd": 0.021083,
+ "tokens": {
+  "input_tokens": 62,
+  "cache_write_tokens": 42075,
+  "cache_read_tokens": 876636,
+  "output_tokens": 14100
+ },
+ "final_text": "Now I'll make the edits. First, the logger propagation to subcommand parsers in `ArgumentParser`:",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

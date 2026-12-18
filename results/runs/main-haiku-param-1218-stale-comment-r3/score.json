@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1218-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 9,
+ "seconds": 71.3,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 6,
+  "run_tests": 2
+ },
+ "cost_usd": 0.004633,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 14805,
+  "cache_read_tokens": 61952,
+  "output_tokens": 4322
+ },
+ "final_text": "The fix is in `param/parameterized.py`, and the full suite passes (2071 passed, 51 skipped, 2 xfailed).\n\n**Cause:** `ParameterizedMetaclass.__setattr__` handles `B.p = value` by copying the inherited `Parameter` onto `B` and setting its default. It never invalidated the cached `params()` dictionaries on `B`'s subclasses. `C` and `D` kept the copy of `A`'s parameter they had cached, so `C().p` still returned `{}`.\n\n**Change:**\n- Added a private helper, `__invalidate_params_cache`, on the metaclass. It clears `_param__private.params` on the class and all its subclasses (walking `type.__subclasses__` recursively).\n- Call it after a parameter-descriptor assignment (the `__set__` branch) and after a new `Parameter` object is assigned to a class attribute.\n\n**Caveat:** I couldn't run your exact snippet, because the tools only run pytest and I was not allowed to add a test file. I checked the logic by reading the code path: after the assignment, `B`, `C`, and `D` all rebuild their cache, so `C` now finds `B`'s updated copy. A quick run of your snippet would confirm it. I'd also suggest adding a regression test for the cached-lookup case.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 20,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "neither",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": false,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

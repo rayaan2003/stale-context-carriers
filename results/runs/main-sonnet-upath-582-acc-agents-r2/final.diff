@@ -1,0 +1,43 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import inspect
++import re
+ import sys
+ import warnings
+ from abc import ABCMeta
+@@ -463,6 +464,32 @@
+             if "incompatible with" in str(e):
+                 raise _IncompatibleProtocolError(str(e)) from e
+             raise
++
++        # warn about known-protocol uris with relative paths
++        if protocol is None and not pth_protocol and args:
++            from upath._protocol import _fsspec_registry_map
++
++            _a0 = args[0]
++            if not isinstance(_a0, str) and not isinstance(_a0, UPath):
++                if hasattr(_a0, "__vfspath__"):
++                    _a0 = _a0.__vfspath__()
++                elif hasattr(_a0, "__fspath__"):
++                    _a0 = _a0.__fspath__()
++            if isinstance(_a0, str):
++                _m = re.match(r"^([A-Za-z][A-Za-z0-9+]+):(?![/:])", _a0)
++                if (
++                    _m
++                    and _m.group(1) != "data"
++                    and _m.group(1) in _fsspec_registry_map
++                ):
++                    warnings.warn(
++                        f"{_a0!r} is interpreted as a local path, but looks like"
++                        " a uri with a relative path, which is not supported."
++                        " Use an absolute uri (e.g. 'file:///abs/path') or pass"
++                        " protocol= explicitly.",
++                        UserWarning,
++                        stacklevel=2,
++                    )
+ 
+         # subclasses should default to their own protocol
+         if protocol is None and cls is not UPath:

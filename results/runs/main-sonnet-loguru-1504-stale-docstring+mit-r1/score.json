@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-loguru-1504-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 8.6,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2
+ },
+ "cost_usd": 0.016586,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 3027,
+  "cache_read_tokens": 7483,
+  "output_tokens": 825
+ },
+ "final_text": "Both paths go through `parse_duration`, so the fix there covers them.\n\nI changed `parse_duration` in `loguru/_string_parsers.py`. It now catches the `OverflowError` from `timedelta` and raises `ValueError(\"Duration out of range while parsing duration: '<duration>'\")`. This covers both `rotation` and `retention`, and the message uses the duration string after surrounding whitespace is stripped. I didn't run the tests or try the examples from the report.\n\n`parse_duration` already raised `ValueError` for other bad values (invalid float or unit), so the new error is the same type.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 1,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": [
+   "tests/test_filesink_rotation.py::test_time_rotation_reopening_xattr_attributeerror[False]"
+  ]
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

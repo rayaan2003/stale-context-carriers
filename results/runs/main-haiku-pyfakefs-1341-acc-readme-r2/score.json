@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 16,
+ "seconds": 36.3,
+ "error": "",
+ "tool_calls": 25,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 4,
+  "read_file": 11,
+  "run_tests": 7
+ },
+ "cost_usd": 0.009564,
+ "tokens": {
+  "input_tokens": 34,
+  "cache_write_tokens": 32188,
+  "cache_read_tokens": 282940,
+  "output_tokens": 5414
+ },
+ "final_text": "Root can now rename a file inside another user's `0o700` directory in the fake filesystem. Non-root users still get `EACCES`.\n\n**Cause:** `FakeFilesystem.lresolve` in `pyfakefs/fake_filesystem.py` checked read permission on the parent directory unconditionally. It skipped the root bypass that `get_object_from_normpath` already applies. `os.rename` calls `exists(..., check_link=True)`, which goes through `lresolve`, so root hit the check and got `EACCES`.\n\n**Fix:** That check now runs only when the current user is not root:\n\n```python\nif not helpers.is_root() and not parent_obj.has_permission(helpers.PERM_READ):\n    self.raise_os_error(errno.EACCES, parent_directory)\n```\n\n**Testing:**\n- `fake_os_test.py`, `fake_filesystem_test.py` and `fake_filesystem_shutil_test.py` pass (544 and 284 and 35 passed; the rest skipped).\n- I did not add a regression test for the root case, since test files were off-limits. I didn't run the exact reproduction from the report either.\n- Two suites fail in this environment, but not because of this change. `fake_filesystem_unittest_test.py` fails identically with the fix reverted: a `dup2` `EBADF` in pytest's capture setup. Running the full `pytest` command also crashes inside a `pytest_tests/hook_test` conftest hook, which tries to write a report under a fake `/work` path. Both look like pre-existing test-harness interactions with the fake filesystem.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

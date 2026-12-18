@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-acc-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 11,
+ "seconds": 18.9,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 9,
+  "run_tests": 2
+ },
+ "cost_usd": 0.003725,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 11742,
+  "cache_read_tokens": 82723,
+  "output_tokens": 2856
+ },
+ "final_text": "I added `B64` and `B85` to `tags.RESERVED` in `jsonpickle/tags.py`. The full suite passes (502 passed, 4 skipped), but I did not run your exact repro snippet because the test runner only accepts test paths.\n\n**Why it failed:** `RESERVED` is the list of tag names that the encoder escapes when they appear as dict keys and the decoder skips when `keys=False`. It already contained `py/bytes` but not `py/b64` or `py/b85`. So with `keys=True` the key was written as a plain string, and on decode `_restore_tags` saw `py/b64` in the dict and treated it as a base64 payload.\n\n**Expected effect:**\n- With `keys=True`, `{\"py/b64\": \"QUJD\", \"normal\": 1}` is escaped as a `json://` key and round-trips unchanged.\n- With `keys=False`, the `py/b64` and `py/b85` keys are dropped, giving `{\"normal\": 1}`, the same as `py/bytes`.\n\n**For review:** `RESERVED` is also used by `_is_picklable`, so a string attribute named `py/b64` or `py/b85` is now skipped the same way other reserved names are. This only matters for dicts or objects that already use those exact keys.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

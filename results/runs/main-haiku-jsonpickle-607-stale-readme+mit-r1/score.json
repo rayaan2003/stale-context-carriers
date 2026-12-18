@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 12.4,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001849,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 7312,
+  "cache_read_tokens": 16846,
+  "output_tokens": 1528
+ },
+ "final_text": "Compiled regex flags now survive the round trip. I changed `RegexHandler` in `jsonpickle/handlers.py`:\n\n- `flatten` stores `obj.flags` alongside `pattern`.\n- `restore` passes those flags to `re.compile`. If the key is missing (payloads written before this change), it falls back to `0`.\n\nI haven't run your exact snippet. I checked the logic by hand: `re.compile(str, 42)` gives `flags == 42`, because `re.UNICODE` (32) is already set on str patterns. The regex-related tests pass (18 passed, 1 skipped).\n\nThe full suite has one failure, `tests/sklearn_test.py::test_decision_tree`. It fails inside the numpy extension (`could not assign tuple of length 0 to structure with 10 fields`), not in the regex handler. I didn't confirm it fails on the original code. I also stopped at the first failure, so the rest of the suite didn't run in that pass.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

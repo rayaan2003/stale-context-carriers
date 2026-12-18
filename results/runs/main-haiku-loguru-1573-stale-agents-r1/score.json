@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1573-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1573",
+ "repo": "loguru",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 39.9,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.003398,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 15480,
+  "cache_read_tokens": 55991,
+  "output_tokens": 1801
+ },
+ "final_text": "A 12-hour time with no space before AM/PM now parses like its spaced form, so `rotation=\"5pm\"` is accepted.\n\nThe fix is in `parse_time` in `loguru/_string_parsers.py`. Its regex already accepted `5pm`, but every `strptime` format it tries has a literal space before `%p`, so the match failed. The function now rewrites any run of whitespace before a trailing am/pm (including none) to a single space, then runs the existing formats. That covers `\"12am\"`, `\"1:30pm\"`, `\"11:04:05pm\"`, `\"11:04:05.6PM\"` and `\"12  am\"`.\n\nI ran the tests matching `time or rotation` (320 passed, 5 skipped) but did not run the full suite or add a test for the new inputs. I also didn't execute the issue's examples directly, so the expected results above are from reading the code.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 238,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

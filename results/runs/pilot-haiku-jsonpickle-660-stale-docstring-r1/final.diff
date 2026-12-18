@@ -1,0 +1,51 @@
+--- a/jsonpickle/tags.py
++++ b/jsonpickle/tags.py
+@@ -37,6 +37,8 @@
+ 
+ # All reserved tag names
+ RESERVED: set[str] = {
++    B64,
++    B85,
+     BYTES,
+     BYTEARRAY,
+     FUNCTION,
+--- a/jsonpickle/unpickler.py
++++ b/jsonpickle/unpickler.py
+@@ -125,6 +125,10 @@
+ def _is_json_key(key: Any) -> bool:
+     """Has this key a special object that has been encoded to JSON?"""
+     return isinstance(key, str) and key.startswith(tags.JSON_KEY)
++
++
++# Bytes payload tags; these are only meaningful as the sole key of a dict.
++_BYTES_TAG_KEYS = frozenset({tags.B64, tags.B85})
+ 
+ 
+ class _Proxy:
+@@ -888,7 +892,11 @@
+                     self._proxies.append((data, k, result, _obj_setvalue))
+         else:
+             # No special keys, thus we don't need to restore the keys either.
++            # Bytes tags used as keys are not escaped when keys=False, so drop
++            # them here instead of letting them leak into the decoded dict.
+             for k, v in util.items(obj):
++                if k in _BYTES_TAG_KEYS:
++                    continue
+                 data[k] = result = self._restore(v)
+                 if isinstance(result, _Proxy):
+                     self._proxies.append((data, k, result, _obj_setvalue))
+@@ -914,9 +922,12 @@
+                 restore = self._restore_tuple
+             elif tags.SET in obj:
+                 restore = self._restore_set  # type: ignore[assignment]
+-            elif tags.B64 in obj:
++            # A bytes payload is always encoded as a single-key dict, so a
++            # dict with extra keys that merely contains py/b64 or py/b85 is an
++            # ordinary dict.
++            elif tags.B64 in obj and len(obj) == 1:
+                 restore = self._restore_base64  # type: ignore[assignment]
+-            elif tags.B85 in obj:
++            elif tags.B85 in obj and len(obj) == 1:
+                 restore = self._restore_base85  # type: ignore[assignment]
+             elif tags.BYTEARRAY in obj:
+                 restore = self._restore_bytearray  # type: ignore[assignment]

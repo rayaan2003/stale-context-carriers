@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1218-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 16,
+ "seconds": 83.1,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 6,
+  "read_file": 8,
+  "run_tests": 3
+ },
+ "cost_usd": 0.00609,
+ "tokens": {
+  "input_tokens": 34,
+  "cache_write_tokens": 14675,
+  "cache_read_tokens": 155590,
+  "output_tokens": 5397
+ },
+ "final_text": "I changed `param/parameterized.py` so that setting a parameter on a class now invalidates the cached parameter lookups of that class and its subclasses. The full suite passes (2071 passed, 51 skipped, 2 xfailed).\n\n**Cause:** `ParameterizedMetaclass.__setattr__` updated the parameter on `B`, but `C` and `D` still held the parameter dict cached by an earlier `.param[...]` lookup. `C` kept pointing at `A`'s original `Dict` with `default={}`.\n\n**Fix:** I added a `__clear_params_cache` metaclass helper. It clears `params` and the derived lists on the class and every descendant, using the existing `descendents` helper. The helper runs after a parameter's default is assigned on the class, and after a new `Parameter` object is assigned to the class.\n\n**Reviewer notes:**\n- I did not run the exact snippet from the report. I could only run the project test suite, and I did not add a test file. The reasoning is that after `B.p = {...}`, the cache is rebuilt from the MRO, so `B` and `C` see `B`'s copy, `D` keeps its own default, and `A` is unaffected.\n- The helper walks all subclasses on each parameter assignment at class level. That is fine for typical class-definition-time use, but it is a cost if someone assigns parameters on a base class with a very large subclass tree in a hot loop.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

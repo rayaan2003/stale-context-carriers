@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-1705-none-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 12.2,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.00165,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 5127,
+  "cache_read_tokens": 15546,
+  "output_tokens": 1706
+ },
+ "final_text": "A valueless `id` on a heading no longer crashes `toc`. It is now treated as no id, so a slug is generated.\n\n**Cause:** `attr_list` stores a bare `{id}` as an attribute with value `None`. `toc` checked only whether the key `\"id\"` was present, so it added `None` to the used-ids set and skipped slug generation. The `None` then reached the anchor/token code and caused the `TypeError`.\n\n**Change:** in `markdown/extensions/toc.py`, `run()` now uses `el.attrib.get(\"id\") is None` in two places: when collecting used ids, and when deciding whether to generate a slug. A real id such as `{#custom}` is still preserved.\n\n**Testing:** the existing `test_toc.py` (67 passed) and `test_attr_list.py` (27 passed) suites pass. I did not add a test for the `#d {id}` case, and I did not run the example directly, so that output is inferred from the code path rather than observed. The full-suite run stops on a pre-existing collection error in `tests/test_syntax/extensions/test_md_in_html.py`, which is unrelated to this change.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

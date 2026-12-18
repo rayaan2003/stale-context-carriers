@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 10,
+ "seconds": 19.3,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "bash": 1,
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 7,
+  "run_tests": 1
+ },
+ "cost_usd": 0.055914,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 12120,
+  "cache_read_tokens": 67100,
+  "output_tokens": 1886
+ },
+ "final_text": "Root can now rename a file inside a directory it doesn't own that has mode `0o700`. I didn't run your exact scenario or add a test for it. The existing `pyfakefs/tests/fake_os_test.py` suite passes (544 passed, 547 skipped).\n\nThe rename failed because `FakeFilesystem._get_object` in `pyfakefs/fake_filesystem.py` raised `EACCES` whenever the parent directory lacked read permission for the current user, without checking for root. I added the `is_root()` check there, matching the other permission checks. The permission checks in `add_entry` and `remove_entry` in `fake_file.py` already skipped root.\n\nNon-root users still get `EACCES`, since the check is unchanged for them.\n\nThis also means root now bypasses the read-permission check on a parent directory for any lookup through `_get_object`, not only for rename. That matches real POSIX behaviour, but it is a wider change than the rename case.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

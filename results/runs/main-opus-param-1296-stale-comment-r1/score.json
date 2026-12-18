@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-param-1296-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 56.4,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.094044,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 8036,
+  "cache_read_tokens": 44556,
+  "output_tokens": 2244
+ },
+ "final_text": "I fixed `Selector`, `ObjectSelector` and `ListSelector` so they now accept objects like NumPy arrays, pandas DataFrames or Series, and `pandas.NA`. The full test suite passes (2479 passed). I didn't add new tests or run your NumPy example, so the array, pandas and `pd.NA` cases haven't actually been run.\n\n**What changed:** I added a helper, `_is_in_objects(value, objects)`, in `param/parameters.py`. It replaces the plain `in` checks, which broke when comparing two arrays raised the \"truth value is ambiguous\" error. The helper checks in two passes:\n1. **Identity:** if the value is one of the objects itself, it matches without any comparison being made.\n2. **Equality:** otherwise it compares with `==` and checks whether the result is true. If either step raises `TypeError` or `ValueError`, that object counts as not matching and the check moves on, so a later match isn't hidden.\n\n**Where it's used:**\n- **`check_on_set=True`:** a value that isn't among the objects still gets the usual `does not accept ...` `ValueError`, not the comparison error.\n- **`check_on_set=False`:** a value is added to the objects only if it isn't already there, so setting it twice adds it once.\n- **`ListSelector.compute_default()`:** it now adds only the missing objects.\n\n**For review:** because of the identity pass, two different arrays with the same contents count as different values. Setting an equal but separate array will be rejected (or appended, with `check_on_set=False`).\n\nI left the `default in self.objects` checks in `FileSelector.update` and `MultiFileSelector.update` alone, since their objects are always path strings.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 23,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

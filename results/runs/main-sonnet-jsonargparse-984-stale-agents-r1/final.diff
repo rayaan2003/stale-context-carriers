@@ -1,0 +1,13 @@
+--- a/jsonargparse/_subcommands.py
++++ b/jsonargparse/_subcommands.py
+@@ -232,6 +232,10 @@
+         if subcommand is None and not (fail_no_subcommand and action.required):
+             return None, None
+         if action.required and subcommand not in action._name_parser_map:
++            from ._actions import _ActionPrintConfig
++
++            if _ActionPrintConfig.is_print_config_requested(parser):
++                return None, None
+             # If subcommand is required and no subcommand is provided,
+             # present the user with a friendly error message to remind them of
+             # the available subcommands and to select one.

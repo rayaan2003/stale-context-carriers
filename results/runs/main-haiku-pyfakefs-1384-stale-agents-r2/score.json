@@ -1,0 +1,65 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 13,
+ "seconds": 30.2,
+ "error": "",
+ "tool_calls": 22,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 6,
+  "read_file": 9,
+  "run_tests": 3
+ },
+ "cost_usd": 0.006031,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 16002,
+  "cache_read_tokens": 131202,
+  "output_tokens": 5430
+ },
+ "final_text": "`os.chmod`, `os.utime` and `os.truncate` now raise `ENOTDIR` on POSIX when the path is a regular file (directly or via a symlink) followed by a separator. Windows behaviour is unchanged.\n\n**Changes**\n- `pyfakefs/fake_filesystem.py`: added `FakeFilesystem.raise_if_posix_file_with_trailing_sep(path)`. It returns immediately on the Windows fake filesystem or for fd integers. Otherwise it reuses the existing `is_filepath_ending_with_separator` check, which follows symlinks, and raises `ENOTDIR` through `raise_os_error`.\n- It is called at the start of `FakeFilesystem.chmod` and `FakeFilesystem.utime`, and in `FakeOsModule.truncate` in `pyfakefs/fake_os.py`.\n- For `truncate`, the check runs before any size change, so the file keeps its size.\n\n**Test results**\n- `fake_os_test.py`: 574 passed, 577 skipped.\n- `fake_filesystem_test.py`: 303 passed, 70 skipped.\n- Running the whole `pyfakefs/tests` directory stops with one error in `fake_filesystem_unittest_test.py::TestClassSetup::test_using_fakefs`. It is a `Bad file descriptor` from `os.dup2` during pytest's capture teardown, not from the new check. I did not confirm it against the original code, so it may be pre-existing or related to this change.\n- I did not add tests, per the instructions, so the new behaviour is only covered by the existing suites above. The symlink case was not exercised directly.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 12,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

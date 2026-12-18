@@ -1,0 +1,58 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -29,6 +29,7 @@
+     get_optionals_as_positionals_actions,
+     get_parsing_setting,
+     is_subclasses_disabled,
++    LoggerProperty,
+     lenient_check,
+     parser_context,
+     supports_optionals_as_positionals,
+@@ -130,6 +131,15 @@
+     return source
+ 
+ 
++def _already_logged(ex: BaseException | None) -> bool:
++    """Returns whether an error, or one that caused it, was already logged by a nested parser."""
++    while ex is not None:
++        if getattr(ex, "logged", False):
++            return True
++        ex = ex.__cause__ or ex.__context__
++    return False
++
++
+ class ActionsContainer(ArgumentLinking, InstantiateMethod, SignatureArguments, argparse._ActionsContainer):
+     """Extension of ``argparse._ActionsContainer`` to support additional functionalities."""
+ 
+@@ -322,6 +332,20 @@
+ 
+     ## Parsing methods ##
+ 
++    @property
++    def logger(self) -> logging.Logger:
++        """The logger property, see :class:`.LoggerProperty`."""
++        return LoggerProperty.logger.fget(self)  # type: ignore[attr-defined]
++
++    @logger.setter
++    def logger(self, logger: bool | str | dict | logging.Logger):
++        LoggerProperty.logger.fset(self, logger)  # type: ignore[attr-defined]
++        # subcommand parsers share the logger of their parent, also when it is set after they were added
++        subcommands = self._subcommands_action
++        if subcommands is not None:
++            for subparser in subcommands._name_parser_map.values():
++                subparser.logger = self._logger
++
+     def _parse_known_args_internal(self, args=None, namespace=None, *, argcomplete: bool = False):
+         if argcomplete:
+             namespace = get_argcomplete_namespace(self, namespace)
+@@ -1201,7 +1225,9 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        self._logger.error(message)
++        if not _already_logged(ex):
++            self._logger.error(message)
++        error.logged = True  # type: ignore[attr-defined]  # so that outer parsers don't log it again
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():

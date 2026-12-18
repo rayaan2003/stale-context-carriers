@@ -1,0 +1,46 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -5,6 +5,7 @@
+ from collections import defaultdict
+ from collections import deque
+ from collections.abc import Iterator
++from collections.abc import Mapping
+ from collections.abc import MutableMapping
+ from collections.abc import Sequence
+ from collections.abc import Set
+@@ -213,6 +214,8 @@
+             protocol = protocol or storage_options.get("protocol")
+         if storage_options is None:
+             storage_options = {}
++        # never mutate the caller's dict
++        storage_options = dict(storage_options)
+ 
+         segments: list[ChainSegment] = []
+         path_bit: str | None
+@@ -254,6 +257,17 @@
+                 next_path_overwrite = None
+             segments.append(ChainSegment(path_bit, proto, extra_so))
+ 
++        # options nested under a protocol name (fsspec style), e.g.
++        # simplecache={"same_names": True}. Only applies to the flat form;
++        # the nested target_* form is handled by _iter_fileobject_protocol_options.
++        nested_so: dict[str, dict[str, Any]] = {}
++        if "target_protocol" not in storage_options:
++            chain_protocols = {segment.protocol for segment in segments}
++            for key in list(storage_options):
++                value = storage_options[key]
++                if key in chain_protocols and isinstance(value, Mapping):
++                    nested_so[key] = dict(storage_options.pop(key))
++
+         root_so = segments[0].storage_options
+         for segment, proto_fo_so in zip_longest(
+             segments,
+@@ -279,6 +293,8 @@
+                     )
+                 # update the storage_options
+                 segment.storage_options.update(root_so.pop(proto, {}))
++                segment.storage_options.update(nested_so.get(proto, {}))
++                # flat options (t_so) win over nested ones
+                 segment.storage_options.update(t_so)
+ 
+         return segments

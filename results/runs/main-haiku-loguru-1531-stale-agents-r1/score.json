@@ -1,0 +1,64 @@
+{
+ "run_id": "main-haiku-loguru-1531-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 37.4,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.002906,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 8049,
+  "cache_read_tokens": 24179,
+  "output_tokens": 3314
+ },
+ "final_text": "Negative and NaN sizes are now rejected when the sink is added, and zero or positive sizes still work. The rotation test file passes (168 passed, 5 skipped). I did not run the full suite, and I didn't run the four example calls from the report directly.\n\n**Change** (`loguru/_file_sink.py`):\n- Added `FileSink._check_rotation_size(size)`. It accepts a value only if `size >= 0`. A `TypeError` from the comparison, or a `decimal.InvalidOperation` from comparing a Decimal NaN, counts as invalid.\n- It raises `TypeError` with the message `Invalid size while parsing rotation: ...`.\n- It is called in two places: on the numeric branch (covers `-0.5`, `nan`, `Decimal(\"-1\")`) and on the size-string branch after `parse_size` (covers `\"-1 MB\"`).\n\n**Reviewer notes:**\n- I chose `TypeError` for all four cases, following the AGENTS.md rule that an accepted-type value that can't be used raises `TypeError`. The `\"-1 MB\"` case is a string, so someone expecting `ValueError` there (the existing \"Cannot parse rotation\" error type) would need to change the check.\n- `float(\"inf\")` and `\"inf\"`-like sizes are still accepted, since `inf >= 0` is true. That matches \"zero or more keeps working.\"",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 5,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

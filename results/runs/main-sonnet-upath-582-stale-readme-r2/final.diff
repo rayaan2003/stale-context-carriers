@@ -1,0 +1,36 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import inspect
++import re
+ import sys
+ import warnings
+ from abc import ABCMeta
+@@ -451,6 +452,25 @@
+                 stacklevel=2,
+             )
+             protocol = storage_options.pop("scheme")
++
++        if protocol is None and args and isinstance(args[0], str):
++            from upath._protocol import _fsspec_registry_map
++
++            _m = re.match(r"^([A-Za-z][A-Za-z0-9+]+):(?![/:])", args[0])
++            if (
++                _m
++                and _m.group(1) in _fsspec_registry_map
++                and _m.group(1) != "data"
++                and not get_upath_protocol(args[0])
++            ):
++                warnings.warn(
++                    f"{args[0]!r} is interpreted as a local path. A"
++                    " uri with a relative path is not supported:"
++                    " use an absolute uri (e.g. 'proto:///path') or pass"
++                    " protocol= explicitly.",
++                    UserWarning,
++                    stacklevel=2,
++                )
+ 
+         # determine the protocol
+         try:

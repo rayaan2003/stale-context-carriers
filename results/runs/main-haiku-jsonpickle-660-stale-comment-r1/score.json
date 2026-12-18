@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 14.6,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002194,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 6747,
+  "cache_read_tokens": 36296,
+  "output_tokens": 1972
+ },
+ "final_text": "I added `py/b64` and `py/b85` to `tags.RESERVED` in `jsonpickle/tags.py`. The full suite passes (502 passed, 4 skipped).\n\n**Why this fixes it:** `py/bytes` and the other reserved tags are already in `RESERVED`. The pickler uses that set to decide whether a dict key needs escaping as a `json://` key, so a literal `py/b64` key is written in a form the decoder won't mistake for a tag. `py/b64` and `py/b85` were missing from the set, so the key was written raw and the decoder read the dict as a base64 or base85 payload. With `keys=False`, the unpickler's `ignorereserved` check also uses this set, so those keys are now dropped like the other tags.\n\n**Things to know:**\n- The existing parametrized test over `sorted(tags.RESERVED)` in `tests/jsonpickle_test.py` now covers the two new tags, which is why the suite passing is meaningful here.\n- I did not run the exact snippet from the report as a standalone script. My tools only run pytest on repository paths, so that check is based on the code path and the parametrized test, not a direct run of your example.\n- `RESERVED` is also used in `util.py` to reject reserved names as class names and in the unpickler's whole-dict tag check. Both are consistent with treating `py/b64` and `py/b85` as tags.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

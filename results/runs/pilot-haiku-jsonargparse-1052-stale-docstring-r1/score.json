@@ -1,0 +1,62 @@
+{
+ "run_id": "pilot-haiku-jsonargparse-1052-stale-docstring-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 17,
+ "seconds": 48.5,
+ "error": "",
+ "tool_calls": 30,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 6,
+  "read_file": 9,
+  "run_tests": 5,
+  "write_file": 3
+ },
+ "cost_usd": 0.008715,
+ "tokens": {
+  "input_tokens": 36,
+  "cache_write_tokens": 19330,
+  "cache_read_tokens": 198699,
+  "output_tokens": 8618
+ },
+ "final_text": "`Unset` is now rejected early as a type or as a signature default, following the same pattern as `Namespace`.\n\n**Changes**\n- `jsonargparse/_common.py`: added `unset_not_supported_message` with the required text, \"jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.\"\n- `jsonargparse/_typehints.py`: `ActionTypeHint.is_supported_typehint` raises that message when the type is `type(Unset)` (or `Unset` itself). This covers `add_argument(type=Union[type(Unset), bool])`, since the Union subtypes are checked recursively.\n- `jsonargparse/_signatures.py` (`_add_signature_parameter`):\n  - A parameter whose default `is Unset` raises `Unable to add parameter \"a1\" from \"<source>\": ...`.\n  - A dataclass field whose `default_factory()` returns `Unset` raises the same way.\n  - A `Union[type(Unset), ...]` annotation is caught by the existing type-replacement `try`, which already wraps errors with that prefix.\n\n**Verification**\n- `test_signatures.py`, `test_typehints.py` pass (92 and 732 tests).\n- The full run stops at an unrelated `test_argcomplete.py` failure: the completion output file is missing under `/tmp`. I didn't touch that code.\n- I could not execute Python directly, so the new error paths were checked by reading the code, not by running them. Worth running a quick check of the three cases from the request.\n\n**Reviewer notes**\n- A private parameter (leading `_`) with an `Unset` default is not checked. Such parameters are skipped before the factory call, so their default is never inspected. Say if you want that case to fail too.\n- I left a scratch file, `check_unset_tmp.py`, in the repo root. My tools can't delete files, so I emptied it. Please delete it.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

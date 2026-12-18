@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 58.8,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.040301,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 6977,
+  "cache_read_tokens": 41009,
+  "output_tokens": 1873
+ },
+ "final_text": "Setting a class-level default on a subclass now takes effect even when parameters were looked up first. The full test suite passes, but I didn't run your exact snippet and added no test for it.\n\n**Cause:** `B.p = {...}` makes `B` its own copy of the inherited parameter. The cached parameter dicts on `B` and on its subclasses (`C` here) still pointed at `A`'s parameter object. Instances therefore kept getting `A`'s default.\n\n**Fix:** in the metaclass `__setattr__` in `param/parameterized.py`, when that copy is made, I clear the cached parameter data on the class and every subclass. The next lookup rebuilds the cache from the class `__dict__`s. This also clears the cache on `D`, which defines its own `p`. It doesn't change `D`'s value, because the rebuild picks up `D`'s own parameter again.\n\nThe clear only runs when `B` didn't already have its own copy of the parameter. A second assignment to `B.p` reuses the existing copy, so no clear is needed.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 18,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

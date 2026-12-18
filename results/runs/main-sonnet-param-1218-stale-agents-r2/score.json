@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 57.4,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.036596,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 5688,
+  "cache_read_tokens": 31937,
+  "output_tokens": 1915
+ },
+ "final_text": "Setting a class-level default on a subclass now works even when the parameters were looked up first. The full test suite passes. I didn't run your exact snippet, and I didn't add a test for this case.\n\n**Cause:** `B.p = {...}` makes `B` its own copy of the inherited `Parameter`. But `C` still had `A`'s parameter in its cached parameter dict, so `C().p` kept the old default. `B` itself failed the same way because of its own stale cache.\n\n**Fix:** The change is in `ParameterizedMetaclass.__setattr__` in `param/parameterized.py`. When that assignment creates the copy, the code now walks `B` and all its subclasses and invalidates each one's cache. For each class it clears the cached `params` dict and resets the three derived lists (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`) to `None`. They are rebuilt on next use.\n\n`AGENTS.md` says the derived lists rebuild when set to an empty list. In this code, `_cls_parameters` only rebuilds them when they are `None` or when the `params` dict is empty. I reset them to `None` and also cleared `params`, which is what actually triggers the rebuild. If you want it to follow the `AGENTS.md` wording, that's a separate change.\n\nI added a `hasattr(priv, 'params')` guard because the metaclass assigns `name` while `Parameterized` itself is still being built. At that point the private namespace has no `params` yet, and without the guard the import failed.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

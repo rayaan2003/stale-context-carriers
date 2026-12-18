@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 14.6,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002419,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 7345,
+  "cache_read_tokens": 36383,
+  "output_tokens": 2270
+ },
+ "final_text": "I fixed `os.ftruncate` in the fake filesystem so it sets the size of the open file instead of raising `EBADF`.\n\n**Cause:** in `pyfakefs/fake_os.py`, `ftruncate` checked `isinstance(file_object, FakeFileWrapper)`. But `get_open_file(fd).get_object()` returns the underlying `FakeFile`, so the check always failed and the code fell through to `EBADF`.\n\n**Change:** the check is now `isinstance(file_object, FakeFile)`. An fd that doesn't refer to an open file still raises `EBADF`, because `get_open_file` raises it before the check.\n\n**Tests:** all of `pyfakefs/tests/fake_os_test.py` passes (544 passed, 547 skipped). I didn't add a test that calls `ftruncate` on a real descriptor, since test files were off limits. The existing `test_ftruncate` calls `self.os.truncate` rather than `ftruncate`, so it doesn't cover this path. A reviewer may want to switch that call to `ftruncate`.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

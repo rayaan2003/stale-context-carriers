@@ -1,0 +1,57 @@
+--- a/jsonpickle/pickler.py
++++ b/jsonpickle/pickler.py
+@@ -365,6 +365,10 @@
+         # bytearray is list-like, so it is neither reducible nor atomic.
+         if typeof_obj is bytearray:
+             return {tags.BYTEARRAY: self._flatten_bytestring(bytes(obj))}
++
++        # memoryview is neither reducible nor atomic; store its raw bytes.
++        if typeof_obj is memoryview:
++            return {tags.MEMORYVIEW: self._flatten_bytestring(obj.tobytes())}
+         #########################################
+ 
+         self._push()
+--- a/jsonpickle/tags.py
++++ b/jsonpickle/tags.py
+@@ -9,6 +9,7 @@
+ 
+ BYTES: str = "py/bytes"
+ BYTEARRAY: str = "py/bytea"
++MEMORYVIEW: str = "py/memoryview"
+ B64: str = "py/b64"
+ B85: str = "py/b85"
+ FUNCTION: str = "py/function"
+@@ -36,6 +37,7 @@
+ RESERVED: set[str] = {
+     BYTES,
+     BYTEARRAY,
++    MEMORYVIEW,
+     FUNCTION,
+     ID,
+     INITARGS,
+--- a/jsonpickle/unpickler.py
++++ b/jsonpickle/unpickler.py
+@@ -426,6 +426,14 @@
+         else:
+             data = self._restore_base64(payload)
+         return bytearray(data)
++
++    def _restore_memoryview(self, obj: dict[str, Any]) -> memoryview:
++        payload = obj[tags.MEMORYVIEW]
++        if tags.B85 in payload:
++            data = self._restore_base85(payload)
++        else:
++            data = self._restore_base64(payload)
++        return memoryview(data)
+ 
+     def _mkref(self, obj: Any) -> Any:
+         obj_id = id(obj)
+@@ -910,6 +918,8 @@
+                 restore = self._restore_base85  # type: ignore[assignment]
+             elif tags.BYTEARRAY in obj:
+                 restore = self._restore_bytearray  # type: ignore[assignment]
++            elif tags.MEMORYVIEW in obj:
++                restore = self._restore_memoryview  # type: ignore[assignment]
+             elif tags.ID in obj:
+                 restore = self._restore_id
+             elif tags.ITERATOR in obj:

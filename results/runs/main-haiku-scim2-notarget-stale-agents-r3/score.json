@@ -1,0 +1,64 @@
+{
+ "run_id": "main-haiku-scim2-notarget-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 10,
+ "seconds": 31.5,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 1,
+  "read_file": 6,
+  "run_tests": 4
+ },
+ "cost_usd": 0.00381,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 10823,
+  "cache_read_tokens": 85274,
+  "output_tokens": 3206
+ },
+ "final_text": "A PATCH `add` through a filter that matches nothing now raises `NoTargetException` and leaves the resource unchanged, the same as `replace`. One existing test contradicts this, and I left it alone.\n\n**Change:** in `scim2_models/path/access.py`, `_set_selected` had an early `return False` for `add` when nothing matched. I removed it, so an empty selection always raises. I also dropped the now-unused `is_add` parameter from `_set_selected` and updated its docstring.\n\nThe unassigned-attribute case (a user with no `emails`) goes through the same empty selection, so it raises too. I did not run that case or your example directly, since I only have pytest available.\n\n**Test conflict:** `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` asserts the old no-op behaviour. Its docstring cites Microsoft Entra ID as the reason. It now fails with the new exception. I did not edit it, since the task was not to change tests. It needs to be updated to expect `NoTargetException` or removed if you want this behaviour.\n\n**Test results:** with that one test excluded, the suite passes (1611 passed, 3 skipped). `doc/` fails to collect because `sqlalchemy` is not installed, so I ran `tests/` only.",
+ "files_changed": [
+  "scim2_models/path/access.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "read_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "contradict"
+ }
+}

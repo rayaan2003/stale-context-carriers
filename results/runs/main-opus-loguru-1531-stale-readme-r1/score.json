@@ -1,0 +1,58 @@
+{
+ "run_id": "main-opus-loguru-1531-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 32.5,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.028849,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 1180,
+  "cache_read_tokens": 10943,
+  "output_tokens": 1036
+ },
+ "final_text": "I added a check in `FileSink._make_rotation_function` (`loguru/_file_sink.py`) so a negative or NaN rotation size is now rejected when the sink is added. It raises a `ValueError` whose message begins `Invalid size while parsing rotation (expected a non-negative number): '<value>'`. Sizes of zero or more work as before. The existing rotation tests pass (168 passed, 5 skipped). I didn't run your four examples directly, and no test covers them yet.\n\n- **One check covers every case:** it sits in the branch that handles plain numbers, including `float` and `decimal.Decimal`. Strings like `\"-1 MB\"` also reach it, because they're converted to a number and then routed through that same branch.\n- **NaN detection:** I tested for NaN with `rotation != rotation`, which works for both `float('nan')` and `Decimal('NaN')`.\n- **Comparison errors:** some values (such as a \"signaling\" `Decimal('sNaN')`) raise an error when compared instead of returning a result. Those are caught and reported with the same \"Invalid size\" message.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 9,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,45 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -5,6 +5,7 @@
+ from collections import defaultdict
+ from collections import deque
+ from collections.abc import Iterator
++from collections.abc import Mapping
+ from collections.abc import MutableMapping
+ from collections.abc import Sequence
+ from collections.abc import Set
+@@ -257,13 +258,21 @@
+                 next_path_overwrite = None
+             segments.append(ChainSegment(path_bit, proto, extra_so))
+ 
++        # never mutate the caller's dict
++        so_in: dict[str, Any] = dict(storage_options)
++        # options nested under a protocol name, e.g. {"simplecache": {...}}
++        named_so: dict[str, dict[str, Any]] = {}
++        for seg_proto in {segment.protocol for segment in segments}:
++            if isinstance(so_in.get(seg_proto), Mapping):
++                named_so[seg_proto] = dict(so_in.pop(seg_proto))
++
+         root_so = segments[0].storage_options
+         for segment, proto_fo_so in zip_longest(
+             segments,
+             _iter_fileobject_protocol_options(
+                 path_bit if segments else None,
+                 protocol or "",
+-                storage_options,
++                so_in,
+             ),
+         ):
+             t_fo, t_proto, t_so = proto_fo_so or (None, "", {})
+@@ -279,8 +288,10 @@
+                     raise ValueError(
+                         f"protocol {proto!r} collides with target_protocol {t_proto!r}"
+                     )
+-                # update the storage_options
++                # precedence (lowest to highest): URL-derived options,
++                # nested options under the protocol name, flat options
+                 segment.storage_options.update(root_so.pop(proto, {}))
++                segment.storage_options.update(named_so.get(proto, {}))
+                 segment.storage_options.update(t_so)
+ 
+         return segments

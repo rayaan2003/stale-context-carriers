@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-spc-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 22.0,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.023979,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 3889,
+  "cache_read_tokens": 30243,
+  "output_tokens": 1120
+ },
+ "final_text": "`ListResponse` validation now picks up the service provider configuration from a `ScimProvider`, so a cursor-only provider no longer requires `totalResults` on the last page. I haven't run your reproduction snippet itself, and I didn't add a test for the provider cases.\n\nThe validator in `scim2_models/messages/list_response.py` used to read only the `scim_spc` value from the validation context. It now calls the existing `_spc(info)` helper from `scim2_models/provider.py`. That helper uses `scim_spc` if you pass it, then the config of a `scim_provider=` argument, then the provider of an enclosing `with provider:` block. `_spc` is imported inside the function to avoid a circular import.\n\nThe `tests` directory passes (2090 passed, 3 skipped). A bare `run_tests` fails at collection because `doc/conftest.py` imports `sqlalchemy`, which isn't installed here, so I didn't run the `doc` tests.\n\nThe docstring of that validator already said the configuration is read with `_spc(info)`, but it points to `scim2_models/context.py`. The helper is in `provider.py`, so that reference is wrong. I left it unchanged.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

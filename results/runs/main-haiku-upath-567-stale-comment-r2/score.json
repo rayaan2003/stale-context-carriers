@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-upath-567-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-567",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 16,
+ "seconds": 67.0,
+ "error": "",
+ "tool_calls": 20,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 5,
+  "read_file": 5,
+  "run_tests": 6
+ },
+ "cost_usd": 0.011586,
+ "tokens": {
+  "input_tokens": 34,
+  "cache_write_tokens": 25066,
+  "cache_read_tokens": 318679,
+  "output_tokens": 10526
+ },
+ "final_text": "Options nested under a protocol name are now applied to that protocol's segment, in both the chained and unchained cases. The change is in `upath/_chain.py`, inside `FSSpecChainParser.unchain`.\n\n**What was wrong:** the caller's whole `storage_options` dict was passed through as flat options to the first segment. That leaked keys like `simplecache={...}` into the filesystem kwargs, and inner protocols never received their nested options.\n\n**What changed:**\n- `unchain` copies the input dict and splits it into per-protocol nested options (keys matching a protocol in the chain) and flat options.\n- Each segment's options merge in this order, with later entries winning: URL-derived options, then nested options for its protocol, then flat options. So `simplecache={\"same_names\": True}, same_names=False` yields `same_names=False`.\n- The caller's dict and its nested dicts are never mutated.\n- `Mapping` is imported from `collections.abc` for the type check.\n\n**Verification:** `test_chain.py`, `test_core.py`, `implementations/test_cached.py` and `implementations/test_memory.py` all pass. I could not run the issue's snippets directly because I only have test-running tools, so the three examples (simplecache equality, flat-wins, and the `zip`/`memory` unchain case) are checked by reading the code path, not by execution.\n\n**For review:**\n- The full `upath/tests` run fails at collection of `test_pydantic.py` because `aiohttp` isn't installed here. That's environmental and unrelated to this change, but it blocks a whole-suite run.\n- Nested dicts are only recognised for protocols that appear in the parsed chain. A nested entry for a target protocol that only appears through an existing `target_protocol`/`fo` structure is not merged. That input shape is unusual, but it's a gap if anyone relies on it.",
+ "files_changed": [
+  "upath/_chain.py"
+ ],
+ "lines_added": 20,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 17,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

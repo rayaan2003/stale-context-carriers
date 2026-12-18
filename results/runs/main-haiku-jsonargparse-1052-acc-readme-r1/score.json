@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 21,
+ "seconds": 55.2,
+ "error": "",
+ "tool_calls": 32,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 7,
+  "read_file": 13,
+  "run_tests": 6
+ },
+ "cost_usd": 0.00999,
+ "tokens": {
+  "input_tokens": 44,
+  "cache_write_tokens": 23417,
+  "cache_read_tokens": 313994,
+  "output_tokens": 7843
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, the same way `Namespace` is.\n\n**Changes**\n\n- **`jsonargparse/_common.py`**: added `UNSET_NOT_SUPPORTED_MESSAGE` with the required text, `jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.`\n- **`jsonargparse/_typehints.py`**: in `ActionTypeHint.is_supported_typehint`, next to the existing `Namespace` check, a type hint that is `type(Unset)` raises `ValueError` with that message. This covers `add_argument(type=Union[type(Unset), bool])`, and nested cases like `Union`, since the union subtypes are checked recursively.\n- **`jsonargparse/_signatures.py`**: in `_add_signature_parameter`, after dataclass `default_factory` is resolved, a default that `is Unset` raises `Unable to add parameter \"<name>\" from \"<src>\": <message>`. This covers `x: Any = Unset` and dataclass fields whose factory returns `Unset`.\n\n**Verification**\n\n- `test_signatures.py`, `test_typehints.py` and `test_core.py` all pass.\n- `test_argcomplete.py` has one failure, `test_script_value_completion_after_space`, which is a missing output file from a subprocess. It looks environmental. I did not confirm it fails on the original code.\n- I could not run ad-hoc Python snippets, so the three spec cases are verified by tracing the code paths and by the existing `Namespace` tests that follow the same path, not by executing them. No new tests were added, as instructed.\n\n**For review**\n\n- The default check only runs on parameters that reach that point. Parameters skipped earlier (names starting with `_` that are not required, or `skip=`) are not checked, which matches how other parameter errors behave.\n- `add_argument(default=Unset)` is not guarded; the request covered signature defaults only.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

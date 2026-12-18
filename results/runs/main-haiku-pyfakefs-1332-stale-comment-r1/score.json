@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 11,
+ "seconds": 22.7,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 2,
+  "run_tests": 4
+ },
+ "cost_usd": 0.004072,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 13635,
+  "cache_read_tokens": 62750,
+  "output_tokens": 3476
+ },
+ "final_text": "`fake_os_test.py` passes (544 passed, 547 skipped; all `ftruncate`/`truncate` tests pass). Two other runs hit errors, and I'm reporting them rather than claiming they're clean.\n\n## Change\n\nIn `pyfakefs/fake_os.py`, `FakeOsModule.ftruncate` checked `isinstance(file_object, FakeFileWrapper)`. But `get_open_file(fd).get_object()` returns the underlying `FakeFile`, not the wrapper, so the check always failed and the method raised `EBADF` for every valid descriptor. I changed the check to:\n\n```python\nfile_object = self.filesystem.get_open_file(fd).get_object()\nif isinstance(file_object, FakeFile) and not isinstance(file_object, FakeDirectory):\n    file_object.size = length\nelse:\n    self.filesystem.raise_os_error(errno.EBADF)\n```\n\n- An unknown fd still raises `EBADF` from `get_open_file`.\n- Directory fds still raise `EBADF`, as before. Real Linux would give a different errno (typically `EINVAL`), so this is a pre-existing approximation I preserved rather than changed.\n\n## Test results\n\n- `pyfakefs/tests/fake_os_test.py`: all pass.\n- `pyfakefs/tests/fake_filesystem_unittest_test.py`: fails at setup in `TestClassSetup::test_using_fakefs`. The traceback goes through pytest's capture code calling `os.dup2` on a fake fd, not through `ftruncate`. I did not confirm it is pre-existing (I couldn't run the tests against the original code), but nothing in the traceback touches this change.\n- The full-suite run crashes early in `pytest_tests/hook_test/conftest.py` because the fake filesystem is active while the hook writes its report, and the working directory `/work` doesn't exist in the fake fs. This is also unrelated to the change.\n\nI did not edit any test files.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

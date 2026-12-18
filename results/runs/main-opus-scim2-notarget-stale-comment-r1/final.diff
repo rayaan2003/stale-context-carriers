@@ -1,0 +1,19 @@
+--- a/scim2_models/messages/patch_op.py
++++ b/scim2_models/messages/patch_op.py
+@@ -634,10 +634,15 @@
+             value = _targeted_attributes(value)
+ 
+         path = operation.path if operation.path is not None else Path("")
++        # A filter only selects existing values: RFC7644 §3.12 Table 9 has a
++        # filter that "yields no match" answer noTarget, for add as much as
++        # for replace. Writing a selection the way a replace does raises it,
++        # and otherwise behaves the same on the entries the filter selects.
++        is_add = operation.op == PatchOperation.Op.add and path.value_filter is None
+         modified = path.set(
+             resource,  # type: ignore[arg-type]
+             value,
+-            is_add=operation.op == PatchOperation.Op.add,
++            is_add=is_add,
+         )
+ 
+         if modified:

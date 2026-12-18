@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-none-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 51.8,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 4,
+  "run_tests": 1
+ },
+ "cost_usd": 0.046093,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 10650,
+  "cache_read_tokens": 32800,
+  "output_tokens": 1616
+ },
+ "final_text": "I fixed this in `ParameterizedMetaclass.__setattr__` in `param/parameterized.py`. I didn't run your exact example as a script. The existing test suite passes (2071 passed, 51 skipped, 2 xfailed), and I added no new test for this case.\n\n**Cause:** `B.p = {...}` copies the inherited `Parameter` onto `B`. The parameter dicts already cached on `B`, `C` and any other subclass still pointed at `A`'s original parameter, so the new default was never seen.\n\n**Change:** After the copy, the code walks `B` and all its subclasses and clears each class's cached parameter dict. It also resets the derived caches (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`). They are rebuilt on the next lookup, so `B` and `C` pick up the new default. `D` keeps its own parameter and `A` is untouched.\n\n**Review note:** `Parameters._add_parameter` (around line 3472) clears only the cache of the class it is called on. Subclass caches can go stale there too. I left that alone since your report was about class-level assignment.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 19,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

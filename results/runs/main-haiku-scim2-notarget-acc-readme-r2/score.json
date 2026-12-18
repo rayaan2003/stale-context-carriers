@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-scim2-notarget-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 15,
+ "seconds": 37.1,
+ "error": "",
+ "tool_calls": 22,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 5,
+  "read_file": 7,
+  "run_tests": 7
+ },
+ "cost_usd": 0.00701,
+ "tokens": {
+  "input_tokens": 32,
+  "cache_write_tokens": 21004,
+  "cache_read_tokens": 190863,
+  "output_tokens": 4944
+ },
+ "final_text": "An `add` whose filter matches nothing now raises `NoTargetException` and leaves the resource unchanged. The unassigned case (for example, a user with no emails) does the same.\n\n**Cause:** `_set_selected` in `scim2_models/path/access.py` returned `False` when `is_add` was set, instead of raising. Unassigned attributes reach that branch too, because `_select` returns an empty selection for them.\n\n**Changes:**\n- `scim2_models/path/access.py`: removed the `is_add` short-circuit from `_set_selected`, so an empty selection always raises. Dropped the now-unused `is_add` parameter from that function and updated its caller and docstring.\n- `scim2_models/path/path.py`: updated the `Path.set` docstring to describe the new `NoTargetException` behaviour, including the unassigned case.\n\n**Test results:**\n- `tests/test_patch_op_atomicity.py` and `tests/test_path.py` pass.\n- `tests/test_path_value_selection.py` passes except for one test (below).\n- The `doc` collection fails because `sqlalchemy` isn't installed. That's an environment issue, not related to this change.\n- I haven't run the full `tests/` directory to completion because the runner stops at the first failure. Only the files listed above were run after the change.\n\n**Needs your attention:** `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` asserts the old behaviour: a no-op with a comment citing Microsoft Entra ID. It now fails by design. I wasn't allowed to edit tests, so it needs to be updated or removed by someone who owns that test. The rest of the suite may have similar expectations that the runner's stop-on-first-failure hid.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

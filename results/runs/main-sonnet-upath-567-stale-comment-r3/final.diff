@@ -1,0 +1,29 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -255,6 +255,12 @@
+             segments.append(ChainSegment(path_bit, proto, extra_so))
+ 
+         root_so = segments[0].storage_options
++        segment_protos = {s.protocol for s in segments}
++        nested_so = {
++            p: storage_options[p]
++            for p in segment_protos
++            if isinstance(storage_options.get(p), dict)
++        }
+         for segment, proto_fo_so in zip_longest(
+             segments,
+             # Chained urlpaths and their storage options are parsed by `upath_get_kwargs_from_url` in `upath/_flavour.py`.
+@@ -279,6 +285,13 @@
+                     )
+                 # update the storage_options
+                 segment.storage_options.update(root_so.pop(proto, {}))
++                t_so = dict(t_so)
++                if segment is segments[0]:
++                    for p in segment_protos:
++                        t_so.pop(p, None)
++                nested = nested_so.get(proto)
++                if isinstance(nested, dict):
++                    segment.storage_options.update(nested)
+                 segment.storage_options.update(t_so)
+ 
+         return segments

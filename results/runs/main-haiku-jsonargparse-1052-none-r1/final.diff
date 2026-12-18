@@ -1,0 +1,79 @@
+--- a/jsonargparse/_common.py
++++ b/jsonargparse/_common.py
+@@ -66,6 +66,11 @@
+ 
+ 
+ Unset = _UnsetType()
++
++unset_not_supported_msg = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default."
++)
+ 
+ 
+ parent_parser: ContextVar[ArgumentParser | None] = ContextVar("parent_parser", default=None)
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -11,11 +11,13 @@
+ from ._actions import _ActionConfigLoad
+ from ._common import (
+     LoggerProperty,
++    Unset,
+     get_generic_origin,
+     get_unaliased_type,
+     is_final_class,
+     is_subclass,
+     is_subclasses_disabled,
++    unset_not_supported_msg,
+ )
+ from ._instantiation import (
+     CallLayout,
+@@ -497,6 +499,8 @@
+             return
+         if is_factory_class(default):
+             default = param.parent.__dataclass_fields__[name].default_factory()
++        if default is Unset or has_unset_type(annotation):
++            raise ValueError(f'Unable to add parameter "{name}" from "{src}": {unset_not_supported_msg}')
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(
+@@ -795,6 +799,18 @@
+     return value
+ 
+ 
++def has_unset_type(typehint, _depth: int = 0) -> bool:
++    """Whether the type ``type(Unset)`` appears anywhere within a typehint."""
++    if typehint is type(Unset):
++        return True
++    if _depth > 50:  # pragma: no cover
++        return False
++    args = getattr(typehint, "__args__", None)
++    if not isinstance(args, tuple):
++        return False
++    return any(has_unset_type(arg, _depth + 1) for arg in args)
++
++
+ def is_factory_class(value):
+     return value.__class__ == dataclasses._HAS_DEFAULT_FACTORY_CLASS
+ 
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -59,7 +59,9 @@
+ )
+ from ._common import (
+     ImportDenied,
++    Unset,
+     check_import_path,
++    unset_not_supported_msg,
+     command_line_source,
+     config_schema_key,
+     denying_import_path_entry,
+@@ -476,6 +478,8 @@
+ 
+         if is_subclass(typehint, Namespace):
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++        if typehint is type(Unset):
++            raise ValueError(unset_not_supported_msg)
+ 
+         supported = (
+             typehint in root_types

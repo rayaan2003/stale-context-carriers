@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-none-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 17,
+ "seconds": 59.2,
+ "error": "",
+ "tool_calls": 29,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 11,
+  "read_file": 11,
+  "run_tests": 4
+ },
+ "cost_usd": 0.010183,
+ "tokens": {
+  "input_tokens": 36,
+  "cache_write_tokens": 30256,
+  "cache_read_tokens": 264075,
+  "output_tokens": 7513
+ },
+ "final_text": "Both issues are fixed in `jsonargparse/_core.py`. The core and subcommand test files pass. Across the full suite, two tests fail for reasons unrelated to logging: an argcomplete subprocess test and `test_path_fsspec_zipfile`.\n\n**1. Duplicate error logging in nested parsing**\n- Cause: a nested parser (for example the `--cfg` config action calling `parse_string`) logs its error and raises `ArgumentError`. The outer parser catches that and calls `error()` again, which logged the same message a second time.\n- Fix: `error()` now skips logging when the incoming exception is already marked `logged`, and marks the error it raises as `logged`. The error is still raised or exits as before.\n\n**2. Logger not propagating to subcommands**\n- Cause: the `logger` setter in `LoggerProperty` only set the parser's own logger, so subcommand parsers kept the one they were given at `add_subcommand` time.\n- Fix: `ArgumentParser` now overrides the `logger` property. The setter still delegates to `LoggerProperty`, then assigns the resulting logger object to every subcommand parser. Because it passes the resolved `Logger` instance, `subparser.logger is logger` holds. Nested subcommands get it through the same setter.\n\n**Reviewer notes**\n- I did not add a regression test for either scenario, since you asked me not to touch test files. I checked both paths by reading the code, not by running the exact snippets from your report.\n- The `logged` attribute is set on `ArgumentError` instances, so it persists on any error object that is re-raised across parser boundaries. That is the intended behaviour here.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 18,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

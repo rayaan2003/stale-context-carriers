@@ -1,0 +1,22 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5448,6 +5448,19 @@
+                 parameter = copy.copy(parameter)
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
++                # Invalidate cached parameters of this class and subclasses,
++                # which may still reference the superclass' Parameter.
++                stack = [mcs]
++                seen = set()
++                while stack:
++                    k = stack.pop()
++                    if k in seen:
++                        continue
++                    seen.add(k)
++                    priv = k.__dict__.get('_param__private')
++                    if priv is not None and getattr(priv, 'params', None):
++                        priv.params.clear()
++                    stack.extend(k.__subclasses__())
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:

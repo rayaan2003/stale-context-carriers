@@ -1,0 +1,52 @@
+--- a/param/parameters.py
++++ b/param/parameters.py
+@@ -2751,7 +2751,7 @@
+         if allow_None is None:
+             allow_None = self.allow_None
+         # Parameter types such as `Selector` are defined in `param/__init__.py`.
+-        if self.check_on_set and not (allow_None and value is None) and value not in self.objects:
++        if self.check_on_set and not (allow_None and value is None) and not self._contains(value):
+             items = []
+             limiter = ']'
+             length = 0
+@@ -2775,8 +2775,29 @@
+         Subclasses can override if they support multiple items on a list,
+         to check each item instead.
+         """
+-        if val not in self.objects:
++        if not self._contains(val):
+             self._objects.append(val)
++
++    def _contains(self, val):
++        """
++        Return whether ``val`` is one of the objects.
++
++        Identity is checked first across all objects, so values whose
++        equality comparison raises (e.g. NumPy arrays, pandas objects,
++        ``pandas.NA``) are still found. Equality comparisons that raise
++        ``TypeError`` or ``ValueError`` are skipped rather than aborting
++        the search.
++        """
++        objects = list(self._objects)
++        if any(o is val for o in objects):
++            return True
++        for o in objects:
++            try:
++                if o == val:
++                    return True
++            except (TypeError, ValueError):
++                continue
++        return False
+ 
+     def get_range(self) -> dict[str, t.Any]:
+         """
+@@ -2919,8 +2940,7 @@
+         if self.default is None and callable(self.compute_default_fn):
+             self.default = self.compute_default_fn()
+             for o in self.default:
+-                if o not in self.objects:
+-                    self.objects.append(o)
++                self._ensure_value_is_in_objects(o)
+ 
+     def _validate(self, val):
+         if val is None and self.allow_None:

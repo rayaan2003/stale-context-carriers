@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-autolink-none-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 13.9,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001058,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 2117,
+  "cache_read_tokens": 13464,
+  "output_tokens": 1315
+ },
+ "final_text": "Auto-links now accept any URL scheme, not just http/https/ftp.\n\n**Change:** In `markdown/inlinepatterns.py`, `AUTOLINK_RE` went from matching only `http`/`https`/`ftp` to `<((?:[A-Za-z][A-Za-z0-9+.\\-]*)://[^<>]*)>`. That is a letter, then any letters, digits, `+`, `.` or `-`, then `://`. Because the scheme class is case-insensitive, `<HtTpS://\u2026>` still matches.\n\n**Verification:** The inline syntax tests (116) and the md_in_html tests (343 in that run) pass. I reasoned through the examples from the report, but did not run them directly. `<foo:bar>` has no `://`, so it doesn't match and falls through as before. Email auto-links are a separate pattern and are unchanged.\n\n**For review:** A full `run_tests` run stops at a collection error in `tests/test_syntax/extensions/test_md_in_html.py`. It is a pytest warning about a class named `TestSuite` that has an `__init__`, and it happens without my change too, so I ran the relevant directories separately instead. The full suite was not run as one pass.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "doesn't match"
+ }
+}

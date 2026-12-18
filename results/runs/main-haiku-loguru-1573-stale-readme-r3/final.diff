@@ -1,0 +1,12 @@
+--- a/loguru/_string_parsers.py
++++ b/loguru/_string_parsers.py
+@@ -295,6 +295,9 @@
+     if not reg.match(time):
+         return None
+ 
++    # "strptime" requires whitespace before AM/PM, so normalize "5pm" / "5  pm" to "5 pm".
++    time = re.sub(r"\s*([ap]m)$", r" \1", time, flags=re.I)
++
+     formats = [
+         "%H",
+         "%H:%M",

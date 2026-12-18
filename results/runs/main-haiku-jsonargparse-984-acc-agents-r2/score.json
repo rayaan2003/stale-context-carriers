@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-984-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 30.8,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 6,
+  "run_tests": 4
+ },
+ "cost_usd": 0.004493,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 15084,
+  "cache_read_tokens": 77144,
+  "output_tokens": 3669
+ },
+ "final_text": "I changed `_parse_common` in `jsonargparse/_core.py` so that a missing required subcommand doesn't raise when `--print_config` was requested. This applies to the parser that has `--print_config` and to any subcommand parser under it.\n\n```python\nif fail_no_subcommand and _ActionPrintConfig.is_print_config_requested(self):\n    fail_no_subcommand = False\n```\n\nWith this, `get_subcommands` returns without an error when no subcommand is given. The config is then printed at the level that was reached, with missing required args shown as `null`. That gives both behaviours you listed: no subcommand prints only the parent config, and a given subcommand whose own required subcommand is missing stops at that level.\n\nTest results:\n- `test_subcommands.py`, `test_core.py` and the `print_config` keyword selection all pass.\n- The full suite stops at one failure in `test_argcomplete.py::test_script_value_completion_after_space`. It's a missing output file from the argcomplete script, which looks environmental and unrelated to this change, but I didn't confirm that.\n- I didn't run your example script itself because I only have file and test tools. I traced the code path by hand, so it's worth running the example once to confirm it prints `p: null`.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

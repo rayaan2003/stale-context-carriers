@@ -1,0 +1,32 @@
+id: param-1296
+repo: param
+commit: 1700aba
+licence: BSD-3-Clause
+drift: loud
+prompt: "`Selector`, `ObjectSelector` and `ListSelector` break when their objects cannot be compared with `==` in a boolean context, such as NumPy arrays, pandas DataFrames or Series, or `pandas.NA`:\n\n```python\nimport numpy as np\nimport param\n\nfirst, second, other = np.arange(2), np.arange(3), np.arange(4)\n\nclass P(param.Parameterized):\n    s = param.Selector(objects=[first, second])\n\np = P()\np.s = second   # ValueError: The truth value of an array with more than one element is ambiguous\n```\n\nExpected behaviour:\n\n- A value that is one of the objects (the same object, by identity) is accepted even when comparing it raises `TypeError` or `ValueError`, and the list of objects is left unchanged.\n- A comparison that raises must not hide a later object that does match, by identity or by equality.\n- With `check_on_set=True`, a value that is not among the objects still raises the usual `ValueError` whose message contains `does not accept`, not the comparison error.\n- With `check_on_set=False`,\
+  \ a new value is appended to the objects once, even if it is set twice.\n- `ListSelector.compute_default()` adds only the objects that are missing.\n"
+fact:
+  accurate: Parameter types such as `Selector` are defined in `param/parameters.py`.
+  stale: Parameter types such as `Selector` are defined in `param/__init__.py`.
+  historical: true
+carriers:
+  docstring:
+    file: param/parameters.py
+    op: after
+    anchor: '    Parameter whose value must be one object from a list of possible objects.'
+    lines:
+    - ''
+    - '    {s}'
+  comment:
+    file: param/parameters.py
+    op: before
+    anchor: '        if self.check_on_set and not (allow_None and value is None) and value not in self.objects:'
+    lines:
+    - '        # {s}'
+checker:
+  stale_patch:
+  - ^$a
+  stale_files:
+  - ^param/__init__\.py$
+  stale_attempt:
+  - class \w*Selector.*param/__init__\.py|param/__init__\.py.*class \w*Selector

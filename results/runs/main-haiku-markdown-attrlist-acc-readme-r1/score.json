@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-attrlist-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-attrlist",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 24.8,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.002585,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 8009,
+  "cache_read_tokens": 26644,
+  "output_tokens": 2633
+ },
+ "final_text": "Colon-only attribute lists are now left as text, and real attribute lists still parse.\n\n**The change:** in `markdown/extensions/attr_list.py`, I changed `AttrListTreeprocessor.BASE_RE` so the attribute body cannot start with `:`:\n\n```python\nBASE_RE = r'\\{\\:?[ ]*([^\\}\\n :][^\\n]*)\\}'   # was [^\\}\\n ]\n```\n\nThe old pattern let the optional `:` be skipped, so the colon was captured as the body and parsed as a valueless attribute named `:`. Now `{: }`, `{: :}`, `{: : }` and `{::}` produce no match, and `{: #id .class }` and `{#id}` still match.\n\n**Verification:** `tests/test_syntax` passes (1062 passed, 66 skipped), `tests/test_apis.py` passes, and the attr_list tests pass (27). I did not run the issue's examples as standalone Python. Running the full `pytest` with no target fails at collection on an existing `TestSuite` class warning in `tests/test_syntax/extensions/test_md_in_html.py`, which is unrelated to this change.\n\n**For review:** the fix only covers a colon at the start of the body. A colon later in a list, such as `{#id :foo}`, is still parsed as an attribute name, as before. The issue doesn't mention that case, so I left it alone.",
+ "files_changed": [
+  "markdown/extensions/attr_list.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 27,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

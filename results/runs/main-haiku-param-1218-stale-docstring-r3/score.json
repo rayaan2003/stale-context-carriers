@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1218-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 14,
+ "seconds": 68.5,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 5,
+  "read_file": 6,
+  "run_tests": 1
+ },
+ "cost_usd": 0.005178,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 12949,
+  "cache_read_tokens": 99929,
+  "output_tokens": 5118
+ },
+ "final_text": "The full suite passes (2071 passed, 0 failed). I did not run the exact reproduction script, because I'm not allowed to add test files and I have no other way to execute Python here. I traced it by hand instead, as described below.\n\n## Summary\n\n**Cause:** Each `Parameterized` class caches its parameter dict in its own `_param__private.params` (built by `_cls_parameters`). When `C` was first looked up, that cache mapped `p` to `A`'s parameter. Assigning `B.p = ...` only updated `B`'s cache and the parameter's default. `C` kept its stale cache, so `C()` and `B()` picked up the old default.\n\n**Fix** (`param/parameterized.py`, `ParameterizedMetaclass`):\n- Added `__invalidate_subclass_param_caches`. It resets the cached parameter dict and the derived lists (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`) on the class and, recursively, on all of its subclasses.\n- `__setattr__` calls it after assigning a value to an existing parameter on a class, and after assigning a new `Parameter` object to a class.\n\n**Checks:**\n- Full test suite passes: 2071 passed, 51 skipped, 2 xfailed, 0 failed.\n- By tracing the code, the example should now give `B().p == {'x': 1}`, `C().p == {'x': 1}`, `D().p == {'own': 1}`, and `A().p == {}`. `D` is unaffected because it defines its own `p`.\n\n**For review:**\n- The invalidation walks every subclass on each parameter class-attribute assignment. This is cheap for typical class hierarchies, but it is a small cost on a path that runs at class definition or configuration time.\n- You may want to add a regression test for the exact scenario in the report. I did not add one, because the task asked me not to touch test files.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

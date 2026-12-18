@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1384-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 29.2,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.062365,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 12838,
+  "cache_read_tokens": 38988,
+  "output_tokens": 2634
+ },
+ "final_text": "On the POSIX fake filesystem, `os.chmod`, `os.utime` and `os.truncate` now raise `OSError` with `ENOTDIR` when the path ends with a separator and doesn't resolve to a directory. I didn't add tests, and I didn't run any checks for the new behaviour, including the symlink case. I ran only `pyfakefs/tests/fake_os_test.py`, which passed with 574 passed and 577 skipped. A full-suite run crashed inside pytest's own hook before running any tests, so I didn't investigate it.\n\nI added a helper, `check_trailing_sep_on_file`, in `pyfakefs/fake_filesystem.py` and call it right after the path is resolved in `FakeFilesystem.chmod`, `FakeFilesystem.utime` and `FakeOsModule.truncate` (in `pyfakefs/fake_os.py`).\n\n- **Symlinks:** a symlink to a regular file followed by a separator resolves to the file, so it hits the same check.\n- **`truncate`:** the check runs before any truncation, so the file keeps its size.\n- **Windows:** the helper returns immediately under the Windows fake filesystem, so that behaviour is unchanged.\n- **Skipped cases:** it also skips integer file descriptors, empty paths and paths that can't be converted with `os.fspath`.\n- **`chmod` with `follow_symlinks=False`:** a symlink path with a trailing separator now also gets `ENOTDIR`. This is because the link itself isn't a directory. I didn't check what a real OS does in that case.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 21,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

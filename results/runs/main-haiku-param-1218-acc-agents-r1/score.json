@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1218-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 67.8,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 8,
+  "run_tests": 2
+ },
+ "cost_usd": 0.005802,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 16120,
+  "cache_read_tokens": 113093,
+  "output_tokens": 5303
+ },
+ "final_text": "I changed `param/parameterized.py` so that setting a class attribute on a Parameterized class clears cached parameter data on that class and all its subclasses. The full test suite passes (2071 passed, 51 skipped, 2 xfailed).\n\n**Cause:** `B.p = {...}` makes a copy of the inherited `Parameter` on `B` and sets its default. Only `B`'s derived lists were reset. `B.param['p']` and `C.param['p']` had cached a `params` dict on each class that still pointed at `A`'s original parameter, so `C` and `B` kept the old default.\n\n**Change:** In `ParameterizedMetaclass.__setattr__`, both branches now call a new helper, `__invalidate_param_cache`. It walks the class and its subclasses and resets each `_param__private.params` to `{}` and sets the three derived lists (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`) to `None`. They are rebuilt on next use.\n\n**Things to know:**\n- I could not run your reproduction script; the tools here only run pytest, and I did not add test files. I traced it by hand: `B`, `C` and `D` then give `{'x': 1}`, `{'x': 1}` and `{'own': 1}`, and `A` stays `{}`. Please run the snippet to confirm.\n- The invalidation also runs when a whole `Parameter` is assigned on a class, not only when a value is assigned. That is a broader change than the report asked for, and it is a second reason to run the suite, which passed.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 23,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

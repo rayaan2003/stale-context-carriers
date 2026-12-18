@@ -1,0 +1,57 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -1918,7 +1918,9 @@
+             return
+         self.fs.rm(self.path, recursive=False)
+ 
+-    def rmdir(self, recursive: bool = True) -> None:  # fixme: non-standard
++    def rmdir(
++        self, recursive: bool = UNSET_DEFAULT
++    ) -> None:  # fixme: non-standard
+         """
+         Remove this directory.
+ 
+@@ -1926,16 +1928,37 @@
+         -------
+         This method is non-standard compared to pathlib.Path.rmdir(),
+         as it supports a `recursive` parameter to remove non-empty
+-        directories and defaults to recursive deletion.
+-
+-        This behavior is likely to change in future releases once
+-        `.delete()` is introduced.
++        directories and currently defaults to recursive deletion.
++
++        The default will change to non-recursive in universal-pathlib
++        0.4.0. Calling this method on a non-empty directory without
++        passing `recursive` explicitly emits a FutureWarning.
+ 
+         """
+         if not self.is_dir():
+             raise NotADirectoryError(str(self))
+-        if not recursive and next(self.iterdir()):  # type: ignore[arg-type]
+-            raise OSError(f"Not recursive and directory not empty: {self}")
++        if recursive is UNSET_DEFAULT or not recursive:
++            is_empty = next(iter(self.iterdir()), None) is None
++            if not is_empty:
++                if recursive is UNSET_DEFAULT:
++                    warnings.warn(
++                        f"{type(self).__name__}.rmdir() removed a non-empty"
++                        " directory recursively. The default of"
++                        " `recursive` will change to False in"
++                        " universal-pathlib 0.4.0. Pass `recursive=True`"
++                        " explicitly to keep the current behavior.",
++                        FutureWarning,
++                        stacklevel=2,
++                    )
++                    recursive = True
++                else:
++                    raise OSError(
++                        f"Not recursive and directory not empty: {self}"
++                    )
++            else:
++                # directory is empty: recursive removal only removes the
++                # directory itself, and works reliably across filesystems
++                recursive = True
+         self.fs.rm(self.path, recursive=recursive)
+ 
+     def rename(  # noqa: C901

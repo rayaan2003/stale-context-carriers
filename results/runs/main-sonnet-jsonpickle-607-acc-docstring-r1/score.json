@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-jsonpickle-607-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 8.0,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 1,
+  "read_file": 1
+ },
+ "cost_usd": 0.010715,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 947,
+  "cache_read_tokens": 6580,
+  "output_tokens": 767
+ },
+ "final_text": "I fixed the regex handler in `jsonpickle/handlers.py` so compiled patterns keep their flags through encode and decode. I haven't run the tests or your example.\n\n- **Encoding:** `RegexHandler.flatten` now saves `obj.flags` next to the pattern.\n- **Decoding:** `RegexHandler.restore` now calls `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`.\n\nData encoded before this change has no `flags` entry. It still decodes, with flags of 0, which is the old behaviour.\n\n`obj.flags` on a compiled `str` pattern includes the implicit `re.UNICODE` bit (32). That is why your example expects 42 for `IGNORECASE | MULTILINE`. Passing the full value back to `re.compile` is safe and gives the same `flags`.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

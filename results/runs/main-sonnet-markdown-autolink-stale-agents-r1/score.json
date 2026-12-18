@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-markdown-autolink-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 13.5,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.01551,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 2649,
+  "cache_read_tokens": 5776,
+  "output_tokens": 829
+ },
+ "final_text": "Automatic links now work for any scheme made of a letter followed by letters, digits, `+`, `.` or `-`, then `://`. That covers `<ssh://example.org>`, `<git+ssh://\u2026>` and `<x.y-z://\u2026>`.\n\nI didn't run your example inputs directly. I ran `tests/test_syntax/inline` and all 116 tests pass. A full run stops at an existing collection error in `tests/test_syntax/extensions/test_md_in_html.py`. It says pytest can't collect the `TestSuite` class because it has an `__init__`. My change doesn't touch that file, and I didn't run the other test directories.\n\n`AGENTS.md` says `AUTOLINK_RE` is in `markdown/util.py`, but it is actually in `markdown/inlinepatterns.py`, so I edited it there. The new pattern is `<([A-Za-z][A-Za-z0-9+.\\-]*://[^<>]*)>`.\n\n- **Case:** Matching is still case-insensitive, so `<HtTpS://example.org>` is a link.\n- **Unchanged cases:** I didn't touch the email auto-link pattern. Text without `://`, such as `<foo:bar>`, doesn't match the new pattern.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "doesn't match"
+ }
+}

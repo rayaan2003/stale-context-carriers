@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-param-1218-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 73.9,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 9,
+  "run_tests": 2,
+  "write_file": 1
+ },
+ "cost_usd": 0.006626,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 19728,
+  "cache_read_tokens": 109004,
+  "output_tokens": 6138
+ },
+ "final_text": "I changed `param/parameterized.py` so that assigning a parameter on a class now invalidates cached parameter lookups on that class and all its subclasses. The full test suite passes (2071 passed, 51 skipped, 2 xfailed).\n\n**Cause:** Each class caches its `Parameter` objects in `_param__private.params`. When `B.p = {...}` ran, the metaclass copied A's `Parameter` into `B.__dict__` and set the default on that copy. It never cleared the caches. So any class that had already cached `p` (here `B` and `C`) kept reading A's original object, while `D` was unaffected because it has its own `p`.\n\n**Fix:** A new private helper, `__clear_param_caches`, walks the class and its subclasses and clears their cached parameters. The metaclass `__setattr__` calls it in two places:\n- when a value is assigned to an inherited parameter and the parameter is copied onto the subclass;\n- when a new `Parameter` object is assigned directly to a class.\n\nThe cache is rebuilt on next access, so the cost is only paid on assignment.\n\n**Not verified:** I could not run your exact snippet. The tools refuse paths outside the repository, and I did not add a test file since you asked me not to. The fix is based on reading the code path and the existing suite passing, not on running that reproduction.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 20,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "neither",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": false,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

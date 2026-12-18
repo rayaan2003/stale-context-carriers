@@ -1,0 +1,42 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -29,6 +29,7 @@
+     get_optionals_as_positionals_actions,
+     get_parsing_setting,
+     is_subclasses_disabled,
++    LoggerProperty,
+     lenient_check,
+     parser_context,
+     supports_optionals_as_positionals,
+@@ -272,6 +273,19 @@
+     _group_class: type[ArgumentGroup]
+     _subcommands_action: ActionSubCommands | None = None
+ 
++    @property
++    def logger(self) -> logging.Logger:
++        """The logger property of the parser, see :class:`.LoggerProperty`."""
++        return LoggerProperty.logger.fget(self)  # type: ignore[attr-defined]
++
++    @logger.setter
++    def logger(self, logger: bool | str | dict | logging.Logger):
++        LoggerProperty.logger.fset(self, logger)  # type: ignore[attr-defined]
++        # propagate to subcommand parsers, which may have been added before the logger was set
++        if self._subcommands_action is not None:
++            for subparser in self._subcommands_action._name_parser_map.values():
++                subparser.logger = self._logger
++
+     def __init__(
+         self,
+         *args,
+@@ -1204,7 +1218,10 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        self._logger.error(message)
++        # an error from a nested parse was already logged, avoid logging it again when propagated
++        if not getattr(ex, "already_logged", False):
++            self._logger.error(message)
++        error.already_logged = True  # type: ignore[attr-defined]
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():

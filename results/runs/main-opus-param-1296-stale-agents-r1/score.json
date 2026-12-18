@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-param-1296-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 58.3,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.113865,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 11217,
+  "cache_read_tokens": 53103,
+  "output_tokens": 2354
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` no longer crash when the objects are NumPy arrays, pandas objects or `pandas.NA`. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I couldn't run your exact NumPy example because I can only run the existing tests, and none of them cover these types, so it's worth adding a test for that case.\n\n**What changed** (all in `param/parameters.py`): I added a helper, `_in_objects(value, objects)`, that goes through the objects in order:\n- If an object is the value itself (the same object), it's a match.\n- Otherwise it compares with `==`. If that comparison raises `TypeError` or `ValueError`, the object is treated as \"not a match\" and the search moves on, so a later object can still match.\n\nThat helper now replaces the plain `in` checks in three places:\n- **Checking a value on set (`check_on_set=True`):** a value that isn't among the objects gets the usual `ValueError` with \"does not accept\" in the message, not the comparison error.\n- **Adding a value to the objects (`check_on_set=False`):** a new value is added only if it isn't already there, so setting it twice doesn't add it twice. A value that's already there leaves the list unchanged.\n- **`ListSelector.compute_default()`:** only adds the objects that are missing.\n\n**Things for a reviewer to know:**\n- Two arrays with the same contents but different identities don't count as a match, because comparing them raises. Only the same object matches. I think that's right, but it's a choice.\n- `FileSelector.update` and `MultiFileSelector.update` still use plain `in`. They only work with path strings, so I left them alone.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 22,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

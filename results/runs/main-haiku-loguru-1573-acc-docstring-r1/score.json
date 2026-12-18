@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1573-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1573",
+ "repo": "loguru",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 60.0,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002491,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 9308,
+  "cache_read_tokens": 33908,
+  "output_tokens": 1974
+ },
+ "final_text": "Times with no space before AM/PM now parse like their spaced forms, so `rotation=\"5pm\"` is accepted.\n\nThe fix is in `parse_time` in `loguru/_string_parsers.py`. The regex already accepted `5pm`, but the `strptime` formats use a literal space before `%p`, and that requires at least one whitespace character. The function now rewrites any run of whitespace (including none) before AM/PM to a single space, then parses as before. So `\"12am\"` becomes midnight, `\"11:04:05.6PM\"` becomes 23:04:05.6, and `\"12  am\"` is accepted.\n\nThe rotation and time-related tests pass (`tests/test_filesink_rotation.py` and the `time`/`daytime`/`parse` keyword subset). I did not add a test for the new inputs, since test files were off limits, and I checked the examples by tracing the code rather than running them.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 238,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

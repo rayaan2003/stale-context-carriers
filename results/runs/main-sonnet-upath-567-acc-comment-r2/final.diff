@@ -1,0 +1,24 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -278,7 +278,20 @@
+                         f"protocol {proto!r} collides with target_protocol {t_proto!r}"
+                     )
+                 # update the storage_options
+-                segment.storage_options.update(root_so.pop(proto, {}))
++                protos = {s.protocol for s in segments}
++                t_so = dict(t_so)
++                nested = {}
++                for p in protos:
++                    val = t_so.get(p)
++                    if isinstance(val, dict):
++                        t_so.pop(p)
++                        if p == proto:
++                            nested = val
++                if not nested and not t_proto:
++                    val = storage_options.get(proto)
++                    if isinstance(val, dict):
++                        nested = val
++                segment.storage_options.update(nested)
+                 segment.storage_options.update(t_so)
+ 
+         return segments

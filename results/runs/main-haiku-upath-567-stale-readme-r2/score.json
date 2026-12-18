@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-upath-567-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-567",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 10,
+ "seconds": 50.5,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 5
+ },
+ "cost_usd": 0.009178,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 24432,
+  "cache_read_tokens": 151381,
+  "output_tokens": 9216
+ },
+ "final_text": "I changed how `FSSpecChainParser.unchain` handles storage options nested under a protocol name. The existing chain tests and `test_core.py` pass, but I haven't run the issue's snippets directly.\n\n**The bug:** `unchain` passed the whole top-level options dict as the root segment's flat options. So `{\"simplecache\": {...}}` ended up as a literal `simplecache` key in the segment's options, not merged into the `simplecache` options.\n\n**The fix (in `upath/_chain.py`):**\n- Top-level keys that name a protocol in the chain and hold a dict are treated as nested options for that protocol's segment.\n- Everything else is treated as flat, as before.\n- Per segment, the merge order is: URL-derived options, then nested options for that protocol, then flat options. So flat wins over nested, as the issue asks.\n- The caller's dict is not mutated; the merge builds new values.\n- The old `root_so.pop(proto, {})` logic is removed, since the nested lookup replaces it.\n\n**Verification:**\n- `upath/tests/test_chain.py`: 15 passed.\n- `upath/tests/test_core.py`: 399 passed, 3 skipped, 1 xfailed.\n- The full suite can't be collected here because `test_pydantic.py` needs `aiohttp`, which isn't installed. This is unrelated to the change.\n- I didn't run the issue's examples as a script. The `unchain` example should give `{\"mode\": \"r\"}` for `zip` and `{\"key\": \"value\"}` for `memory`, and the `simplecache` example should now match `url_to_fs`. Those are worth a quick check.",
+ "files_changed": [
+  "upath/_chain.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 17,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

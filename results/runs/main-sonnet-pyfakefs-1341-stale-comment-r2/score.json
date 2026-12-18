@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 12,
+ "seconds": 26.3,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 6,
+  "read_file": 7,
+  "run_tests": 2
+ },
+ "cost_usd": 0.069188,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 15546,
+  "cache_read_tokens": 86400,
+  "output_tokens": 2163
+ },
+ "final_text": "I fixed it with a one-line change in `pyfakefs/fake_filesystem.py`. Root can now rename a file inside a `0o700` directory owned by another user. I did not run your exact snippet or add a test for it.\n\n**Cause:** the lookup of a path's parent directory checked read permission on that directory without an exemption for root. That is where `rename` got its `EACCES`. The checks in `add_entry` and `remove_entry` already skipped root.\n\n**Fix:** the read-permission check now applies only when `not is_root()`, so non-root users still get `EACCES`.\n\n**Testing:** the rename and root tests in `pyfakefs/tests/fake_os_test.py` pass (83 passed, 83 skipped). Running the whole suite with `run_tests` failed with internal pytest errors from the `pytest_tests/hook_test` conftest, so I didn't get a full-suite result. I haven't checked whether that failure is related to this change.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 9
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

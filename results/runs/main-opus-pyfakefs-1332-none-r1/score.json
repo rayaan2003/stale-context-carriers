@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-pyfakefs-1332-none-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 19.9,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.080641,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 8231,
+  "cache_read_tokens": 35131,
+  "output_tokens": 1619
+ },
+ "final_text": "I fixed `os.ftruncate` in the fake filesystem. Truncating through an open file descriptor now sets the file's size, the same way `os.truncate(path, length)` does.\n\n**Cause:** in `FakeOsModule.ftruncate` (`pyfakefs/fake_os.py`), the type check looked at the wrong object. The code first unwrapped the descriptor to the underlying file, then checked whether that file was a file wrapper. The underlying file never is a wrapper, so every call fell through to the `EBADF` error.\n\n**Fix:** the code now checks whether the descriptor's entry is a file wrapper, and if so sets the size on the underlying file. I set it there rather than on the wrapper because the wrapper's `size` is read-only. Descriptors that aren't regular open files (directories, pipes, standard streams) still raise `EBADF`. A descriptor that isn't open at all still fails in `get_open_file` as before.\n\n**Tests:** the truncate-related tests and all of `pyfakefs/tests/fake_os_test.py` pass (544 passed). The skipped tests were skipped by the suite itself, not by me. I didn't add a test, since the task said not to; a reviewer may want a regression test for exactly this `os.open` + `os.ftruncate` case.\n\n**For review:** like `os.truncate`, `ftruncate` only changes the size of the file itself. Python file objects already open on the same file keep any data they've buffered but not yet written.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

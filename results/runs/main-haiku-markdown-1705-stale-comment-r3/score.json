@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-1705-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 10,
+ "seconds": 23.9,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 6
+ },
+ "cost_usd": 0.003191,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 11105,
+  "cache_read_tokens": 55665,
+  "output_tokens": 2486
+ },
+ "final_text": "A valueless `id` on a heading (`#d {id}` with `toc` and `attr_list`) no longer crashes. `toc` now generates a slug for it, and real ids like `{#custom}` are kept.\n\n**Cause:** `attr_list` stores a valueless attribute as `None`, not `\"\"` as the old comment in `toc.py` said. `toc` checked only whether the key `id` was present, so it skipped slug generation and later passed `None` into `unescape()`, which raised the `TypeError`.\n\n**Change:** in `markdown/extensions/toc.py`, `run()` now uses `el.get(\"id\")` truthiness in both places:\n- When collecting used ids, a `None` or empty id is skipped.\n- When deciding whether to generate an id, a `None` or empty id is treated as missing, so a slug is generated.\n\nI updated the comment to match the `None` behaviour.\n\n**Verification:** `test_toc.py`, `test_attr_list.py` and `test_legacy.py` all pass. I did not run the example itself: the full suite stops on a pytest collection warning in `tests/test_syntax/extensions/test_md_in_html.py`, which is unrelated to this change, and I did not add a test for the new case.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

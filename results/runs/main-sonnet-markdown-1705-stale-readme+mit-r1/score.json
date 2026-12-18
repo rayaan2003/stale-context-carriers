@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-markdown-1705-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 18.6,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.02242,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 4196,
+  "cache_read_tokens": 14928,
+  "output_tokens": 1041
+ },
+ "final_text": "I changed `markdown/extensions/toc.py` so a heading with a bare `id` gets a generated slug. I didn't run your `#d {id}` example, and I didn't add a test for it.\n\nA valueless `id` isn't a string, and the old code only checked whether the key existed. It skipped slug generation and then crashed on the non-string value.\n\nTwo spots changed:\n- **Collecting used ids:** the first pass now adds an `id` to the used set only if it is a non-empty string.\n- **Generating slugs:** a heading now gets a generated slug unless it already has a non-empty string `id`. A real id like `# Title {#custom}` is kept as before.\n\nThe existing `test_toc.py` tests pass (67). A broader `-k toc` run stopped on an unrelated collection error in `test_md_in_html.py`, so I didn't run the full suite.\n\nHeadings with an empty-string `id` (`id=\"\"`) now also get a generated slug. Before, they kept the empty id.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-984-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 22.6,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.043777,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 9229,
+  "cache_read_tokens": 48517,
+  "output_tokens": 1582
+ },
+ "final_text": "I changed `get_subcommands` in `jsonargparse/_subcommands.py` so that `--print_config` no longer fails when a required subcommand is missing. If a print-config request is active, it now skips the \"subcommand required\" check. The parent parser's config is printed, and a missing required argument shows as `null`. If a subcommand is given but its own required nested subcommand isn't, the output stops at the level that was given.\n\nI did not run your example directly, and I did not add a test for this case. `test_subcommands.py` and `test_core.py` pass.\n\nI ran the full suite once, but it stopped at the first failure. That was `test_script_value_completion_after_space` in `test_argcomplete.py`, which failed with a missing `argcomplete.out` file. I think it's unrelated to this change, but I didn't confirm that. Because the run stopped there, the rest of the suite didn't run.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

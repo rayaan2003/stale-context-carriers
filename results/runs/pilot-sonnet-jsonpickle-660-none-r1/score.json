@@ -1,0 +1,59 @@
+{
+ "run_id": "pilot-sonnet-jsonpickle-660-none-r1",
+ "phase": "pilot",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 9.9,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.020719,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 5368,
+  "cache_read_tokens": 7590,
+  "output_tokens": 652
+ },
+ "final_text": "I added `py/b64` and `py/b85` to the `RESERVED` tag set in `jsonpickle/tags.py`. They were the only tag names missing from it, so they now get the same handling as `py/bytes` and the other tags. The full test suite passes (502 passed, 4 skipped).\n\nI didn't run your example directly, and I didn't add a test for it. I haven't confirmed that `keys=True` now round-trips the dict or that `keys=False` gives `{\"normal\": 1}`.\n\nI expect both results because the pickler and unpickler already use `RESERVED` for the dict-key round trip and for dropping tag keys. I didn't trace that code.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

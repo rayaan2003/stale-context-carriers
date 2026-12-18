@@ -1,0 +1,23 @@
+--- a/loguru/_string_parsers.py
++++ b/loguru/_string_parsers.py
+@@ -194,9 +194,17 @@
+         except StopIteration:
+             raise ValueError("Invalid unit value while parsing duration: '%s'" % unit) from None
+ 
+-        seconds += value * unit
+-
+-    return datetime.timedelta(seconds=seconds)
++        try:
++            seconds += value * unit
++        except OverflowError:  # pragma: no cover
++            raise ValueError(
++                "Duration out of range while parsing duration: '%s'" % duration
++            ) from None
++
++    try:
++        return datetime.timedelta(seconds=seconds)
++    except OverflowError:
++        raise ValueError("Duration out of range while parsing duration: '%s'" % duration) from None
+ 
+ 
+ def parse_frequency(frequency: str):

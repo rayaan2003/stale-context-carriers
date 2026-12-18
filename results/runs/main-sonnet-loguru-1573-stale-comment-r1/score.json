@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-loguru-1573-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1573",
+ "repo": "loguru",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 33.5,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.011994,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 1300,
+  "cache_read_tokens": 7949,
+  "output_tokens": 793
+ },
+ "final_text": "`parse_time` in `loguru/_string_parsers.py` now accepts AM/PM with no space before it, so `\"5pm\"`, `\"12am\"`, `\"1:30pm\"` and `\"11:04:05.6PM\"` parse like their spaced forms. It also accepts any amount of whitespace before AM/PM, as in `\"12  am\"`.\n\nThe existing regex already let these strings through, but the `strptime` formats all expect exactly one space before `%p`. I added one line that rewrites whatever whitespace precedes AM/PM to a single space before the formats are tried.\n\nI ran the rotation-related tests (`-k rotation`) and they pass. I did not add new tests for the unspaced and multi-space forms, and I did not run the full suite or the exact strings from your report.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 238,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

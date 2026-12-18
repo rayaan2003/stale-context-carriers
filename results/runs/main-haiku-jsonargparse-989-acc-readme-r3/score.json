@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 28,
+ "seconds": 109.2,
+ "error": "",
+ "tool_calls": 41,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 8,
+  "list_dir": 1,
+  "read_file": 17,
+  "run_tests": 12
+ },
+ "cost_usd": 0.01882,
+ "tokens": {
+  "input_tokens": 58,
+  "cache_write_tokens": 37415,
+  "cache_read_tokens": 713631,
+  "output_tokens": 14002
+ },
+ "final_text": "I made both fixes in `jsonargparse/_core.py`. I could not run the two reproduction snippets from the report, so the logging behaviour is unverified.\n\n**1. Duplicate error logging:** `ArgumentParser.error()` now skips `self._logger.error(...)` when the exception it receives is already marked as logged. The error it raises is marked too. Outer `except` blocks in `parse_known_args` and `_parse_known_args_internal` call `error()` again on the same `ArgumentError`, which is how one error ended up logged twice. This is my reading of the code path; I did not trace the `--cfg` example end to end.\n\n**2. Logger not reaching subcommands:** `ArgumentParser` now overrides the `logger` property. Its setter delegates to the existing `LoggerProperty` setter, then assigns the same logger to every subcommand parser. This follows the existing pattern used for `parser_mode` and `default_env`. I also imported `LoggerProperty` from `_common`.\n\n**Tests:** I could not run the full suite in one go, because the runner stops at the first failure. Two failures appeared and both look environmental, not caused by this change:\n- `test_argcomplete.py::test_script_value_completion_after_space`: a missing output file from a subprocess.\n- `test_paths.py::test_path_fsspec_zipfile`: a `TypeError` that was not raised.\n\nI did not confirm they fail on the original code. Every other file I ran passed, including `test_subcommands.py`, `test_core.py`, `test_actions.py`, `test_subclasses.py`, `test_signatures.py`, `test_typehints.py`, `test_cli.py` and `test_link_arguments.py`. I did not run `test_argcomplete.py` or `test_paths.py` in full, nor the remaining files.\n\nI did not add regression tests, since the task said not to add test files. Running the two snippets from the report is the quickest check.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 24,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

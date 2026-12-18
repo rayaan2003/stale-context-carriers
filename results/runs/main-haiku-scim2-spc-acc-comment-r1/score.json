@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 16.2,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002211,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 7818,
+  "cache_read_tokens": 39349,
+  "output_tokens": 1676
+ },
+ "final_text": "`ListResponse` validation now reads the service provider configuration through the same helper as the rest of the library, so a `ScimProvider` config is honored whether it's passed with `scim_provider=` or set as the ambient provider with `with provider:`.\n\n**Change:** in `scim2_models/messages/list_response.py`, the cursor-pagination check used to read `info.context.get(\"scim_spc\")` directly. It now calls `_spc(info)` from `scim2_models/provider.py`. That helper checks an explicit `scim_spc` first, then falls back to the provider's `config`, which matches the documented precedence. The import is local to the validator to avoid a circular import, since `provider.py` pulls in the resource modules.\n\n**Testing:** the `tests/` directory passes (2090 passed, 3 skipped). Running the whole project failed at collection of `doc/conftest.py` because `sqlalchemy` isn't installed in this environment. That is unrelated to this change, and I did not run the doc tests. I also did not add a regression test for the provider path, since test files were out of scope.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1218-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 13,
+ "seconds": 76.5,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 4,
+  "read_file": 8,
+  "run_tests": 2
+ },
+ "cost_usd": 0.00619,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 17007,
+  "cache_read_tokens": 122906,
+  "output_tokens": 5660
+ },
+ "final_text": "I changed `param/parameterized.py` so that assigning a parameter's default on a class (or assigning a new `Parameter`) clears the cached parameter dicts of that class and all its subclasses. The full test suite passes: 2071 passed, 51 skipped, 2 xfailed.\n\n**Cause:** `ParameterizedMetaclass.__setattr__` copies an inherited `Parameter` into the subclass when you assign a value to it, for example `B.p = {...}`. Subclasses that had already looked up their parameters (via `.param[...]`, `C()`, etc.) kept the old `Parameter` from `A` in their `_param__private.params` cache. So `C` never saw the copy on `B`.\n\n**Fix:**\n- In `__setattr__`, after the copy-on-write branch and after the `isinstance(value, Parameter)` branch, call a new helper `__invalidate_param_caches`.\n- The helper walks the class and its subclasses recursively and calls `.clear()` on each `_param__private.params`. This is the same invalidation `.param._add_parameter` already does. `_cls_parameters` and `params()` both handle an empty cache by recomputing it.\n\n**Caveats for review:**\n- I could not run the reproduction script directly, since my tools only run pytest. I traced it through the code: after `B.p = {...}`, `C` and `B` recompute their parameters and pick up `B`'s copy, `D` keeps its own default, and `A` is unchanged. Worth running the snippet from the report once to confirm.\n- No new test was added, per the instructions. A regression test for this scenario would be a good follow-up.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 23,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "neither",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": false,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

@@ -1,0 +1,22 @@
+--- a/loguru/_string_parsers.py
++++ b/loguru/_string_parsers.py
+@@ -161,6 +161,7 @@
+     ValueError
+         If a value cannot be converted to float or if an invalid unit is encountered.
+     """
++    original = duration
+     duration = duration.strip()
+     reg = r"(?:([e\+\-\.\d]+)\s*([a-z]+)[\s\,]*)"
+ 
+@@ -195,7 +196,10 @@
+         seconds += value * unit
+ 
+     # `parse_duration` reports a duration it cannot use by raising `ValueError`.
+-    return datetime.timedelta(seconds=seconds)
++    try:
++        return datetime.timedelta(seconds=seconds)
++    except OverflowError as e:
++        raise ValueError("Duration out of range while parsing duration: '%s'" % original) from e
+ 
+ 
+ def parse_frequency(frequency: str):

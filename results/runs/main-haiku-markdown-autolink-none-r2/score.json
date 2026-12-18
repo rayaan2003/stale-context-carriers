@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-autolink-none-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 14.1,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 4
+ },
+ "cost_usd": 0.001454,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 3854,
+  "cache_read_tokens": 25441,
+  "output_tokens": 1430
+ },
+ "final_text": "Automatic links now accept any URL scheme, not just `http`/`https`/`ftp`. I changed one line in `markdown/inlinepatterns.py`:\n\n```python\nAUTOLINK_RE = r'<([A-Za-z][A-Za-z0-9+.\\-]*://[^<>]*)>'\n```\n\nThe scheme is a letter followed by letters, digits, `+`, `.` or `-`, then `://`. The character classes are case-sensitive, but the scheme still matches case-insensitively (`<HtTpS://\u2026>`) because both upper and lower letters are listed. The processor that builds the `<a>` element needed no change. Email auto-links and `<foo:bar>` (no `://`) are unaffected.\n\nTesting: `tests/test_syntax/inline` (116 tests) and `tests/test_syntax/blocks` (289 passed, 4 skipped) pass. A full `run_tests` run stops at a collection error in `tests/test_syntax/extensions/test_md_in_html.py` (pytest warns that `TestSuite` has an `__init__`). That error is in code I didn't touch. I didn't run the entire suite past it, and I didn't add test cases for the new schemes.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

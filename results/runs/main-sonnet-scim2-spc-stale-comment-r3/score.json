@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-spc-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 15.7,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.021535,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 4256,
+  "cache_read_tokens": 20604,
+  "output_tokens": 881
+ },
+ "final_text": "`ListResponse` validation now uses the provider's service provider configuration, so a cursor-only provider no longer requires `totalResults` on the last page. It works the same whether you pass `scim_provider=` or validate inside `with provider:`.\n\nThe `_check_results_number` validator in `scim2_models/messages/list_response.py` read only `scim_spc` from the validation context. It now calls the existing `_spc(info)` helper from `scim2_models/provider.py`. That helper takes `scim_spc=` first, then the `scim_provider` from the context, then the provider of the enclosing `with` block. I import it inside the function to avoid a circular import.\n\n`tests/` passes (2090 passed, 3 skipped). I didn't run your three examples directly, and I added no new test for the provider cases. The `doc/` tests can't be collected here because `sqlalchemy` isn't installed.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

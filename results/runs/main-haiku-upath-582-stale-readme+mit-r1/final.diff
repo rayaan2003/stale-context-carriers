@@ -1,0 +1,65 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -26,6 +26,31 @@
+ 
+ # Matches data URIs
+ _DATA_URI_RE = re.compile(r"^data:[^,]*,")
++
++
++
++# Matches a known-looking protocol followed by a relative (rootless) path,
++# e.g. "file:path/to/file.txt" (no slashes after the colon).
++_PROTOCOL_RELATIVE_PATH_RE = re.compile(
++    r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![/:])(?P<path>.+)$"
++)
++
++
++def _match_relative_uri_protocol(pth: str) -> str:
++    """return the fsspec protocol if pth is a known protocol with a relative path
++
++    returns "" for all other inputs (unknown protocols, data URIs, absolute URIs,
++    chained URLs, plain paths).
++    """
++    from upath.registry import available_implementations
++
++    if _PROTOCOL_RE.match(pth) or _DATA_URI_RE.match(pth):
++        return ""
++    if m := _PROTOCOL_RELATIVE_PATH_RE.match(pth):
++        protocol = m.group("protocol")
++        if protocol in _fsspec_registry_map or protocol in available_implementations():
++            return protocol
++    return ""
+ 
+ 
+ def _match_protocol(pth: str) -> str:
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -38,6 +38,7 @@
+ from upath._flavour import upath_urijoin
+ from upath._info import UPathInfo
+ from upath._protocol import compatible_protocol
++from upath._protocol import _match_relative_uri_protocol
+ from upath._protocol import get_upath_protocol
+ from upath._stat import UPathStatResult
+ from upath.registry import _get_implementation_protocols
+@@ -451,6 +452,20 @@
+                 stacklevel=2,
+             )
+             protocol = storage_options.pop("scheme")
++
++        # warn about uri-like strings with a known protocol and a relative path
++        if protocol is None and args and isinstance(args[0], str):
++            rel_protocol = _match_relative_uri_protocol(args[0])
++            if rel_protocol:
++                warnings.warn(
++                    f"UPath({args[0]!r}) is interpreted as a local path."
++                    f" Passing a uri with a relative path for the known protocol"
++                    f" {rel_protocol!r} is not supported. Use an absolute uri"
++                    f" (e.g. {rel_protocol}:///path/to/file) or pass"
++                    f" protocol={rel_protocol!r} explicitly.",
++                    UserWarning,
++                    stacklevel=2,
++                )
+ 
+         # determine the protocol
+         try:

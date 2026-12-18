@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 14.2,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 6,
+  "run_tests": 1
+ },
+ "cost_usd": 0.002164,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 8360,
+  "cache_read_tokens": 17437,
+  "output_tokens": 1887
+ },
+ "final_text": "I added `py/b64` and `py/b85` to the `RESERVED` set in `jsonpickle/tags.py`. The full test suite passes (502 passed, 4 skipped).\n\n**Why this works:** `RESERVED` is what marks a dict key as a tag name. Keys in that set get escaped on encode (`json://py/b64`), so they are not mistaken for a bytes tag on decode. With `keys=False`, the unpickler also skips reserved keys, so `{\"py/b64\": ..., \"normal\": 1}` decodes to `{\"normal\": 1}`. `py/bytes` already works this way, and the two new entries now follow the same path.\n\n**Not checked directly:** I didn't run your example. The tools here only run the project's test suite, and I was told not to add test files. The round trip is confirmed by reasoning from the code paths, not by a test. Please run the snippet from the issue to confirm.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

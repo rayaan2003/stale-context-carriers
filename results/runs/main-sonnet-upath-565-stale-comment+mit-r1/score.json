@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-upath-565-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 11.6,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 3
+ },
+ "cost_usd": 0.027729,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 4343,
+  "cache_read_tokens": 14977,
+  "output_tokens": 1535
+ },
+ "final_text": "`UPath.rmdir()` now warns before it deletes a non-empty directory by default. I haven't run the tests, so none of this is verified.\n\nThe change is in `upath/core.py`. `recursive` now defaults to `UNSET_DEFAULT` instead of `True`.\n\n- **`rmdir()` on a non-empty directory:** it still removes the directory and its contents. It also emits a `FutureWarning` that says the default becomes `recursive=False` in 0.4.0. The warning uses `stacklevel=2`, so it points at the caller.\n- **`rmdir(recursive=True)`:** it removes the directory with no warning.\n- **`rmdir()` on an empty directory:** it emits no warning.\n- **`rmdir(recursive=False)`:** it removes an empty directory and raises `OSError` for a non-empty one.\n\nI also replaced the old emptiness check, `next(self.iterdir())`. It would have raised `StopIteration` on an empty directory, so I swapped it for `any(True for _ in self.iterdir())`.\n\nI didn't touch `upath/extensions.py`, which already passes `recursive` through only when it was given. I also left `upath/implementations/local.py` alone, because its default was already non-recursive.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

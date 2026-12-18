@@ -1,0 +1,50 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -118,6 +118,22 @@
+     return protocol or pth_protocol or ""
+ 
+ 
++_RELATIVE_URI_RE = re.compile(r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![/:])")
++
++
++def _get_relative_uri_protocol(pth: str) -> str | None:
++    """return the protocol if `pth` looks like `<known-protocol>:<relative-path>`"""
++    if _PROTOCOL_RE.match(pth) or _DATA_URI_RE.match(pth):
++        return None
++    m = _RELATIVE_URI_RE.match(pth)
++    if not m:
++        return None
++    proto = m.group("protocol")
++    if proto in _fsspec_registry_map:
++        return proto
++    return None
++
++
+ def normalize_empty_netloc(pth: str) -> str:
+     if m := _PROTOCOL_RE.match(pth):
+         if m.group("slashes") == "/":
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -463,6 +463,22 @@
+             if "incompatible with" in str(e):
+                 raise _IncompatibleProtocolError(str(e)) from e
+             raise
++
++        # warn about uris with a known protocol and a relative path
++        if protocol is None and not pth_protocol and args and isinstance(args[0], str):
++            from upath._protocol import _get_relative_uri_protocol
++
++            rel_proto = _get_relative_uri_protocol(args[0])
++            if rel_proto is not None:
++                warnings.warn(
++                    f"UPath({args[0]!r}) looks like a {rel_proto!r} uri with a"
++                    " relative path, which is not supported. It is interpreted"
++                    " as a local path. Use an absolute uri (e.g."
++                    f" '{rel_proto}:///...') or pass `protocol=` explicitly"
++                    " to silence this warning.",
++                    RuntimeWarning,
++                    stacklevel=2,
++                )
+ 
+         # subclasses should default to their own protocol
+         if protocol is None and cls is not UPath:

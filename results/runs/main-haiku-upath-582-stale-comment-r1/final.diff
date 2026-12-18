@@ -1,0 +1,67 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import re
++import warnings
+ from collections import ChainMap
+ from pathlib import PurePath
+ from typing import TYPE_CHECKING
+@@ -76,6 +77,35 @@
+     return o0 == o1
+ 
+ 
++_RELATIVE_URI_RE = re.compile(
++    r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![/:])(?P<path>.*)"
++)
++
++
++def _warn_relative_uri_with_known_protocol(pth: str) -> None:
++    """warn if a known fsspec protocol is followed by a relative path
++
++    e.g. "file:path/to/file.txt" is interpreted as a local path, which is
++    rarely what the user intended.
++    """
++    if _DATA_URI_RE.match(pth):
++        return
++    m = _RELATIVE_URI_RE.match(pth)
++    if m is None:
++        return
++    protocol = m.group("protocol")
++    if protocol not in _fsspec_registry_map:
++        return
++    warnings.warn(
++        f"UPath({pth!r}) is interpreted as a local path, because the"
++        f" uri with a relative path is not supported for the known protocol"
++        f" {protocol!r}. Use an absolute URI (e.g. {protocol}:///path/to/file)"
++        f" or pass protocol={protocol!r} explicitly to silence this warning.",
++        UserWarning,
++        stacklevel=3,
++    )
++
++
+ def get_upath_protocol(
+     pth: JoinablePathLike,
+     *,
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -38,6 +38,7 @@
+ from upath._flavour import upath_urijoin
+ from upath._info import UPathInfo
+ from upath._protocol import compatible_protocol
++from upath._protocol import _warn_relative_uri_with_known_protocol
+ from upath._protocol import get_upath_protocol
+ from upath._stat import UPathStatResult
+ from upath.registry import _get_implementation_protocols
+@@ -451,6 +452,10 @@
+                 stacklevel=2,
+             )
+             protocol = storage_options.pop("scheme")
++
++        # warn about known protocols followed by a relative path
++        if protocol is None and args and isinstance(args[0], str):
++            _warn_relative_uri_with_known_protocol(args[0])
+ 
+         # determine the protocol
+         try:

@@ -1,0 +1,68 @@
+{
+ "run_id": "pilot-haiku-jsonpickle-607-stale-agents-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 19.6,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.003137,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 14149,
+  "cache_read_tokens": 31294,
+  "output_tokens": 2109
+ },
+ "final_text": "Compiled regex flags now survive an encode/decode round trip. The fix is in `RegexHandler` in `jsonpickle/handlers.py`:\n\n- **flatten** stores `obj.flags` under `py/flags`, following the AGENTS.md convention for handler-added keys.\n- **restore** calls `re.compile(data[\"pattern\"], data.get(\"py/flags\", 0))`. Payloads written before this change have no `py/flags` key and still decode, just without flags, as before.\n\nThe suite gives 348 passed, 1 skipped, and 1 failed. The failure is `tests/sklearn_test.py::test_decision_tree`, a numpy structured-array restore error (`could not assign tuple of length 0 to structure with 10 fields`). I reverted my change and it failed the same way, so it predates this work. I did not run the suite past that failure, so later tests were not checked. I did not add a test for the regex case, since the task said not to add test files.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 4,
+    "tool": "edit_file"
+   },
+   {
+    "turn": 7,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

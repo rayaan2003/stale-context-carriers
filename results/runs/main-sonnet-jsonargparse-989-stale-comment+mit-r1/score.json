@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-989-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 15.8,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 4
+ },
+ "cost_usd": 0.041437,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 8549,
+  "cache_read_tokens": 26399,
+  "output_tokens": 1740
+ },
+ "final_text": "I made two changes. I haven't run the tests or your two examples, so both fixes are untested.\n\n- **Duplicate logging (`_core.py`):** `ArgumentParser.error()` now sets an `error_logged` flag on the `ArgumentError` it raises. If an outer parser catches that error and calls `error()` again, it skips the log call. In your first example, the nested parser logs the `Parser key \"int\"` error once and the outer `--cfg` handler no longer logs it again.\n- **Logger propagation (`_common.py`):** The `LoggerProperty.logger` setter now also assigns the new logger to every parser in `_subcommands_action._name_parser_map`. After `parser.logger = logger`, `subparser.logger is logger` should hold. The setter recurses, so nested subcommands get it too.\n\nOne side effect: when a nested parser has its own logger, only that logger gets the error. The outer parser's logger won't log it again.\n\nI haven't checked the subcommand case (`parser.parse_args([\"foo\", \"--int=invalid\"])`) directly. It should log once, because the subparser logs the error and the outer parser sees the flag and skips it.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 7,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

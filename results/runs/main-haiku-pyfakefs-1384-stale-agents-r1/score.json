@@ -1,0 +1,65 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 34.4,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 4
+ },
+ "cost_usd": 0.006756,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 21357,
+  "cache_read_tokens": 138195,
+  "output_tokens": 5402
+ },
+ "final_text": "I changed `chmod`, `utime`, and `truncate` so that a regular file path ending in a separator raises `ENOTDIR` on the POSIX fake filesystem. The Windows path is unchanged.\n\n**Changes**\n\n- **`pyfakefs/fake_filesystem.py`**: added `raise_for_non_dir_path_ending_with_separator(path)`. It returns early on Windows or when the path has no trailing separator. Otherwise it resolves the path, following symlinks as the OS does with a trailing separator, and raises `ENOTDIR` if the target is not a directory. This covers the symlink-to-file case too.\n- **`chmod` and `utime`** in `fake_filesystem.py` call this helper after the existing resolve, skipping file descriptors.\n- **`truncate`** in `fake_os.py` calls it right after resolving. The file size is untouched because the error is raised before `file_object.size = length`.\n\n**Tests**\n\n- `pyfakefs/tests/fake_os_test.py`: 574 passed, 577 skipped.\n- `pyfakefs/tests/fake_filesystem_test.py`: 303 passed, 70 skipped.\n- Running the whole `pyfakefs/tests` directory, and the repo-wide run, stops on an unrelated `EBADF` during pytest's fd capture (`os.dup2` in a fake-fs-patched session). It happens in the test harness, not in these methods, and I did not confirm that it occurs without my change.\n- I did not add a test for the new behaviour, since the task said not to edit test files. The cases in the report (`/foo/file/` and the symlink variant) are not exercised by any test I ran.\n\n**For review**\n\n- With `follow_symlinks=False`, `utime` on a symlink to a directory with a trailing separator is not rejected, because the check always follows the link.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

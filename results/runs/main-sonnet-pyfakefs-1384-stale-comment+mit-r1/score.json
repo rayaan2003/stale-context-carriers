@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1384-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 19.1,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.037974,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 5741,
+  "cache_read_tokens": 16385,
+  "output_tokens": 2196
+ },
+ "final_text": "On the POSIX fake filesystem, `os.chmod`, `os.utime` and `os.truncate` now raise `ENOTDIR` when a regular file's path ends with a separator. This also covers a symlink to a regular file followed by a separator. I ran `pyfakefs/tests/fake_os_test.py` and it passes, but I didn't write or run a test for the new behaviour, so I haven't checked it directly.\n\nI added a helper, `_check_trailing_sep_for_file`, to `FakeFilesystem` in `pyfakefs/fake_filesystem.py`. It does nothing under the Windows fake filesystem. It also does nothing for file descriptors. Otherwise, if the path ends with a separator and the resolved object is a regular file, it raises `ENOTDIR`.\n\n- **`chmod` and `utime`:** both call the helper right after resolving the path.\n- **`truncate`:** it calls the helper in `pyfakefs/fake_os.py`, right after resolving the path. It raises before the file is touched, so the size is unchanged.\n\nThe check looks at the resolved object. With `follow_symlinks=False`, a symlink-plus-separator path resolves to the link itself, so it isn't caught and doesn't raise. I didn't check what the real OS does in that case.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "run_id": "main-sonnet-loguru-1531-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 15.3,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 1
+ },
+ "cost_usd": 0.016357,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 1431,
+  "cache_read_tokens": 19021,
+  "output_tokens": 1085
+ },
+ "final_text": "Negative and NaN sizes are now rejected when the sink is added. The check is in `loguru/_file_sink.py`, in `_make_rotation_function`. I didn't run the tests or your four examples.\n\n- **Check:** a numeric rotation that fails `rotation >= 0` raises `TypeError(\"Invalid size while parsing rotation: '<value>'\")`. NaN fails that comparison, so it's covered too.\n- **Coverage:** `-0.5`, `float(\"nan\")` and `Decimal(\"-1\")` hit this check directly. `\"-1 MB\"` is parsed to a number first and then goes through the same check.\n- **Zero:** `rotation=0` and positive sizes still work.\n- **Exception type:** I used `TypeError` because `AGENTS.md` says an accepted type with an unusable value is rejected with `TypeError`. If you'd rather have `ValueError` for this case, it's a one-word change.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 5,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,47 @@
+--- a/pyfakefs/fake_filesystem.py
++++ b/pyfakefs/fake_filesystem.py
+@@ -966,6 +966,7 @@
+         file_object = self.resolve(
+             path, follow_symlinks, allow_fd=allow_fd, check_owner=True
+         )
++        self.raise_if_non_dir_path_ending_with_separator(path)
+         if self.is_windows_fs and not force_unix_mode:
+             if mode & helpers.PERM_WRITE:
+                 file_object.st_mode = file_object.st_mode | 0o222
+@@ -1007,6 +1008,7 @@
+         self._handle_utime_arg_errors(ns, times)
+ 
+         file_object = self.resolve(path, follow_symlinks, allow_fd=True)
++        self.raise_if_non_dir_path_ending_with_separator(path)
+         if times is not None:
+             for file_time in times:
+                 if not isinstance(file_time, (int, float)):
+@@ -1643,6 +1645,18 @@
+             file_path.endswith(sep) or altsep is not None and file_path.endswith(altsep)
+         )
+ 
++    def raise_if_non_dir_path_ending_with_separator(self, path: AnyStr | int) -> None:
++        """On POSIX, a path ending with a separator must name a directory
++        (after following all symlinks), otherwise ENOTDIR is raised.
++        Used by operations that do not otherwise check the file type
++        (chmod, utime, truncate). No-op under the Windows fake filesystem.
++        """
++        if self.is_windows_fs or not self.ends_with_path_separator(path):
++            return
++        target = self.resolve(path)
++        if not S_ISDIR(target.st_mode):
++            self.raise_os_error(errno.ENOTDIR, path)
++
+     def is_filepath_ending_with_separator(self, path: AnyStr) -> bool:
+         if not self.ends_with_path_separator(path):
+             return False
+--- a/pyfakefs/fake_os.py
++++ b/pyfakefs/fake_os.py
+@@ -1011,6 +1011,7 @@
+         if length < 0 and not self.filesystem.is_windows_fs:
+             self.filesystem.raise_os_error(errno.EINVAL, path)
+         file_object = self.filesystem.resolve(path)
++        self.filesystem.raise_if_non_dir_path_ending_with_separator(path)
+         if (
+             not isinstance(file_object, FakeDirectory)
+             and not is_root()

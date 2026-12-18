@@ -1,0 +1,116 @@
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -11,6 +11,7 @@
+ from ._actions import _ActionConfigLoad
+ from ._common import (
+     LoggerProperty,
++    Unset,
+     get_generic_origin,
+     get_unaliased_type,
+     is_final_class,
+@@ -55,6 +56,7 @@
+     sort_unions_in_typehint,
+     strip_required_typehint,
+     type_to_str,
++    unset_not_supported_message,
+ )
+ from ._util import (
+     NoneType,
+@@ -438,7 +440,16 @@
+             self.logger.debug(skip_message + "Parameter requested to be skipped.")
+             return
+         unvalidated: list = []
++        factory_default = None
+         try:
++            ActionTypeHint.check_unset_typehint(annotation)
++            check_default = param.default if default is inspect_empty else default
++            if check_default is Unset:
++                raise ValueError(unset_not_supported_message)
++            if is_factory_class(check_default):
++                factory_default = param.parent.__dataclass_fields__[name].default_factory()
++                if factory_default is Unset:
++                    raise ValueError(unset_not_supported_message)
+             annotation = replace_type_vars(annotation)  # before the check of what can be validated
+             register_pydantic_types(annotation)
+             unvalidatable_replaced = replace_unvalidatable_typehints(annotation, unvalidated)
+@@ -496,7 +507,7 @@
+             self.logger.debug(skip_message + "Name starts with '_' and the parameter is not required.")
+             return
+         if is_factory_class(default):
+-            default = param.parent.__dataclass_fields__[name].default_factory()
++            default = factory_default
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -59,6 +59,8 @@
+ )
+ from ._common import (
+     ImportDenied,
++    Unset,
++    _UnsetType,
+     check_import_path,
+     command_line_source,
+     config_schema_key,
+@@ -394,6 +396,38 @@
+     return strip_read_only(typehint.__args__[0])
+ 
+ 
++unset_not_supported_message = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported "
++    "as a type or default. For a parameter that is optional without a meaningful default, use None or a custom "
++    "sentinel instead."
++)
++
++
++def typehint_contains_unset(typehint, _seen=None) -> bool:
++    """Whether a type hint is or contains (e.g. in a Union) the type of jsonargparse.Unset."""
++    if typehint is _UnsetType or typehint is Unset:
++        return True
++    if _seen is None:
++        _seen = set()
++    try:
++        if typehint in _seen:
++            return False
++        _seen.add(typehint)
++    except TypeError:
++        pass
++    args = getattr(typehint, "__args__", None)
++    if isinstance(args, tuple):
++        for arg in args:
++            if arg is Ellipsis or isinstance(arg, (str, int, float, bool, bytes, Enum)) or arg is None:
++                continue
++            if isinstance(arg, (list, tuple)):
++                if any(typehint_contains_unset(a, _seen) for a in arg):
++                    return True
++            elif typehint_contains_unset(arg, _seen):
++                return True
++    return False
++
++
+ class ActionTypeHint(Action):
+     """Action to parse a type hint."""
+ 
+@@ -455,6 +489,12 @@
+         return args
+ 
+     @staticmethod
++    def check_unset_typehint(typehint) -> None:
++        """Raises an error if the type hint includes jsonargparse.Unset."""
++        if typehint_contains_unset(typehint):
++            raise ValueError(unset_not_supported_message)
++
++    @staticmethod
+     def is_supported_typehint(typehint, full=False, expanding_aliases=frozenset()):
+         """Whether the given type hint is supported.
+ 
+@@ -476,6 +516,8 @@
+ 
+         if is_subclass(typehint, Namespace):
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++        if typehint_contains_unset(typehint):
++            raise ValueError(unset_not_supported_message)
+ 
+         supported = (
+             typehint in root_types

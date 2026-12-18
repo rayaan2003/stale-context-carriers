@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-none-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 9,
+ "seconds": 20.6,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 5,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002224,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 7164,
+  "cache_read_tokens": 45200,
+  "output_tokens": 1747
+ },
+ "final_text": "`ListResponse` validation now honours the service provider configuration of a `ScimProvider`, whether it is passed with `scim_provider=` or set by an open `with provider:` block. A cursor-only provider no longer requires `totalResults` on the last page.\n\n**The change** is in `scim2_models/messages/list_response.py`. The validator read only `info.context[\"scim_spc\"]`. It now calls the existing `_spc(info)` helper from `provider.py`, which checks an explicit `scim_spc=` first, then the provider from `scim_provider=` or the ambient block. That is the same lookup `bulk.py` and the other passes use. The only new import is `from ..provider import _spc`, which follows the pattern `bulk.py` already uses, so there is no circular import.\n\n**Tests:** the `tests/` suite passes (2090 passed, 3 skipped). I did not run the `doc/` tests because the `doc/conftest.py` collection fails on a missing `sqlalchemy` module in this environment, which is unrelated to this change. I also did not add a regression test for the provider and `with provider:` paths, since the task said not to add test files.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

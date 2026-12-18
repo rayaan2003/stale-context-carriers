@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-1705-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 19.1,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 3,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.002336,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 5415,
+  "cache_read_tokens": 23707,
+  "output_tokens": 2840
+ },
+ "final_text": "A bare `{id}` on a heading is now treated as no id, so `toc` generates a slug for it.\n\n**Cause:** `attr_list` stores a valueless attribute as `None`, not as an empty string. In `markdown/extensions/toc.py`, the code checked only whether the `id` key was present. So `None` was added to `used_ids`, and the later `unescape(el.attrib[\"id\"])` call received `None`, which raised the `TypeError`.\n\n**Change (`markdown/extensions/toc.py`, `run`):**\n- Collecting used ids now skips falsy ids (`if el.attrib.get(\"id\"):`).\n- The slug assignment now runs when the id is missing or falsy (`if not el.attrib.get(\"id\"):`).\n\nA real id such as `{#custom}` is still kept as before.\n\n**Verification:** `tests/test_syntax/extensions/test_toc.py` passes (67 passed). I did not run the `\"#d {id}\"` example itself, since I only had file-edit and pytest tools. I reasoned it through from the code, so it is worth a quick manual check.\n\n**Reviewer note:** a full `pytest tests` run stops at a collection error in `tests/test_syntax/extensions/test_md_in_html.py` (a `TestSuite` class with an `__init__`). That error predates this change and I did not touch it.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

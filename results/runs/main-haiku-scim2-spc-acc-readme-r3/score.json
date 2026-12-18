@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 18.4,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001943,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 6810,
+  "cache_read_tokens": 27575,
+  "output_tokens": 1631
+ },
+ "final_text": "`ListResponse` validation now honours a `ScimProvider`'s service provider config, whether the provider is passed with `scim_provider=` or opened as a block. The cursor-only last page validates in all three call forms from your example.\n\n**Change:** In `scim2_models/messages/list_response.py`, the validator used to read `info.context.get(\"scim_spc\")` directly. It now calls `_spc(info)` from `scim2_models/provider.py`, which already implements the right precedence:\n1. A `scim_spc=` passed at the call site.\n2. Otherwise, the config of the provider passed as `scim_provider=`.\n3. Otherwise, the config of the ambient provider from an open `with provider:` block.\n\n**Verification:** The `tests/` directory passes (2090 passed, 3 skipped). I did not run your snippet directly or add a test for the provider paths.\n\n**Note:** A full `run_tests` with no target fails at collection in `doc/conftest.py`, because `sqlalchemy` is not installed in this environment. That is unrelated to this change.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

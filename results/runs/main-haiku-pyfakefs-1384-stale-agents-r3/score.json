@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 13,
+ "seconds": 33.4,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 3,
+  "list_dir": 1,
+  "read_file": 7,
+  "run_tests": 6
+ },
+ "cost_usd": 0.006589,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 20195,
+  "cache_read_tokens": 149781,
+  "output_tokens": 5128
+ },
+ "final_text": "`os.chmod`, `os.utime` and `os.truncate` now raise `ENOTDIR` when the path is a regular file followed by a separator, including a symlink to a regular file. The Windows fake filesystem is unchanged.\n\n**Changes**\n- `pyfakefs/fake_filesystem.py`: added `FakeFilesystem.raise_if_file_path_ends_with_separator(path)`. It returns immediately on Windows or for file descriptors. Otherwise it reuses the existing `is_filepath_ending_with_separator` check and raises `ENOTDIR` through `raise_os_error`.\n- The helper is called before resolution in `chmod` and `utime` in `fake_filesystem.py`, and in `truncate` in `fake_os.py`. Because it runs before the truncate happens, the file keeps its size.\n\n**Verification**\n- `pyfakefs/tests/fake_os_test.py` passes (574 passed, 577 skipped).\n- `pyfakefs/tests/fake_filesystem_test.py` passes (303 passed, 70 skipped).\n- The `-k \"chmod or utime or truncate\"` subset passes.\n- I did not write a new test for the `ENOTDIR` case, since the task said not to add test files. I checked the behaviour by reading the code path, not by running it.\n\n**For a reviewer**\n- A full `run_tests` run with no target crashed with an INTERNALERROR. It comes from a conftest hook in `pytest_tests/hook_test` writing a report under the fake filesystem, and it looks unrelated to this change. I did not investigate it further. The per-module runs above are clean.\n- The check only applies when `follow_symlinks` is not disabled for a symlink object. With `follow_symlinks=False` on a symlink itself, the object is not a regular file, so no error is raised.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

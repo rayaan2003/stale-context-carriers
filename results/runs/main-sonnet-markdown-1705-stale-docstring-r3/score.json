@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-markdown-1705-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 16.1,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.016015,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 2403,
+  "cache_read_tokens": 10526,
+  "output_tokens": 893
+ },
+ "final_text": "A bare `id` on a heading no longer crashes `toc`. I didn't run your example directly, and I didn't add a test for the bare-`id` case. The existing `test_toc.py` tests pass (67). A full `run_tests` run stopped at a collection error in `test_md_in_html.py`, so the rest of the suite hasn't been run.\n\n`attr_list` stores a valueless `id` as `None`, and `toc` then failed when it tried to use that as an id. In `markdown/extensions/toc.py`, the heading loop now removes an empty or `None` `id` before collecting ids. `toc` then generates a slug for that heading as it does for any heading without an id, so `#d {id}` should give `<h1 id=\"d\">d</h1>`. A real id such as `{#custom}` is kept as before.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

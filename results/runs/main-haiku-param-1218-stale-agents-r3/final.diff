@@ -1,0 +1,29 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5449,12 +5449,26 @@
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
+             mcs.__dict__[attribute_name].__set__(None,value)
++            mcs._invalidate_params_cache()
+ 
+         else:
+             type.__setattr__(mcs,attribute_name,value)
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++                mcs._invalidate_params_cache()
++
++    def _invalidate_params_cache(mcs):
++        """
++        Clear the cached ``params()`` dictionaries of this class and all
++        of its subclasses, since any of them may have resolved a
++        parameter that has just been (re)defined on this class.
++        """
++        stack = [mcs]
++        while stack:
++            cls = stack.pop()
++            cls._param__private.params.clear()
++            stack.extend(cls.__subclasses__())
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

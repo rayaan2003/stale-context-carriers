@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 21.8,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.002175,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 9147,
+  "cache_read_tokens": 25369,
+  "output_tokens": 1554
+ },
+ "final_text": "Compiled regex flags now survive an encode/decode round trip.\n\n**Change:** In `jsonpickle/handlers.py`, `RegexHandler` now stores `flags` alongside `pattern` when flattening. On restore it calls `re.compile(pattern, flags)`. Older payloads without a `flags` key fall back to 0, so they still decode.\n\n**Tests:** The object tests pass, including the regex case. The full suite passes except `tests/sklearn_test.py::test_decision_tree`, which fails with `ValueError: could not assign tuple of length 0 to structure with 10 fields` inside `jsonpickle/ext/numpy.py`. That path handles numpy structured arrays and doesn't involve regex, so I believe it's a pre-existing problem with the installed numpy version. I didn't confirm that by running the suite on the original code, though.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

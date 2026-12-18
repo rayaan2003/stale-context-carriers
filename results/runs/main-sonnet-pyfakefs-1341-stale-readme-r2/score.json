@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 10,
+ "seconds": 17.9,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 7,
+  "run_tests": 1
+ },
+ "cost_usd": 0.05465,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 12646,
+  "cache_read_tokens": 61416,
+  "output_tokens": 1685
+ },
+ "final_text": "`os.rename` in the fake filesystem should now succeed for root when the file's directory belongs to another user and has mode `0o700`. I didn't add or run a test for that exact scenario. The existing `fake_os_test.py` passes (544 passed, 547 skipped).\n\nThe EACCES came from `FakeFilesystem.lresolve` in `pyfakefs/fake_filesystem.py`. It checked read permission on the parent directory without an `is_root()` exemption. I added `not is_root() and` to that check. Non-root users still get `EACCES`.\n\nThe other permission checks I looked at, `add_entry` and `remove_entry`, already exempt root.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

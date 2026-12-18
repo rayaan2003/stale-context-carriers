@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-acc-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 10,
+ "seconds": 25.5,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 9,
+  "run_tests": 1
+ },
+ "cost_usd": 0.004638,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 14121,
+  "cache_read_tokens": 70634,
+  "output_tokens": 4328
+ },
+ "final_text": "I changed one line in `jsonpickle/tags.py`: `B64` and `B85` are now in `RESERVED`, alongside `BYTES`, `BYTEARRAY`, and `MEMORYVIEW`. The full test suite passes (502 passed, 4 skipped). I did not run your snippet directly, since I only have the test runner, so the round trip is verified by reading the code paths rather than by execution.\n\nWhy this works: the encoder and the unpickler both consult `RESERVED` to decide how to treat a key.\n\n- **`keys=True`:** the pickler escapes any key in `RESERVED` as a `json://` key. The unpickler then restores it as the literal string `\"py/b64\"` instead of treating the dict as a bytes payload.\n- **`keys=False`:** the pickler's `_is_picklable` returns False for names in `RESERVED`, so the `py/b64` key is dropped on encode. The result is `{\"normal\": 1}`, the same as `py/bytes` today.\n\nOne side effect to be aware of: `RESERVED` also feeds `_is_picklable` and the unpickler's reserved-key skip, so an object attribute literally named `py/b64` or `py/b85` is now treated like the other reserved names. That matches the existing behavior for `py/bytes` and is the intended consistency.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

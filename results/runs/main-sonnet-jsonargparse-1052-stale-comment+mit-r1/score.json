@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 43.0,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 5,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.069076,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 12762,
+  "cache_read_tokens": 57397,
+  "output_tokens": 3139
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, but I didn't get a full test run, and I didn't add or run a test for the new behaviour.\n\n**Test status:**\n- The first full run stopped at `test_argcomplete.py::test_script_value_completion_after_space`, which failed with a `FileNotFoundError` on the argcomplete output file.\n- I re-ran with the argcomplete tests excluded. It stopped at `test_paths.py::test_path_fsspec_zipfile` (\"DID NOT RAISE TypeError\"). That test looks unrelated to this change, but I didn't investigate it.\n- The suite stops at the first failure, so the tests after those two never ran. About 1,130 passed before the second stop.\n\n**What changed:**\n- `_common.py` has a shared error message, `UNSET_UNSUPPORTED_MESSAGE`. It starts with the text you specified.\n- `_typehints.py`: `is_supported_typehint` now raises a `ValueError` with that message when the type is `type(Unset)`. This covers `add_argument(type=Union[type(Unset), bool])`, in the same place the existing `Namespace` check lives.\n- `_signatures.py`: `_add_signature_parameter` now raises when the default is `Unset`, including a dataclass `default_factory` that returns it. It also raises when `Unset` or `type(Unset)` appears anywhere in the annotation, including inside `Union` and other generic arguments. The error reads `Unable to add parameter \"a1\" from \"<source>\": <message> `, with `<source>` built the same way as other parameter errors.\n\n**Gaps:**\n- I haven't confirmed that `x: Any = Unset` is rejected through the default check.\n- The \"...\" in your expected message format is just a trailing space in mine, because you didn't say what should follow the sentence.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 28,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

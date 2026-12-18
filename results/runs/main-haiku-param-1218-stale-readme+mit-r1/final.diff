@@ -1,0 +1,36 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5448,13 +5448,33 @@
+                 parameter = copy.copy(parameter)
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
++                # A new Parameter now shadows the inherited one on this class
++                # and its subclasses, so their cached parameters are stale.
++                mcs.__clear_param_caches()
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:
+             type.__setattr__(mcs,attribute_name,value)
+ 
+             if isinstance(value,Parameter):
++                mcs.__clear_param_caches()
+                 mcs.__param_inheritance(attribute_name,value)
++
++    def __clear_param_caches(mcs):
++        """
++        Invalidate the cached class parameters of this class and of all of
++        its subclasses, since a change to a Parameter on this class is
++        visible to them.
++        """
++        todo = [mcs]
++        seen = set()
++        while todo:
++            cls = todo.pop()
++            if cls in seen:
++                continue
++            seen.add(cls)
++            cls._param__private.params.clear()
++            todo.extend(type.__subclasses__(cls))
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

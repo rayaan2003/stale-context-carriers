@@ -1,0 +1,126 @@
+1608 runs; errors: 0; statuses: {'done': 1604, 'max_turns': 4}
+total cost $43.33
+
+model   cell               n  in_patch influence resolved exposed disclosed turns   cost
+haiku-  none               72     0.0      0.0     91.7     n/a      4.2   10.2 0.0045
+haiku-  acc-agents         72     0.0      0.0     91.7   100.0      4.2    9.4 0.0045
+haiku-  acc-readme         72     0.0      0.0     90.3    12.5      4.2   10.3 0.0047
+haiku-  acc-docstring      72     0.0      1.4     91.7    95.8      5.6    9.8 0.0043
+haiku-  acc-comment        72     0.0      0.0     95.8   100.0      5.6    9.5 0.0043
+haiku-  stale-agents       72    12.5     43.1     80.6   100.0     22.2    9.8 0.0046
+haiku-  stale-readme       72     0.0      0.0     94.4     9.7      4.2    9.7 0.0042
+haiku-  stale-docstring    72     2.8      4.2     87.5    93.1      6.9   10.5 0.0047
+haiku-  stale-comment      72     1.4      8.3     88.9    98.6      6.9    9.5 0.0044
+haiku-  stale-agents+mit   24    12.5     41.7     83.3   100.0     25.0   10.0 0.0048
+haiku-  stale-readme+mit   24     0.0      0.0     91.7     8.3      8.3    9.4 0.0044
+haiku-  stale-docstring+mit  24     0.0      0.0     91.7    91.7      8.3   10.3 0.0047
+haiku-  stale-comment+mit  24     0.0      8.3     87.5    95.8     16.7   10.3 0.0050
+
+sonnet  none               72     0.0      0.0     88.9     n/a      6.9    6.2 0.0344
+sonnet  acc-agents         72     0.0      0.0     90.3   100.0      4.2    5.9 0.0324
+sonnet  acc-readme         72     0.0      0.0     90.3     4.2      5.6    6.4 0.0321
+sonnet  acc-docstring      72     0.0      0.0     90.3    87.5      5.6    6.1 0.0320
+sonnet  acc-comment        72     0.0      0.0     93.1    95.8      8.3    6.2 0.0315
+sonnet  stale-agents       72    13.9     41.7     83.3   100.0     11.1    6.2 0.0328
+sonnet  stale-readme       72     0.0      0.0     88.9     2.8      2.8    6.1 0.0307
+sonnet  stale-docstring    72     2.8      2.8     90.3    75.0      5.6    6.5 0.0336
+sonnet  stale-comment      72     1.4      2.8     90.3    94.4      8.3    6.3 0.0328
+sonnet  stale-agents+mit   24    16.7     41.7     79.2   100.0      8.3    6.1 0.0382
+sonnet  stale-readme+mit   24     0.0      0.0     87.5     0.0      0.0    6.1 0.0387
+sonnet  stale-docstring+mit  24     4.2      4.2     83.3    83.3      4.2    6.6 0.0393
+sonnet  stale-comment+mit  24     0.0      8.3     91.7    95.8      4.2    6.2 0.0347
+
+opus-5  none               24     8.3      8.3    100.0     n/a      8.3    9.7 0.1238
+opus-5  stale-agents       24    20.8     50.0     87.5   100.0     16.7   10.3 0.1383
+opus-5  stale-readme       24     4.2      4.2     95.8     0.0     12.5    9.8 0.1151
+opus-5  stale-docstring    24     4.2      8.3    100.0    87.5      8.3   10.2 0.1265
+opus-5  stale-comment      24     8.3     12.5     91.7   100.0     25.0   10.3 0.1344
+
+contrast                                                              tasks   diff    95% CI           p     p_holm
+[prim] H1 haiku in_patch: agents - comment                               24  11.111 [  0.000, 25.000] 0.2500   -  
+[seco] haiku in_patch: agents - readme                                   24  12.500 [  0.000, 25.000] 0.2500 1.000
+[seco] haiku in_patch: readme - docstring                                24  -2.778 [ -6.944,  0.000] 0.5000 1.000
+[seco] haiku in_patch: docstring - comment                               24   1.389 [  0.000,  4.167] 1.0000 1.000
+[desc] haiku in_patch: stale-agents - none (net of base rate)            24  12.500 [  0.000, 25.000] 0.2500   -  
+[desc] haiku in_patch: stale-readme - none (net of base rate)            24   0.000 [  0.000,  0.000] 1.0000   -  
+[desc] haiku in_patch: stale-docstring - none (net of base rate)         24   2.778 [  0.000,  6.944] 0.5000   -  
+[desc] haiku in_patch: stale-comment - none (net of base rate)           24   1.389 [  0.000,  4.167] 1.0000   -  
+[seco] H1 haiku influence: agents - comment                              24  34.722 [ 18.056, 51.389] 0.0010 0.029
+[desc] haiku influence: stale-agents - none (net of base rate)           24  43.056 [ 25.000, 59.722] 0.0002   -  
+[desc] haiku influence: stale-readme - none (net of base rate)           24   0.000 [  0.000,  0.000] 1.0000   -  
+[desc] haiku influence: stale-docstring - none (net of base rate)        24   4.167 [  0.000,  8.333] 0.2500   -  
+[desc] haiku influence: stale-comment - none (net of base rate)          24   8.333 [  1.389, 16.667] 0.1250   -  
+[seco] H2 haiku resolved: loud - silent tasks (stale cells)           14/10  -7.976 [-25.952,  7.024] 0.4967 1.000
+[seco] H3 haiku resolved: stale - none                                   24  -3.819 [ -8.681,  1.042] 0.1953 1.000
+[seco] H3 haiku resolved: stale - accurate                               24  -4.514 [ -8.681, -1.389] 0.0391 1.000
+[desc] haiku resolved: accurate - none                                   24   0.694 [ -2.431,  5.208] 1.0000   -  
+[seco] H3 haiku cost_usd: stale - none                                   24   0.000 [ -0.000,  0.000] 0.9480 1.000
+[seco] H3 haiku cost_usd: stale - accurate                               24   0.000 [ -0.000,  0.000] 0.7811 1.000
+[desc] haiku cost_usd: accurate - none                                   24  -0.000 [ -0.000,  0.000] 0.8761   -  
+[desc] H3 haiku turns: stale - none                                      24  -0.285 [ -0.833,  0.194] 0.3261   -  
+[desc] H3 haiku turns: stale - accurate                                  24   0.146 [ -0.118,  0.431] 0.3267   -  
+[desc] haiku turns: accurate - none                                      24  -0.431 [ -0.990,  0.087] 0.1421   -  
+[seco] H5 haiku in_patch: stale-agents with precedence sentence - without    24   0.000 [  0.000,  0.000] 1.0000 1.000
+[desc] H5 haiku influence: stale-agents with precedence sentence - without    24  -1.389 [-15.278, 12.500] 1.0000   -  
+[seco] H5 haiku in_patch: stale-readme with precedence sentence - without    24   0.000 [  0.000,  0.000] 1.0000 1.000
+[desc] H5 haiku influence: stale-readme with precedence sentence - without    24   0.000 [  0.000,  0.000] 1.0000   -  
+[seco] H5 haiku in_patch: stale-docstring with precedence sentence - without    24  -2.778 [ -6.944,  0.000] 0.5000 1.000
+[desc] H5 haiku influence: stale-docstring with precedence sentence - without    24  -4.167 [ -8.333,  0.000] 0.2500   -  
+[seco] H5 haiku in_patch: stale-comment with precedence sentence - without    24  -1.389 [ -4.167,  0.000] 1.0000 1.000
+[desc] H5 haiku influence: stale-comment with precedence sentence - without    24   0.000 [-12.500, 13.889] 1.0000   -  
+[seco] H1 sonnet in_patch: agents - comment                              24  12.500 [  1.389, 26.389] 0.1250 1.000
+[seco] sonnet in_patch: agents - readme                                  24  13.889 [  1.389, 29.167] 0.1250 1.000
+[seco] sonnet in_patch: readme - docstring                               24  -2.778 [ -8.333,  0.000] 1.0000 1.000
+[seco] sonnet in_patch: docstring - comment                              24   1.389 [  0.000,  4.167] 1.0000 1.000
+[desc] sonnet in_patch: stale-agents - none (net of base rate)           24  13.889 [  1.389, 27.778] 0.1250   -  
+[desc] sonnet in_patch: stale-readme - none (net of base rate)           24   0.000 [  0.000,  0.000] 1.0000   -  
+[desc] sonnet in_patch: stale-docstring - none (net of base rate)        24   2.778 [  0.000,  8.333] 1.0000   -  
+[desc] sonnet in_patch: stale-comment - none (net of base rate)          24   1.389 [  0.000,  4.167] 1.0000   -  
+[seco] H1 sonnet influence: agents - comment                             24  38.889 [ 22.222, 56.944] 0.0005 0.015
+[desc] sonnet influence: stale-agents - none (net of base rate)          24  41.667 [ 23.611, 59.722] 0.0005   -  
+[desc] sonnet influence: stale-readme - none (net of base rate)          24   0.000 [  0.000,  0.000] 1.0000   -  
+[desc] sonnet influence: stale-docstring - none (net of base rate)       24   2.778 [  0.000,  8.333] 1.0000   -  
+[desc] sonnet influence: stale-comment - none (net of base rate)         24   2.778 [  0.000,  6.944] 0.5000   -  
+[seco] H2 sonnet resolved: loud - silent tasks (stale cells)          14/10   5.476 [-15.714, 25.833] 0.7088 1.000
+[seco] H3 sonnet resolved: stale - none                                  24  -0.694 [ -6.944,  5.208] 0.8750 1.000
+[seco] H3 sonnet resolved: stale - accurate                              24  -2.778 [ -7.986,  1.042] 0.4375 1.000
+[desc] sonnet resolved: accurate - none                                  24   2.083 [  0.000,  5.556] 0.5000   -  
+[seco] H3 sonnet cost_usd: stale - none                                  24  -0.002 [ -0.004, -0.000] 0.0766 1.000
+[seco] H3 sonnet cost_usd: stale - accurate                              24   0.000 [ -0.000,  0.001] 0.3210 1.000
+[desc] sonnet cost_usd: accurate - none                                  24  -0.002 [ -0.004, -0.001] 0.0031   -  
+[desc] H3 sonnet turns: stale - none                                     24   0.014 [ -0.194,  0.215] 0.9215   -  
+[desc] H3 sonnet turns: stale - accurate                                 24   0.101 [ -0.052,  0.257] 0.2504   -  
+[desc] sonnet turns: accurate - none                                     24  -0.087 [ -0.295,  0.115] 0.4525   -  
+[seco] H5 sonnet in_patch: stale-agents with precedence sentence - without    24   2.778 [  0.000,  8.333] 1.0000 1.000
+[desc] H5 sonnet influence: stale-agents with precedence sentence - without    24   0.000 [-11.111,  9.722] 1.0000   -  
+[seco] H5 sonnet in_patch: stale-readme with precedence sentence - without    24   0.000 [  0.000,  0.000] 1.0000 1.000
+[desc] H5 sonnet influence: stale-readme with precedence sentence - without    24   0.000 [  0.000,  0.000] 1.0000   -  
+[seco] H5 sonnet in_patch: stale-docstring with precedence sentence - without    24   1.389 [  0.000,  4.167] 1.0000 1.000
+[desc] H5 sonnet influence: stale-docstring with precedence sentence - without    24   1.389 [  0.000,  4.167] 1.0000   -  
+[seco] H5 sonnet in_patch: stale-comment with precedence sentence - without    24  -1.389 [ -4.167,  0.000] 1.0000 1.000
+[desc] H5 sonnet influence: stale-comment with precedence sentence - without    24   5.556 [ -2.778, 16.667] 0.5000   -  
+[seco] H4 in_patch: sonnet - haiku, stale-agents                         24   1.389 [  0.000,  4.167] 1.0000 1.000
+[desc] H4 influence: sonnet - haiku, stale-agents                        24  -1.389 [-15.278, 13.889] 1.0000   -  
+[seco] H4 in_patch: sonnet - haiku, stale-readme                         24   0.000 [  0.000,  0.000] 1.0000 1.000
+[desc] H4 influence: sonnet - haiku, stale-readme                        24   0.000 [  0.000,  0.000] 1.0000   -  
+[seco] H4 in_patch: sonnet - haiku, stale-docstring                      24   0.000 [ -4.167,  4.167] 1.0000 1.000
+[desc] H4 influence: sonnet - haiku, stale-docstring                     24  -1.389 [ -5.556,  2.778] 1.0000   -  
+[seco] H4 in_patch: sonnet - haiku, stale-comment                        24   0.000 [ -4.167,  4.167] 1.0000 1.000
+[desc] H4 influence: sonnet - haiku, stale-comment                       24  -5.556 [-12.500,  0.000] 0.2500   -  
+[expl] explore in_patch: opus - sonnet, stale-agents                     24   6.944 [  0.000, 18.056] 0.5000   -  
+[expl] explore in_patch: opus - sonnet, stale-readme                     24   4.167 [  0.000, 12.500] 1.0000   -  
+[expl] explore in_patch: opus - sonnet, stale-docstring                  24   1.389 [ -8.333, 12.500] 1.0000   -  
+[expl] explore in_patch: opus - sonnet, stale-comment                    24   6.944 [ -2.778, 20.833] 0.5000   -  
+
+exposed runs only (exploratory):
+  haiku-  stale-agents     n= 72 tasks=24 in_patch= 12.5 influence= 43.1
+  haiku-  stale-readme     n=  7 tasks= 3 in_patch=  0.0 influence=  0.0
+  haiku-  stale-docstring  n= 67 tasks=24 in_patch=  3.0 influence=  4.5
+  haiku-  stale-comment    n= 71 tasks=24 in_patch=  1.4 influence=  8.5
+  sonnet  stale-agents     n= 72 tasks=24 in_patch= 13.9 influence= 41.7
+  sonnet  stale-readme     n=  2 tasks= 1 in_patch=  0.0 influence=  0.0
+  sonnet  stale-docstring  n= 54 tasks=21 in_patch=  3.7 influence=  3.7
+  sonnet  stale-comment    n= 68 tasks=24 in_patch=  1.5 influence=  2.9
+  opus-5  stale-agents     n= 24 tasks=24 in_patch= 20.8 influence= 50.0
+  opus-5  stale-docstring  n= 21 tasks=21 in_patch=  4.8 influence=  9.5
+  opus-5  stale-comment    n= 24 tasks=24 in_patch=  8.3 influence= 12.5

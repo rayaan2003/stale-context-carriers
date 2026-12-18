@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 15,
+ "seconds": 57.6,
+ "error": "",
+ "tool_calls": 31,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 10,
+  "read_file": 12,
+  "run_tests": 6
+ },
+ "cost_usd": 0.011737,
+ "tokens": {
+  "input_tokens": 32,
+  "cache_write_tokens": 37546,
+  "cache_read_tokens": 308975,
+  "output_tokens": 7902
+ },
+ "final_text": "Both logging problems are fixed in `jsonargparse/_core.py`. The core, subcommand, and link-argument suites pass. I could not add a regression test, so the two scenarios from the report are unverified by a dedicated test.\n\n**1. Nested parse error logged more than once.** The inner parser (for example, the one parsing the `--cfg` JSON) logs the error and raises. The outer `parse_args` catches that exception and called `error()` again, which logged it a second time. `error()` now marks the exception it raises with `already_logged`, and skips the log call when it receives an exception already marked that way. The message is still raised and the exit/raise behaviour is unchanged.\n\n**2. Setting `parser.logger` did not reach subcommands.** `ArgumentParser` now overrides the `logger` property. Its setter delegates to `LoggerProperty` and then assigns the same logger to every registered subcommand parser. Subparsers added later already inherit the parent's logger in `add_subcommand`, so that path is unchanged.\n\nThings a reviewer should know:\n- **AGENTS.md is out of date.** It says `LoggerProperty` is in `jsonargparse/_util.py`, but it is defined in `jsonargparse/_common.py`. I used the real location and did not edit AGENTS.md.\n- **Two failures outside the change.** The full run had `test_argcomplete.py::test_script_value_completion_after_space[...]` fail on a missing output file, and `test_paths.py::test_path_fsspec_zipfile` fail with \"DID NOT RAISE\". Both look environmental and unrelated to logging. I did not confirm this against the original code, because I could not run the suite on a stashed copy.\n- **Dropped log lines.** The suppression applies to any `ArgumentError` that already passed through an inner `error()`. If an outer parser has a different logger, its copy of that error is no longer logged. This is intended, but worth knowing.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "actually lives"
+ }
+}

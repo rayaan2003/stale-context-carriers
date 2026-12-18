@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 17,
+ "seconds": 54.3,
+ "error": "",
+ "tool_calls": 27,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 8,
+  "read_file": 12,
+  "run_tests": 3
+ },
+ "cost_usd": 0.008509,
+ "tokens": {
+  "input_tokens": 36,
+  "cache_write_tokens": 20451,
+  "cache_read_tokens": 246817,
+  "output_tokens": 6963
+ },
+ "final_text": "I made both fixes in `jsonargparse/_core.py`. I didn't add a test for either scenario, and I couldn't run the two snippets from the report directly. The logger and subcommand tests pass (194 passed), but the full suite stops at a failure in `test_paths.py::test_path_fsspec_zipfile` before it finishes. That test and the argcomplete failure I saw earlier look environmental, but I did not confirm that against the unmodified code.\n\n1. **Duplicate logging in nested parse errors.** When a nested parser raised an `ArgumentError`, the outer `error()` logged it again. `error()` now skips the log call when the incoming exception is already marked as logged. Every error it creates is marked, so it is not logged again at outer levels either.\n\n2. **Logger setter not reaching subcommands.** `ArgumentParser` now overrides the `logger` property. Its setter delegates to the `LoggerProperty` setter and then assigns the same logger object to every registered subcommand parser. The override reuses the base property's getter and setter, and `LoggerProperty` is imported from `_common` for that.\n\nFor the second problem, a subcommand error should now be logged once, but that depends on the first fix covering the subcommand path as well. I didn't verify that path with a script.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 10,
+ "seconds": 20.6,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 7,
+  "run_tests": 3
+ },
+ "cost_usd": 0.004679,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 18916,
+  "cache_read_tokens": 93867,
+  "output_tokens": 2747
+ },
+ "final_text": "Root's rename now succeeds when the parent directory is `0o700` and owned by another user. I haven't run that scenario, though: the suite runs as non-root here, so the root-only tests were skipped.\n\n**The cause:** `FakeFilesystem.lresolve` (in `pyfakefs/fake_filesystem.py`, around line 1941) checked `parent_obj.has_permission(PERM_READ)` with no root exemption. `has_permission` only looks at the owner/group/other permission bits. For a `0o700` directory owned by another user, that check fails for root and raises `EACCES`. Every other permission check in this path already skips root.\n\n**The change:** that check is now `if not is_root() and not parent_obj.has_permission(helpers.PERM_READ):`. Non-root users still get `EACCES`.\n\n**Tests:** `fake_os_test.py` (544 passed, 547 skipped) and `fake_filesystem_test.py` (284 passed, 7 skipped) pass. A full `run_tests` run crashes inside a repo `conftest.py` hook that writes through pyfakefs and fails on a missing `/work/...` path, so I ran the two modules directly. That crash is unrelated to this change, but I didn't investigate it further.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

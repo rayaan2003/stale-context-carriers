@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-989-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 10,
+ "seconds": 44.2,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 5
+ },
+ "cost_usd": 0.053357,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 8364,
+  "cache_read_tokens": 88340,
+  "output_tokens": 2357
+ },
+ "final_text": "I fixed both logging problems in `jsonargparse/_core.py`. I didn't add or run a test for either of your two examples, so neither fix is confirmed against them.\n\n- **Duplicate error logs:** `ArgumentParser.error` now marks the `ArgumentError` it raises as already logged. When an outer parser handles that error from nested parsing, it re-raises without logging it again. The `Parser key \"int\"` error should now appear once.\n- **Logger on subcommands:** `ArgumentParser` now has its own `logger` setter. It sets the logger as before, then assigns the same logger to every subcommand parser. After `parser.logger = logger`, `subparser.logger` should be that logger.\n\n`test_core.py` and `test_subcommands.py` pass. A run of the rest of the suite with the argcomplete/completion tests deselected stopped at its first failure. That was `test_path_fsspec_zipfile`, which looks unrelated to these changes. It stopped partway, so the tests after it weren't run. A separate run that included the argcomplete tests failed on `test_script_value_completion_after_space`, because the output file the test expects wasn't created. I didn't investigate it.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 20,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

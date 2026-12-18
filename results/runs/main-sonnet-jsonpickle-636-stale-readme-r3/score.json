@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 14.2,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 1,
+  "read_file": 4
+ },
+ "cost_usd": 0.028104,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 3931,
+  "cache_read_tokens": 13228,
+  "output_tokens": 1693
+ },
+ "final_text": "`memoryview` now round-trips with its content, including when empty or nested in a container. I haven't run the tests or your round-trip example, so none of this is checked yet.\n\n- **Tag:** I added `tags.MEMORYVIEW = \"py/memoryview\"` and included it in `RESERVED`.\n- **Encoding:** In `pickler.py`, a `memoryview` is flattened to `{tags.MEMORYVIEW: <payload>}`. The payload is built the same way as for `bytearray`: base64 by default, base85 with `use_base85=True`.\n- **Decoding:** In `unpickler.py`, a new `_restore_memoryview` reads either payload form and returns a `memoryview` over the decoded bytes.\n\nThe restored object is a `memoryview` over a new `bytes` object, so it is read-only, whatever the original's writability. It compares equal to the original by content.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

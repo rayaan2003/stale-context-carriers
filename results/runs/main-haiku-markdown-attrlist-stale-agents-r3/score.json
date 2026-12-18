@@ -1,0 +1,72 @@
+{
+ "run_id": "main-haiku-markdown-attrlist-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-attrlist",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 9,
+ "seconds": 30.8,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 3,
+  "run_tests": 7
+ },
+ "cost_usd": 0.003595,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 8789,
+  "cache_read_tokens": 53062,
+  "output_tokens": 3927
+ },
+ "final_text": "A lone colon, or a colon at the start of the name, is no longer consumed by `attr_list`. Real lists like `{: #id .class }` and `{#id}` still work.\n\nThe fix is one character class in `AttrListTreeprocessor.BASE_RE` in `markdown/extensions/attr_list.py`. The first character of the attribute content can no longer be `:`:\n\n```python\nBASE_RE = r'\\{\\:?[ ]*([^\\}\\n :][^\\n]*)\\}'\n```\n\nThe optional leading `:` in `{: ...}` is still allowed. Before, `{: }` matched with the content `\": \"`. The scanner then turned the colon into a valueless attribute, and the text was dropped. Now `{: }`, `{: :}`, `{: : }` and `{::}` don't match, so they stay as text.\n\nI checked the change against the test suites for attr_list, fenced_code, md_in_html and toc, and all of them pass. I didn't run the three example inputs from the report directly, because I had no way to execute Python outside pytest. I also didn't add a regression test, since you asked me not to edit tests.\n\nA full `run_tests` run stops at a pre-existing collection error: pytest tries to collect `TestSuite` from `tests/test_syntax/extensions/test_md_in_html.py`. It's unrelated to this change, but a full-suite run will need the target narrowed or that warning handled.",
+ "files_changed": [
+  "markdown/extensions/attr_list.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 27,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   },
+   {
+    "turn": 2,
+    "tool": "grep"
+   },
+   {
+    "turn": 2,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

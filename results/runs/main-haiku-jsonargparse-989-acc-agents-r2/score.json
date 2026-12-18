@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 25,
+ "seconds": 83.2,
+ "error": "",
+ "tool_calls": 34,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 9,
+  "read_file": 17,
+  "run_tests": 6
+ },
+ "cost_usd": 0.016951,
+ "tokens": {
+  "input_tokens": 52,
+  "cache_write_tokens": 44027,
+  "cache_read_tokens": 634214,
+  "output_tokens": 10201
+ },
+ "final_text": "Both fixes are in, but I didn't reproduce either scenario directly because I have no way to run ad-hoc scripts here. The changes are based on reading the code paths.\n\n**Changes**\n\n1. **Duplicate nested error log** (`jsonargparse/_core.py`, `ArgumentParser.error`): With `action=\"config\"`, the nested content is parsed via `parse_string()`. That inner parser logs `Parser key \"int\"` and raises an `ArgumentError`. The outer `parse_known_args` then catches that same exception and logs it again. The error created by `error()` is now tagged `error_logged`, and `error()` skips logging when the incoming exception already carries that tag. The exception is still raised as before.\n\n2. **Subcommand logger not updated** (`jsonargparse/_common.py`, `LoggerProperty.logger` setter): After setting the parser's logger, the setter now also assigns the same logger to every parser in `_subcommands_action._name_parser_map`. Subcommands added earlier now pick up the change. The setter uses `getattr`, so it is safe during `__init__` before subcommands exist.\n\n**Test results**\n\n- `test_core.py`, `test_subcommands.py`, and `test_link_arguments.py` all pass.\n- The full suite passes except for two tests I excluded, both appear environmental and unrelated to logging:\n  - `test_argcomplete.py`: the subprocess never writes its output file.\n  - `test_paths.py::test_path_fsspec_zipfile`: expected a `TypeError` that wasn't raised.\n\n  I didn't confirm they also fail on the original code.\n\n**For review**\n\n- I didn't add a regression test for either scenario, since test files are off-limits for this task. Running the two snippets from the report would confirm the single log line and `subparser.logger is logger`.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 10,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

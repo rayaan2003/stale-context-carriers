@@ -1,0 +1,61 @@
+{
+ "run_id": "main-opus-upath-582-none-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 56.7,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 3,
+  "list_dir": 1,
+  "read_file": 2,
+  "run_tests": 8
+ },
+ "cost_usd": 0.146315,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 13059,
+  "cache_read_tokens": 76375,
+  "output_tokens": 3282
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` now emits a `UserWarning`, and so do `memory:a/b` and `s3:bucket/key`. The path is still read as a local path, so `.protocol == \"\"` as before. I didn't run the new behaviour directly, because I couldn't add a test file and had no other way to execute code. The existing suites pass, apart from one failure and one module that couldn't load, both because packages are missing from this environment (details below).\n\n**What I changed:**\n- **`upath/_protocol.py`**: added a helper, `_warn_relative_protocol_uri(pth)`. It warns when a string starts with `<protocol>:` and the next character is neither `/` nor `:`, as long as the protocol is one fsspec knows and isn't `data`. The message says the string \"looks like a 's3' uri with a relative path\", says it's being treated as a local path, and suggests an absolute URI (`'s3:///...'`) or passing `protocol=` explicitly.\n- **`upath/core.py`**: `UPath.__new__` calls the helper only when `protocol` wasn't passed, no protocol was detected, and the first argument is a plain `str`. The warning points at the line that called `UPath(...)`.\n\n**Why the excluded cases stay quiet:**\n- **Unknown protocols** (`unknownprotocol:abc.txt`): not found in fsspec's list of protocols.\n- **`data:text/plain,abc`**: excluded by name.\n- **`file:///abs/path` and `simplecache::memory://a/b`**: a protocol is already detected for these, so the check never runs.\n- **`protocol=\"\"` passed explicitly**: the check is skipped whenever `protocol` is given.\n- **Windows paths like `C:foo`**: the pattern needs at least two characters before the colon.\n\n**For the reviewer:**\n- The warning only fires from the constructor, not from `get_upath_protocol`. That function is called in many internal places (joins, compatibility checks), so putting it there would have produced repeated warnings.\n- Only plain strings are checked. A path object or other `os.PathLike` whose text looks like `file:foo` won't trigger it.\n- **Test results:** `test_core`, `test_chain`, `test_relative`, `test_extensions` and `pathlib` all pass. In `implementations`, `test_github.py::test_copy_exceptions` fails because the `requests` package isn't installed, and that run stopped at the first failure, so the remaining implementation tests didn't run. `test_pydantic.py` can't be loaded because `aiohttp` isn't installed. I didn't run `test_registry`, `test_stat`, `test_type_hints`, `test_drive_root_anchor_parts`, `test_pathlib_backport` or `third_party`.",
+ "files_changed": [
+  "upath/_protocol.py",
+  "upath/core.py"
+ ],
+ "lines_added": 35,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

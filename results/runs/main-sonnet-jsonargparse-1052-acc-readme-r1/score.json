@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 35.7,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 5,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.05947,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 8581,
+  "cache_read_tokens": 55641,
+  "output_tokens": 3241
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, with the error messages you described. I haven't run any `Unset` cases or the full suite, and I didn't add tests.\n\n**Test run:** I ran the suite twice, and each run stopped at its first failure.\n- **Argcomplete:** the first run stopped at `test_script_value_completion_after_space[tool.py --op2 -true\\x0bfalse]`, which failed with a missing `argcomplete.out` file.\n- **Paths:** the second run, with argcomplete tests deselected, passed 1131 tests and then stopped at `test_path_fsspec_zipfile`.\n\nNeither failure touches the code I changed, but I didn't confirm they also fail without my change. About 60% of the suite was never reached in the second run.\n\n**Changes:**\n- **`jsonargparse/_common.py`:** I added `UNSET_UNSUPPORTED_MESSAGE`, which holds the sentence you specified.\n- **`jsonargparse/_typehints.py`:** `is_supported_typehint` now raises a `ValueError` with that message when the type is `type(Unset)`. This covers `add_argument(\"--a1\", type=Union[type(Unset), bool])`.\n- **`jsonargparse/_signatures.py`:** `_add_signature_parameter` now raises `Unable to add parameter \"a1\" from \"<src>\": <message> Use a different default, e.g. None, and a type without Unset.`\n  - It fires when the parameter's type contains `type(Unset)`, found by a small recursive walk over type arguments.\n  - It also fires when the default is `Unset`.\n  - The check runs after dataclass `default_factory` values are resolved, so a factory returning `Unset` is caught too.\n  - `<src>` comes from the same `get_parameter_origins` call that names the class in other parameter errors.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 26,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

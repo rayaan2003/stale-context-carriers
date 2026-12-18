@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 1010.4,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.075001,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 22206,
+  "cache_read_tokens": 24079,
+  "output_tokens": 1705
+ },
+ "final_text": "Setting a class-level default on a subclass now takes effect even if the parameters were looked up first. The full test suite passes. I didn't run your exact snippet or add a regression test for it.\n\n**Cause:** `B.p = {'x': 1}` copies the inherited parameter onto `B` and sets the new default on that copy. `B`'s cache of parameters, and `C`'s, still pointed at `A`'s original parameter. Those caches are built the first time you look up `B.param['p']` or `C.param['p']`, or create an instance. So `B().p` and `C().p` kept reading the old default.\n\n**Fix:** In `ParameterizedMetaclass.__setattr__` in `param/parameterized.py`, when the copy is made, I now clear the parameter caches on that class and on all its subclasses. They rebuild on next use and pick up the new copy. `D` defines its own `p`, so it is unaffected.\n\nThe cache clearing only runs when the parameter is being copied onto a subclass. It skips classes that don't yet have a parameter cache, which happens while the base classes are still being built at import.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

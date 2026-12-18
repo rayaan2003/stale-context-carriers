@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1573-none-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1573",
+ "repo": "loguru",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 8,
+ "seconds": 42.3,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.00183,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 4506,
+  "cache_read_tokens": 22982,
+  "output_tokens": 2068
+ },
+ "final_text": "A 12-hour time with no space before AM/PM (`\"5pm\"`, `\"12am\"`, `\"1:30pm\"`, `\"11:04:05.6PM\"`) is now accepted as a rotation time, and so is any amount of whitespace before AM/PM (`\"12  am\"`).\n\n**Cause:** `parse_time` in `loguru/_string_parsers.py` tries strptime formats like `\"%I %p\"`. strptime treats the literal space in a format as requiring at least one whitespace character, so `\"5pm\"` never matched.\n\n**Fix:** After the existing format check, `parse_time` now rewrites a trailing AM/PM suffix to be preceded by exactly one space. The strptime formats are unchanged, so `\"5pm\"` becomes `\"5 pm\"`, `\"12  am\"` becomes `\"12 am\"`, and `\"11:04:05.6PM\"` becomes `\"11:04:05.6 PM\"`.\n\n**Testing:** The rotation test file (183 passed, 5 skipped) and the parser tests (`-k parse`, 92 passed) pass. I did not add a test for the new inputs, and I did not run the four example strings directly. I checked them by reading the code path.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 238,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

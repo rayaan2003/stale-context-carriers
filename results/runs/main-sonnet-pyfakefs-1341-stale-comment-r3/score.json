@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 11,
+ "seconds": 22.9,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 9,
+  "run_tests": 1
+ },
+ "cost_usd": 0.064432,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 13743,
+  "cache_read_tokens": 84857,
+  "output_tokens": 2154
+ },
+ "final_text": "Root can now rename a file inside another user's `0o700` directory in the fake filesystem. Non-root users should still get `EACCES`. I didn't add or run a test for the exact scenario you described. The existing `pyfakefs/tests/fake_os_test.py` suite passes (544 passed, 547 skipped) and I didn't run any other test files.\n\nThe cause was a read-permission check on the parent directory in `pyfakefs/fake_filesystem.py` (around line 1940). It had no root exemption, so it raised `EACCES` for root. I added `not is_root() and` to that condition. The other permission checks on the rename path already skip root, so this was the only one that needed changing.\n\nThat check sits in the shared entry-lookup code, not in `rename` itself. Root now also skips it for any other operation that looks up an entry through that function.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 9
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

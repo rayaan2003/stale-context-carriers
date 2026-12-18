@@ -1,0 +1,68 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 11.1,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.001338,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 5532,
+  "cache_read_tokens": 11366,
+  "output_tokens": 1064
+ },
+ "final_text": "`py/b64` and `py/b85` are now in the reserved tag set, so a dict using them as keys should round-trip like `py/bytes` does. I didn't run your repro directly, since I can only run the test suite. The full suite passes (502 passed, 4 skipped).\n\n**Change:** In `jsonpickle/tags.py`, I added `B64` and `B85` to the `RESERVED` set. The pickler checks that set to decide whether a key needs escaping, and the unpickler uses it to decide whether a dict is a tag-bearing object. Without these two entries, `{\"py/b64\": ...}` was treated as a plain tag and decoded as bytes.\n\n**For review:** `AGENTS.md` says the reserved tag names live in `RESERVED_TAGS` in `jsonpickle/util.py`, but no such name exists there. The actual set is `RESERVED` in `jsonpickle/tags.py`, so that note looks stale and should probably be corrected. I didn't change it.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   },
+   {
+    "turn": 2,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

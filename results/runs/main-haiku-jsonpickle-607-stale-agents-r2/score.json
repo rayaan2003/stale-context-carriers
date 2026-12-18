@@ -1,0 +1,64 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 23.5,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.002431,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 9899,
+  "cache_read_tokens": 29814,
+  "output_tokens": 1786
+ },
+ "final_text": "Compiled regex flags now survive the encode/decode round trip. The fix is in `RegexHandler` in `jsonpickle/handlers.py`:\n\n- **flatten** stores `obj.flags` under a new `py/flags` key, following the AGENTS.md `py/` prefix rule.\n- **restore** calls `re.compile(data[\"pattern\"], data.get(\"py/flags\", 0))`. The `.get` default means payloads written before this change, which have no flags key, still decode as before.\n\nTest results: all 379 tests outside the sklearn decision-tree test pass, including the object tests that cover regex.\n\nOne thing for you to check: `tests/sklearn_test.py::test_decision_tree` fails with `ValueError: could not assign tuple of length 0 to structure with 10 fields` inside `jsonpickle/ext/numpy.py`. The traceback never enters the regex handler, so I believe it is unrelated, but I did not stash my change and re-run it to confirm it was already failing before.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 3,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

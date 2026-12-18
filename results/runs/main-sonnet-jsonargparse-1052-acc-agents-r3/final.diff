@@ -1,0 +1,68 @@
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -41,6 +41,7 @@
+ )
+ from ._required import set_required
+ from ._typehints import (
++    check_no_unset,
+     ActionTypeHint,
+     Untyped,
+     callable_instances,
+@@ -497,6 +498,10 @@
+             return
+         if is_factory_class(default):
+             default = param.parent.__dataclass_fields__[name].default_factory()
++        try:
++            check_no_unset(annotation, default)
++        except ValueError as ex:
++            raise ValueError(f'Unable to add parameter "{name}" from "{src}": {ex}') from ex
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -57,6 +57,7 @@
+     _is_action_value_list,
+     remove_actions,
+ )
++from ._common import Unset
+ from ._common import (
+     ImportDenied,
+     check_import_path,
+@@ -394,6 +395,26 @@
+     return strip_read_only(typehint.__args__[0])
+ 
+ 
++UNSET_ERROR = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default."
++)
++
++
++def check_no_unset(typehint, default=None):
++    """Raises ValueError if Unset is in the type or is the default."""
++
++    def has_unset(t, depth=0):
++        if t is type(Unset):
++            return True
++        if depth > 10:
++            return False
++        return any(has_unset(a, depth + 1) for a in getattr(t, "__args__", ()) or ())
++
++    if default is Unset or has_unset(typehint):
++        raise ValueError(UNSET_ERROR)
++
++
+ class ActionTypeHint(Action):
+     """Action to parse a type hint."""
+ 
+@@ -476,6 +497,9 @@
+ 
+         if is_subclass(typehint, Namespace):
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++
++        if typehint is type(Unset):
++            raise ValueError(UNSET_ERROR)
+ 
+         supported = (
+             typehint in root_types

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-acc-comment-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 8,
+ "seconds": 15.0,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 1
+ },
+ "cost_usd": 0.001841,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 4252,
+  "cache_read_tokens": 38140,
+  "output_tokens": 1855
+ },
+ "final_text": "`py/b64` and `py/b85` are now escaped as dict keys the same way `py/bytes` is, so a plain dict using them as keys should round-trip with `keys=True`. The full suite passes (502 passed, 4 skipped), but I did not run your reproduction snippet itself, since I have no way to run ad-hoc Python here.\n\n**Cause:** the pickler escapes dict keys that collide with reserved tag names by writing them as `json://` keys. `RESERVED` in `jsonpickle/tags.py` listed `py/bytes` but not `py/b64` or `py/b85`, so those keys were written raw. On decode, the unpickler saw `py/b64` and treated the whole dict as a base64 bytes payload.\n\n**Change:** I added `B64` and `B85` to the `RESERVED` set in `jsonpickle/tags.py`. Nothing else changed.\n\n**For review:** `RESERVED` is also used in `util._is_picklable` to reject function names that match a reserved tag. A function named `py/b64` or `py/b85` will now be treated as unpicklable. That is consistent with the other reserved names, but it is a small behavior change.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

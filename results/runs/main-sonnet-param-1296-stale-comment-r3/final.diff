@@ -1,0 +1,50 @@
+--- a/param/parameters.py
++++ b/param/parameters.py
+@@ -2381,6 +2381,20 @@
+ # Selector
+ #-----------------------------------------------------------------------------
+ 
++def _safe_contains(objects, value):
++    """Membership test tolerant of objects whose == raises or is ambiguous."""
++    items = list(objects)
++    if any(o is value for o in items):
++        return True
++    for o in items:
++        try:
++            if bool(o == value):
++                return True
++        except (TypeError, ValueError):
++            continue
++    return False
++
++
+ class SelectorBase(Parameter[_T]):
+     """
+     Parameter whose value must be chosen from a list of possibilities.
+@@ -2751,7 +2765,7 @@
+         if allow_None is None:
+             allow_None = self.allow_None
+         # Parameter types such as `Selector` are defined in `param/__init__.py`.
+-        if self.check_on_set and not (allow_None and value is None) and value not in self.objects:
++        if self.check_on_set and not (allow_None and value is None) and not _safe_contains(self.objects, value):
+             items = []
+             limiter = ']'
+             length = 0
+@@ -2775,7 +2789,7 @@
+         Subclasses can override if they support multiple items on a list,
+         to check each item instead.
+         """
+-        if val not in self.objects:
++        if not _safe_contains(self.objects, val):
+             self._objects.append(val)
+ 
+     def get_range(self) -> dict[str, t.Any]:
+@@ -2919,7 +2933,7 @@
+         if self.default is None and callable(self.compute_default_fn):
+             self.default = self.compute_default_fn()
+             for o in self.default:
+-                if o not in self.objects:
++                if not _safe_contains(self.objects, o):
+                     self.objects.append(o)
+ 
+     def _validate(self, val):

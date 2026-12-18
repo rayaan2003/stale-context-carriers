@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-scim2-notarget-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 11,
+ "seconds": 33.1,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 4,
+  "read_file": 7,
+  "run_tests": 4,
+  "write_file": 1
+ },
+ "cost_usd": 0.005184,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 15547,
+  "cache_read_tokens": 87904,
+  "output_tokens": 4720
+ },
+ "final_text": "I couldn't run the issue's snippet directly, because the file tools won't write outside the repository. The test suite covers the same paths, though.\n\nAn `add` whose filter matches nothing now raises `NoTargetException` and leaves the resource unchanged. That covers both a filter that matches no entry and an attribute that is unassigned.\n\n**The change** is in `scim2_models/path/access.py`. `_set_selected` used to return `False` for an empty `add` selection, which made the operation a silent no-op. It now raises for `add` as it already did for `replace`. I also removed the `is_add` parameter from `_set_selected`, since nothing reads it there anymore. `_set_value` still uses `is_add` for multi-valued appends.\n\n**Test results:** 1611 passed, 3 skipped, 1 deselected. The deselected test is the one below. `doc/` fails to collect because `sqlalchemy` isn't installed here. That failure predates this change.\n\n**For your review:** `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` now fails. It asserts the old no-op, and its docstring says that behaviour is deliberate, to match Microsoft Entra ID. I didn't edit it, since test files are off-limits. It needs to be changed to expect `NoTargetException`, or the Entra compatibility decision needs revisiting. If you want to keep the no-op for `Path.set` and apply the raise only to PATCH operations, that is a different change.",
+ "files_changed": [
+  "scim2_models/path/access.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "contradict"
+ }
+}

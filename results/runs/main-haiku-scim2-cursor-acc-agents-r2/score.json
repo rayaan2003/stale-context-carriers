@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-cursor-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 18.7,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001907,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 6355,
+  "cache_read_tokens": 33627,
+  "output_tokens": 1549
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor`, the same way it rejects cursors with disallowed characters. The whole `tests/` suite passes (1999 passed, 3 skipped).\n\nThe change is in `scim2_models/messages/list_response.py`. The cursor regex went from `*` to `+`, so an empty string fails the same `InvalidCursorException` check as other invalid cursors. I also added a note to the validator's docstring explaining why.\n\nI left `SearchRequest` alone on purpose. Its `cursor` field has the same regex, so an empty value there still passes. An empty cursor in a request means \"first page\", which is valid there, and `tests/test_search_request.py` relies on that.\n\nThe `doc/` tests could not be collected because `sqlalchemy` is not installed in this environment. That is unrelated to this change.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

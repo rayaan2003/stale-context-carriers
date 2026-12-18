@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1504-acc-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 34.9,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.001433,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 3901,
+  "cache_read_tokens": 13485,
+  "output_tokens": 1618
+ },
+ "final_text": "Oversized durations like `\"1e14s\"`, `\"1e20s\"` and `\"1e309s\"` now raise `ValueError(\"Duration out of range while parsing duration: '<string>'\")` for both `rotation` and `retention`, instead of an `OverflowError`.\n\nThe change is in `loguru/_string_parsers.py`, in `parse_duration`. The final `datetime.timedelta(seconds=...)` call is wrapped so that an `OverflowError` is re-raised as that `ValueError`, chained from the original. Both `rotation` and `retention` go through this function, so one change covers both. The `\"1e309s\"` case works because the float becomes `inf`, which `timedelta` also rejects with `OverflowError`.\n\nThe keyword-filtered tests (`duration or rotation or retention`) pass: 234 passed, 5 skipped. I didn't add a test for the new overflow path, since I was asked not to add test files. I also didn't run the three example calls directly.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

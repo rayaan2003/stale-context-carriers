@@ -1,0 +1,33 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5449,12 +5449,30 @@
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
+             mcs.__dict__[attribute_name].__set__(None,value)
++            mcs.__clear_param_caches()
+ 
+         else:
+             type.__setattr__(mcs,attribute_name,value)
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++                mcs.__clear_param_caches()
++
++    def __clear_param_caches(mcs):
++        """
++        Invalidate the cached parameter dictionaries of this class and
++        all of its subclasses, since they may now refer to stale
++        Parameter objects (e.g. a parameter default was changed on a
++        superclass or a new copy was created for this class).
++        """
++        for cls in descendents(mcs):
++            private = getattr(cls, '_param__private', None)
++            if private is None or not hasattr(private, 'params'):
++                continue
++            private.params.clear()
++            private.params_to_deepcopy = None
++            private.params_to_ref = None
++            private.params_with_default_factory = None
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-none-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 69.2,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 4,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002919,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 5984,
+  "cache_read_tokens": 29225,
+  "output_tokens": 3752
+ },
+ "final_text": "Negative and NaN rotation sizes are now rejected when the sink is added, with a `ValueError` whose message starts with `Invalid size while parsing rotation`. The existing rotation tests pass (223 passed, 5 skipped), but I did not run the four snippets from the report directly.\n\nThe change is in `loguru/_file_sink.py`:\n\n- **New helper `_check_rotation_size(size, rotation)`:** it accepts the value only if `size >= 0`. A `decimal.InvalidOperation` raised by comparing a `Decimal` NaN counts as invalid. Infinity still passes, since it is `>= 0`.\n- **Numeric and `Decimal` rotations:** the check runs before the rotation function is built, so `-0.5`, `float(\"nan\")` and `Decimal(\"-1\")` are rejected.\n- **String rotations:** the check runs right after `parse_size`, so `\"-1 MB\"` is rejected. The message quotes the original string.\n\nZero still works. The check runs inside `FileSink.__init__` via `_make_rotation_function`, so the error surfaces from `logger.add`.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

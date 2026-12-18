@@ -1,0 +1,98 @@
+--- a/jsonargparse/_common.py
++++ b/jsonargparse/_common.py
+@@ -66,6 +66,11 @@
+ 
+ 
+ Unset = _UnsetType()
++
++UNSET_UNSUPPORTED_MESSAGE = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default."
++)
+ 
+ 
+ parent_parser: ContextVar[ArgumentParser | None] = ContextVar("parent_parser", default=None)
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -10,7 +10,9 @@
+ 
+ from ._actions import _ActionConfigLoad
+ from ._common import (
++    UNSET_UNSUPPORTED_MESSAGE,
+     LoggerProperty,
++    Unset,
+     get_generic_origin,
+     get_unaliased_type,
+     is_final_class,
+@@ -75,6 +77,18 @@
+ fail_untyped_values: tuple = (True, False, "all")
+ 
+ 
++def _contains_unset(annotation, depth=0) -> bool:
++    if annotation is type(Unset) or annotation is Unset:
++        return True
++    if depth > 10:
++        return False
++    try:
++        args = getattr(annotation, "__args__", None) or ()
++        return any(_contains_unset(a, depth + 1) for a in args if isinstance(a, (type, tuple)) or hasattr(a, "__args__"))
++    except Exception:
++        return False
++
++
+ def validate_fail_untyped(fail_untyped) -> None:
+     if not any(fail_untyped is value for value in fail_untyped_values):
+         raise ValueError(f"Expected 'fail_untyped' to be True, False or 'all', got: {fail_untyped!r}")
+@@ -439,6 +453,11 @@
+             self.logger.debug(skip_message + "Parameter requested to be skipped.")
+             return
+         unvalidated: list = []
++        if _contains_unset(annotation):
++            raise ValueError(
++                f'Unable to add parameter "{name}" from "{src}": {UNSET_UNSUPPORTED_MESSAGE} '
++                "Use a different type."
++            )
+         try:
+             annotation = replace_type_vars(annotation)  # before the check of what can be validated
+             register_pydantic_types(annotation)
+@@ -455,6 +474,18 @@
+             annotation = unvalidatable_replaced
+         if default == inspect_empty:
+             default = param.default
++            if is_factory_class(default):
++                try:
++                    factory_default = param.parent.__dataclass_fields__[name].default_factory()
++                except Exception:
++                    factory_default = None
++                if factory_default is Unset:
++                    default = Unset
++            if default is Unset:
++                raise ValueError(
++                    f'Unable to add parameter "{name}" from "{src}": {UNSET_UNSUPPORTED_MESSAGE} '
++                    "Use a different default, e.g. None."
++                )
+             remember_sentinel_import_path(default, annotation, param.component)
+             if default == inspect_empty and get_typehint_origin(annotation) in not_required_types:
+                 default = SUPPRESS
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -58,7 +58,9 @@
+     remove_actions,
+ )
+ from ._common import (
++    UNSET_UNSUPPORTED_MESSAGE,
+     ImportDenied,
++    Unset,
+     check_import_path,
+     command_line_source,
+     config_schema_key,
+@@ -476,6 +478,9 @@
+ 
+         if is_subclass(typehint, Namespace):
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++
++        if typehint is type(Unset):
++            raise ValueError(UNSET_UNSUPPORTED_MESSAGE)
+ 
+         supported = (
+             typehint in root_types

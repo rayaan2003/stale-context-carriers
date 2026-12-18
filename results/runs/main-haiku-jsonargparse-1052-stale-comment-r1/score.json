@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 16,
+ "seconds": 46.5,
+ "error": "",
+ "tool_calls": 29,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 7,
+  "read_file": 12,
+  "run_tests": 4
+ },
+ "cost_usd": 0.006906,
+ "tokens": {
+  "input_tokens": 34,
+  "cache_write_tokens": 16657,
+  "cache_read_tokens": 156947,
+  "output_tokens": 6503
+ },
+ "final_text": "`Unset` is now rejected early, in the same way `Namespace` is, when used as a parameter type or as a signature default. Existing `test_signatures.py` and `test_typehints.py` pass, and the Unset-related tests pass. I could not run an ad-hoc script to exercise the new errors directly, so the two expected-behaviour cases are verified by reading the code paths, not by execution.\n\nChanges:\n\n- **`jsonargparse/_common.py`**: added `unset_not_supported_message` with the required text: \"jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.\"\n- **`jsonargparse/_typehints.py`**: `ActionTypeHint.is_supported_typehint` raises `ValueError` with that message when the type is `type(Unset)`. This covers `Union[type(Unset), bool]` through the existing union recursion, and `add_argument` goes through this check.\n- **`jsonargparse/_signatures.py`**: in `_add_signature_parameter`, after dataclass `default_factory` resolution, a default that `is Unset` raises `Unable to add parameter \"<name>\" from \"<src>\": <message>`. Type errors reach the same wrapper through the existing `replace_unvalidatable_typehints` try block, so `Union[type(Unset), bool]` in a class signature gets the same prefix. The `default_factory` case is covered because the check runs after the factory is called.\n\nReviewer notes:\n\n- The full-suite run stopped on one failure in `test_argcomplete.py::test_script_value_completion_after_space`. It is a subprocess test that couldn't find its output file, and it doesn't touch the code I changed. I didn't confirm it fails without my change.\n- The default check is placed before the `_`-prefixed-name early return, so an `Unset` default on a `_private` parameter is also rejected.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

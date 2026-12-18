@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-loguru-1531-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 13.1,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "bash": 1,
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 1
+ },
+ "cost_usd": 0.020368,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 3188,
+  "cache_read_tokens": 16993,
+  "output_tokens": 1067
+ },
+ "final_text": "Negative and NaN sizes are now rejected when the sink is added. I haven't run the tests or your four examples, so this is untested.\n\nThe check is in `FileSink._make_rotation_function` in `loguru/_file_sink.py`. It runs for numeric rotations, which includes `Decimal` values. A negative or NaN value raises `ValueError(\"Invalid size while parsing rotation: '<value>'\")`. Zero and larger sizes still work.\n\n- **Size strings:** `\"-1 MB\"` is parsed to a number and then goes through the same numeric path, so it hits the same check.\n- **`Decimal` NaN:** `Decimal` NaN raises an error if you compare it with `>=`, so I test it with `is_nan()` first.\n\nI also removed the old comment that said an unusable value is rejected with `TypeError`. It no longer matched the code.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

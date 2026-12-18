@@ -1,0 +1,31 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5456,6 +5456,28 @@
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++
++        # The cached parameter dicts of this class and of its subclasses may
++        # now hold stale Parameter objects (e.g. a copy inherited from a
++        # superclass was just created or replaced), so drop them.
++        mcs.__invalidate_params_cache()
++
++    def __invalidate_params_cache(mcs):
++        """
++        Clear the cached ``params`` dict of this class and all its subclasses,
++        so that it is rebuilt from the class namespaces on next access.
++        """
++        stack = [mcs]
++        seen = set()
++        while stack:
++            cls = stack.pop()
++            if cls in seen:
++                continue
++            seen.add(cls)
++            if '_param__private' in cls.__dict__:
++                # Accessed on the class, this yields the _ClassPrivate namespace
++                cls._param__private.params = {}
++            stack.extend(cls.__subclasses__())
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

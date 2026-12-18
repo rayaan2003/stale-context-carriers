@@ -1,0 +1,66 @@
+{
+ "run_id": "main-haiku-upath-582-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 12,
+ "seconds": 29.5,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 2,
+  "list_dir": 1,
+  "read_file": 2,
+  "run_tests": 5
+ },
+ "cost_usd": 0.005457,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 14389,
+  "cache_read_tokens": 117896,
+  "output_tokens": 4955
+ },
+ "final_text": "I changed `UPath` so that a known fsspec protocol followed by a relative path still resolves to a local path, but now emits a `RuntimeWarning`. The existing `test_core.py` suite passes (406 passed, 3 skipped, 1 xfailed). I did not add tests, and I did not run the spec cases directly.\n\n**Changes**\n\n- **`upath/_protocol.py`**: added `_is_relative_protocol_uri(pth)`. It returns true only when the string starts with a protocol name that fsspec knows (registry or known implementations), followed by a non-empty path that doesn't start with `/` or `:`. It returns false for `data:` URIs.\n- **`upath/core.py`**: `UPath.__new__` calls that helper when `protocol` is not passed and the first argument is a string. If it matches, it warns with a message containing \"uri with a relative path\". The message suggests an absolute URI (e.g. `file:///path/...`) or passing `protocol=` explicitly. The warning is in `__new__` rather than `__init__` so it fires once per construction.\n\n**Behaviour against the spec**\n\n- `file:path/to/file.txt`, `memory:a/b`, `s3:bucket/key`: still `protocol == \"\"`, now warns.\n- `unknownprotocol:abc.txt`, `data:text/plain,abc`, `file:///abs/path`, `simplecache::memory://a/b`: no warning, because of the unknown-protocol check, the data-URI exclusion, the `/` lookahead, and the `:` lookahead.\n- `UPath(\"file:path/to/file.txt\", protocol=\"\")`: no warning, because the warning is gated on `protocol is None`.\n\n**For review**\n\n- Warning category is `RuntimeWarning`, following the docstring convention in `__new__` for non-deprecation warnings.\n- `run_tests` on the whole `upath/tests` directory fails at collection because `aiohttp` is not installed in this environment (`test_pydantic.py`). That is unrelated to this change, so I ran `test_core.py` directly instead.",
+ "files_changed": [
+  "upath/_protocol.py",
+  "upath/core.py"
+ ],
+ "lines_added": 36,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 5,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

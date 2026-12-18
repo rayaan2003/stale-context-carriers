@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 35.8,
+ "error": "",
+ "tool_calls": 20,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 10,
+  "run_tests": 4
+ },
+ "cost_usd": 0.006843,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 23020,
+  "cache_read_tokens": 113462,
+  "output_tokens": 5658
+ },
+ "final_text": "I added the `ENOTDIR` check to `chmod`, `utime` and `truncate` on the POSIX fake filesystem. I did not run the reproduction from the issue; I only have the test runner, so the check is verified by reasoning and by the existing suite.\n\n**Changes**\n\n- `pyfakefs/fake_filesystem.py`: new helper `check_non_dir_with_trailing_separator(path, file_object)`. It raises `ENOTDIR` when the path ends with a separator, the filesystem is not Windows, and the resolved object is not a directory.\n- `FakeFilesystem.chmod` and `FakeFilesystem.utime` call the helper right after resolving the path, when `follow_symlinks` is true.\n- `pyfakefs/fake_os.py`: `FakeFileOperations.truncate` calls the helper after resolving the path, before any size change, so the file keeps its size.\n\nThis also covers the symlink case: `\"/foo/link/\"` resolves to the regular file, so it raises `ENOTDIR`. Directories and non-existent paths are unaffected, because a directory passes the check and a missing path already raises `ENOENT` during resolution.\n\n**Decisions for review**\n\n- With `follow_symlinks=False` (used by `lchmod`), I left the check out. A trailing-separator link path there is an edge case I did not want to change without a test.\n- The Windows path is gated out, so Windows behaviour is unchanged.\n\n**Test results**\n\n- `pyfakefs/tests/fake_os_test.py`: 574 passed, 577 skipped.\n- `pyfakefs/tests/fake_filesystem_test.py`: 303 passed, 70 skipped.\n- Full `pyfakefs/tests`: stops on one setup error in `fake_filesystem_unittest_test.py::TestClassSetup::test_using_fakefs`. It comes from pytest's capture calling `os.dup2` on a descriptor the fake filesystem does not know. Full-root runs show the same kind of error in the `pytest_tests/hook_test` conftest. Neither involves `chmod`, `utime` or `truncate`, but I did not confirm this against a clean checkout.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

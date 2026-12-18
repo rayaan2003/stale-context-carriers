@@ -1,0 +1,11 @@
+--- a/pyfakefs/fake_os.py
++++ b/pyfakefs/fake_os.py
+@@ -1023,6 +1023,8 @@
+         """
+         file_object = self.filesystem.get_open_file(fd).get_object()
+         if isinstance(file_object, FakeFileWrapper):
++            file_object = file_object.get_object()
++        if isinstance(file_object, FakeFile):
+             file_object.size = length
+         else:
+             self.filesystem.raise_os_error(errno.EBADF)

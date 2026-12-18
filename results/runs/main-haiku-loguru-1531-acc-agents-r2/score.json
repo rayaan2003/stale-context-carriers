@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 36.8,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.001936,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 5672,
+  "cache_read_tokens": 23555,
+  "output_tokens": 1982
+ },
+ "final_text": "Negative and NaN sizes are now rejected when the sink is added, with `ValueError: Invalid size while parsing rotation: '...'`.\n\nThe change is in `_make_rotation_function` in `loguru/_file_sink.py`, in the numeric branch. Every size goes through that branch: a string like `\"-1 MB\"` is parsed to a float and then recurses into it, so one check covers all four of your cases. NaN is detected with `value != value`, because `Decimal(\"NaN\") < 0` raises `InvalidOperation` instead of returning a result. Zero and positive sizes are unaffected.\n\n`tests/test_filesink_rotation.py` passes (168 passed, 5 skipped). I did not add tests and did not run your four-line snippet directly, since I only have the test runner available.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

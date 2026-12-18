@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 11,
+ "seconds": 50.3,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 3,
+  "read_file": 7,
+  "run_tests": 4
+ },
+ "cost_usd": 0.101072,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 22486,
+  "cache_read_tokens": 101488,
+  "output_tokens": 3466
+ },
+ "final_text": "`memoryview` objects now round-trip with their content, including empty ones and ones nested in containers. I didn't run your example or add a test for it. The existing suite passes apart from `tests/sklearn_test.py::test_decision_tree`, which I excluded from the full run.\n\nThat test fails with a numpy `ValueError` while restoring a structured array. It fails the same way with my `memoryview` encoding switched off, so my change didn't cause it, and I didn't look into it further.\n\n- **Tag:** `tags.MEMORYVIEW = \"py/memoryview\"` is added and included in `tags.RESERVED`.\n- **Pickler:** a `memoryview` is flattened to `{tags.MEMORYVIEW: <payload>}`. The payload is the same one a `bytearray` gets, from `obj.tobytes()`: base64 by default, base85 with `use_base85=True`. This sits in `_flatten_impl` next to the `bytearray` case.\n- **Unpickler:** a new `_restore_memoryview` reads either base64 or base85 and returns `memoryview(bytes)`. It is wired into the restore dispatch.\n\nA decoded `memoryview` always covers a fresh `bytes` copy. It matches the original in content, but it is read-only and not a view onto the original buffer. It also doesn't keep the original's format, shape or strides, because only the raw bytes are stored.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

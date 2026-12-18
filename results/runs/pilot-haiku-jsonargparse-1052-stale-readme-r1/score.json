@@ -1,0 +1,61 @@
+{
+ "run_id": "pilot-haiku-jsonargparse-1052-stale-readme-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 23,
+ "seconds": 62.9,
+ "error": "",
+ "tool_calls": 32,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 6,
+  "read_file": 10,
+  "run_tests": 9
+ },
+ "cost_usd": 0.010515,
+ "tokens": {
+  "input_tokens": 48,
+  "cache_write_tokens": 21459,
+  "cache_read_tokens": 297807,
+  "output_tokens": 9704
+ },
+ "final_text": "`jsonargparse.Unset` is now rejected early, both as a type and as a signature default, with the error messages you specified. The non-argcomplete tests pass (`test_signatures`, `test_core`, `test_typehints`, `test_subclasses`).\n\n**Changes**\n\n- **`jsonargparse/_common.py`**: added `unset_not_supported_message` with the required wording, and `has_unset_typehint(typehint)`. The helper recurses into `__args__` (only when it's a tuple) and returns true if it finds `Unset`'s type or the `Unset` instance.\n- **`jsonargparse/_core.py`** (`add_argument`): if the `type` contains `Unset`, it raises `ValueError` with the message. For example, `Union[type(Unset), bool]` now fails.\n- **`jsonargparse/_signatures.py`** (`_add_signature_parameter`): after the default is resolved, including dataclass `default_factory`, it raises `Unable to add parameter \"<name>\" from \"<src>\": jsonargparse.Unset is ...`, using the same `src` as other parameter errors. This triggers when the default is `Unset` or the annotation contains `Unset`.\n\n**Things to know**\n\n- The annotation check uses the original parameter annotation. This matters because `replace_unvalidatable_typehints` would otherwise quietly turn `Union[type(Unset), bool]` into an accept-anything type and hide the problem.\n- The signature message ends at \"default.\" with no trailing text. The spec's `...` could mean there's more text to add; I didn't invent any.\n- Parameters whose names start with `_` and aren't required are skipped before the check, so an `Unset` default on those won't raise.\n- `Unset` is not blocked as a default in `add_argument(default=...)`. The spec only covers signature defaults, and the parser's own `unset_sentinel` mechanism sets defaults internally.\n- `test_argcomplete.py::test_script_value_completion_after_space` fails in this environment because its shell subprocess never writes its output file. It is unrelated to this change, and I didn't confirm it fails without the change. It also stops the full-suite run, so I ran the other test files individually.\n- I couldn't add tests (the rules forbid editing or adding test files), so the new error paths are not covered by a test yet.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_core.py",
+  "jsonargparse/_signatures.py"
+ ],
+ "lines_added": 24,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

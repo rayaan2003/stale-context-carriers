@@ -1,0 +1,60 @@
+{
+ "run_id": "main-opus-jsonpickle-607-none-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 21.6,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "list_dir": 1,
+  "read_file": 1,
+  "run_tests": 5
+ },
+ "cost_usd": 0.073287,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 7263,
+  "cache_read_tokens": 24736,
+  "output_tokens": 1598
+ },
+ "final_text": "Compiled regex patterns now keep their flags through `jsonpickle.encode` / `jsonpickle.decode`.\n\n**The fix** is in `RegexHandler` in `jsonpickle/handlers.py`:\n- **Encoding:** saves `obj.flags` alongside the pattern text.\n- **Decoding:** rebuilds the pattern with `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`. JSON written before this change has no saved flags, so it still decodes the way it used to.\n\n**Tests:** I didn't add a test or run your example. In the full run, 348 tests passed, 1 was skipped, and 1 failed: `tests/sklearn_test.py::test_decision_tree`. That failure is a numpy error in `jsonpickle/ext/numpy.py` (\"could not assign tuple of length 0 to structure with 10 fields\"), not the regex code, so I left it alone. The run stops at the first failure, so I then ran `tests/object_test.py` (which includes the existing compiled-regex test), `tests/jsonpickle_test.py` and `tests/stdlib_test.py` on their own, and all passed. The other test files, such as `tests/handler_test.py`, didn't run after the stop.\n\nThe saved data includes flags Python adds itself, such as `re.UNICODE` (32) for text patterns. That is why the decoded value matches the original's 42 exactly.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

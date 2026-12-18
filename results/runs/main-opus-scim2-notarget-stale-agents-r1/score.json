@@ -1,0 +1,65 @@
+{
+ "run_id": "main-opus-scim2-notarget-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 11,
+ "seconds": 30.0,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.115615,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 11672,
+  "cache_read_tokens": 70004,
+  "output_tokens": 2158
+ },
+ "final_text": "A PATCH `add` whose path filter matches nothing now raises `NoTargetException` and leaves the resource unchanged, the same as `replace`. This includes the case where the attribute is unassigned (a user with no emails). One existing test now fails, because it checks for the old behaviour on purpose. Someone needs to decide what to do with it.\n\n**The change:** in `_set_selected` (`scim2_models/path/access.py`) I removed the early `return False` that only applied to `add`. An empty selection now raises `NoTargetException` whatever the operation. When the attribute is unassigned the selection is also empty, so that case raises too. `PatchOp.patch` works on a deep copy of the resource, so a failed operation doesn't change the original. I also updated the `:raises NoTargetException:` docstring on `Path.set` (`scim2_models/path/path.py`), which said only non-add operations could raise it.\n\n**Tests:** the full `tests/` suite passes (1611 passed, 3 skipped) except `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing`. The `doc` suite didn't run because `sqlalchemy` isn't installed. I didn't separately run your exact `PatchOp` example or the no-emails case.\n\n**The failing test:** it asserts that this `add` is a silent no-op. Its docstring says this was deliberate: RFC 7644 \u00a73.5.2.1 and errata 8097 leave the case open, and Microsoft Entra ID sends exactly this operation expecting the entry to be created. So this change will make those Entra requests fail with `noTarget`. I wasn't allowed to edit tests, so the test needs to be updated or removed. If Entra compatibility matters, the old behaviour could come back as an opt-in setting rather than the default.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

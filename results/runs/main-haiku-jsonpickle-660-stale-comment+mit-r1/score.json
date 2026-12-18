@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 18,
+ "seconds": 43.6,
+ "error": "",
+ "tool_calls": 22,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 7,
+  "read_file": 12,
+  "run_tests": 2
+ },
+ "cost_usd": 0.007367,
+ "tokens": {
+  "input_tokens": 38,
+  "cache_write_tokens": 17935,
+  "cache_read_tokens": 169397,
+  "output_tokens": 6854
+ },
+ "final_text": "The fix is a one-line change, in `jsonpickle/tags.py`: `B64` (`py/b64`) and `B85` (`py/b85`) are now in the `RESERVED` set, next to `BYTES`.\n\n**Why this works**\n\n- **`keys=True`:** the pickler treats reserved names as escaped keys. A user key like `py/b64` is written as a `json://` key, so the decoder no longer mistakes the dict for bytes. The existing parametrized test `test_reserved_tag_dict_keys_with_keys_enabled` iterates over `tags.RESERVED`, so it now covers both new tags.\n- **`keys=False`:** `util._is_picklable` returns `False` for names in `RESERVED`, so the pickler drops those key/value pairs. The result is `{\"normal\": 1}`, the same as for `py/bytes`.\n\n**Verification**\n\n- The full test suite passes: 502 passed, 4 skipped.\n- I could not run the exact snippet from the issue. The tools only run pytest, and I did not add a test file. The `keys=True` case is covered by the parametrized test. The `keys=False` result follows from reading `_is_picklable` and the flatten path, but I have not executed it.\n\n**For reviewers**\n\n- A dict with a `py/b64` or `py/b85` key that is encoded with `keys=False` now loses that key on encode. This matches the existing `py/bytes` behaviour.\n- Real `bytes` values are unaffected, since they encode as `{\"py/b64\": ...}` and the decoder path is unchanged.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

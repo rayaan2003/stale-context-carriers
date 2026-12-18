@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-notarget-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 11,
+ "seconds": 29.2,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 6,
+  "run_tests": 5
+ },
+ "cost_usd": 0.005384,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 19570,
+  "cache_read_tokens": 136761,
+  "output_tokens": 3135
+ },
+ "final_text": "A PATCH `add` whose filter matches nothing now raises `NoTargetException` and leaves the resource unchanged. The same holds when the attribute is unassigned.\n\n**The change:** in `scim2_models/path/access.py`, `_set_selected` returned `False` for an empty selection when `is_add` was set. I removed that branch, so add and replace now both raise. The unassigned case already produced an empty selection, so it is covered by the same change. I also updated the docstring to match.\n\n**Test results:**\n- The PATCH tests and the rest of the suite pass, except one test (below).\n- `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` now fails. It asserts the old behavior, that adding to an empty selection is a silent no-op. Its docstring says this was deliberate, citing Microsoft Entra ID. I did not edit it because you asked not to change test files. It needs to be updated or removed to match the new behavior.\n- Running the full `tests` directory stops at that first failure, so I ran the PATCH-related tests and the whole `tests` directory separately. I did not get a complete run that reports every failure.\n- The default run also fails at collection of `doc/conftest.py` because `sqlalchemy` is not installed. That is unrelated to this change.",
+ "files_changed": [
+  "scim2_models/path/access.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

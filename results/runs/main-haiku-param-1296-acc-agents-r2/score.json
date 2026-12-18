@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 1076.4,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.005149,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 27097,
+  "cache_read_tokens": 31053,
+  "output_tokens": 2902
+ },
+ "final_text": "I changed `param/parameters.py` so `Selector`, `ObjectSelector` and `ListSelector` no longer call `==` in a boolean context on the objects. The full suite passes (2479 passed, 57 skipped, 2 xfailed).\n\nWhat changed:\n\n- **New helper `_in_objects(value, objects)`:** it checks identity across all objects first. It then checks equality, treating any `TypeError` or `ValueError` from a comparison as a non-match and moving on. A raising comparison therefore can't hide a later matching object.\n- **`Selector._validate_value`:** with `check_on_set=True`, a value not in the objects still raises the usual `does not accept` `ValueError`. It no longer raises the comparison error.\n- **`Selector._ensure_value_is_in_objects`:** uses the helper, so with `check_on_set=False` a new value is appended once, even if set twice.\n- **`ListSelector.compute_default`:** uses the helper, so only missing objects are added.\n\nCaveats for review:\n\n- I did not run the reproduction from the issue, because the only available tool runs pytest. The behaviour is covered by reasoning, not a direct test of the NumPy or pandas cases.\n- Other places still use `in` on objects, such as `FileSelector.update` and `MultiFileSelector.update` (`self.default in self.objects`). They only deal with path strings, so I left them alone.\n- `ListProxy.__setitem__` still uses `self.index(old)` for dict-style updates. That can still hit the same comparison issue for unusual objects.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 23,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

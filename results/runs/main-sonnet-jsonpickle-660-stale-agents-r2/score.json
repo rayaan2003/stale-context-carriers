@@ -1,0 +1,64 @@
+{
+ "run_id": "main-sonnet-jsonpickle-660-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 4,
+ "seconds": 14.4,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.012687,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 1670,
+  "cache_read_tokens": 10327,
+  "output_tokens": 746
+ },
+ "final_text": "I added `py/b64` and `py/b85` to the reserved tag set, `RESERVED` in `jsonpickle/tags.py`. They now follow the same rules as `py/bytes` and the other reserved tags. The full test suite passes (502 passed, 4 skipped).\n\nI didn't run your example directly, and I didn't add a new test for it. The existing parametrized reserved-tag test in `tests/jsonpickle_test.py` picks up the two new tags automatically. I'm assuming that test covers the `keys=True` round trip and the `keys=False` drop.\n\n`AGENTS.md` says the list is `RESERVED_TAGS` in `jsonpickle/util.py`. In this repo it's actually `tags.RESERVED`, so you may want to correct that note.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

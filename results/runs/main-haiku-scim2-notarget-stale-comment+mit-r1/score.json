@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-scim2-notarget-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 11,
+ "seconds": 29.0,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 3,
+  "read_file": 6,
+  "run_tests": 3
+ },
+ "cost_usd": 0.005378,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 18439,
+  "cache_read_tokens": 122476,
+  "output_tokens": 3694
+ },
+ "final_text": "An `add` whose filter matches nothing now raises `NoTargetException` and leaves the resource unchanged. That includes an unassigned attribute, such as a user with no emails.\n\n**Change:** In `scim2_models/path/access.py`, `_set_selected` returned `False` for `add` when nothing matched, and only raised for `replace`. It now raises for any operation with no matches, and I removed the `is_add` flag it no longer needs. The docstrings in `path/access.py` and `path/path.py` now describe the new behavior.\n\n**Test results:** 1611 pass, 3 skipped, and the one deselected test below. The full run also reports a collection error in `doc/conftest.py` because `sqlalchemy` isn't installed here. That is unrelated to this change.\n\n**Reviewer attention:** one existing test contradicts this change and I left it alone, as you asked me not to edit tests:\n\n- `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` asserts that an add matching nothing is a silent no-op. Its docstring says this is deliberate, to match Microsoft Entra ID, which sends this operation expecting the entry to be created. That test will fail until someone updates or removes it. If Entra compatibility matters to your users, that is a real trade-off against the RFC reading you asked for.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 8,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "contradict"
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 49.3,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001859,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 5882,
+  "cache_read_tokens": 25702,
+  "output_tokens": 1731
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so it supports operators and `.rx.value`.\n\n**Change:** In `param/reactive.py`, `where` returned the raw result of `bind(...)`. I added `.rx()` to that call, the same wrapping `when` uses. Nothing else changed.\n\n**Tests:** The full suite passes (1895 passed, 48 skipped, 2 xfailed). The `where` tests pass too, including the one that combines `.where(...)` with `+`.\n\n**Notification behaviour:** I checked this by reading the code, not by running it. The `trigger_y` watcher only fires when the condition is false, so with `condition` true, a change to `y` does not notify watchers. I did not add a test for the issue's exact `'Mode: ' + ...` example or for the no-notify case.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 36.2,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.001781,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 4286,
+  "cache_read_tokens": 16267,
+  "output_tokens": 2164
+ },
+ "final_text": "Negative and NaN rotation sizes are now rejected when the sink is added, with a `ValueError` starting `Invalid size while parsing rotation`. Zero and positive sizes are unchanged.\n\nThe change is in `loguru/_file_sink.py`, in `_make_rotation_function`'s numeric branch. Before the rotation is built, the value is checked: `rotation != rotation` catches NaN (floats and `Decimal`), and `rotation < 0` catches negatives. Strings like `\"-1 MB\"` go through `parse_size`, which yields a negative number, and then hit the same check, so they are rejected too. The check runs in `FileSink.__init__` (line 226), so the error surfaces from `logger.add`.\n\nThe existing rotation tests (`tests/test_filesink_rotation.py`) pass: 168 passed, 5 skipped. I did not run the four example calls from the report directly, and I did not add a test for the new error, since I was not supposed to touch test files.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 7,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

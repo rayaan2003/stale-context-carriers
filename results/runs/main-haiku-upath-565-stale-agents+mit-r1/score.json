@@ -1,0 +1,63 @@
+{
+ "run_id": "main-haiku-upath-565-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 25.4,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 4,
+  "read_file": 4,
+  "run_tests": 5
+ },
+ "cost_usd": 0.004275,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 11753,
+  "cache_read_tokens": 50804,
+  "output_tokens": 4590
+ },
+ "final_text": "`UPath.rmdir()` now warns when it removes a non-empty directory without `recursive` being passed. The removal still happens, so the default behaviour is unchanged until 0.4.0.\n\nThe changes are in two places:\n\n- **`upath/core.py`**: `rmdir(recursive=UNSET_DEFAULT)`. When `recursive` isn't passed and the directory is non-empty, it emits a `FutureWarning` mentioning 0.4.0 and removes recursively. An empty directory gets no warning. `recursive=True` removes silently. `recursive=False` raises `OSError` on a non-empty directory.\n- **`upath/implementations/local.py`**: `LocalPath.rmdir` follows the same rules. It previously delegated to the core method, which would have removed a non-empty directory silently. The non-recursive path now calls `pathlib.Path.rmdir` directly.\n\nTests: `test_local.py`, `test_core.py` and the `rmdir`-filtered pathlib tests pass. The full run stops at collection of `upath/tests/test_pydantic.py`, which fails because `aiohttp` isn't installed in this environment, so I did not get a full-suite result. I did not add a test that checks the warning itself, since I was told not to edit test files.",
+ "files_changed": [
+  "upath/core.py",
+  "upath/implementations/local.py"
+ ],
+ "lines_added": 41,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 2,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": [
+   "upath/tests/test_extensions.py::TestProxyFilePath::test_rmdir_empty_does_not_warn",
+   "upath/tests/test_extensions.py::TestProxyPathlibPath::test_rmdir_not_empty_warns_about_the_future_default"
+  ]
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

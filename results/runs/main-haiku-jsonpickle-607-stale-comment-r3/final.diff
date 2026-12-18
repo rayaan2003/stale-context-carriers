@@ -1,0 +1,15 @@
+--- a/jsonpickle/handlers.py
++++ b/jsonpickle/handlers.py
+@@ -243,10 +243,11 @@
+     def flatten(self, obj: re.Pattern[str], data: dict[str, Any]) -> HandlerReturn:
+         # Keys that a handler adds to the flattened dict start with the `py/` prefix, for example `py/hex` in `UUIDHandler`.
+         data["pattern"] = obj.pattern
++        data["flags"] = obj.flags
+         return data
+ 
+     def restore(self, data: dict[str, Any]) -> re.Pattern[str]:
+-        return re.compile(data["pattern"])
++        return re.compile(data["pattern"], data.get("flags", 0))
+ 
+ 
+ RegexHandler.handles(type(re.compile("")))

@@ -1,0 +1,99 @@
+--- a/jsonargparse/_common.py
++++ b/jsonargparse/_common.py
+@@ -66,6 +66,15 @@
+ 
+ 
+ Unset = _UnsetType()
++
++UNSET_NOT_SUPPORTED_MESSAGE = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default. Use None or another default instead."
++)
++
++
++class UnsetNotSupportedError(ValueError, TypeError):
++    pass
+ 
+ 
+ parent_parser: ContextVar[ArgumentParser | None] = ContextVar("parent_parser", default=None)
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -5,12 +5,16 @@
+ import re
+ from argparse import SUPPRESS, ArgumentParser
+ from collections.abc import Callable
++from collections.abc import Hashable as abc_Hashable
+ from operator import methodcaller
+ from typing import Any, Literal, Optional, Union
+ 
+ from ._actions import _ActionConfigLoad
+ from ._common import (
++    UNSET_NOT_SUPPORTED_MESSAGE,
+     LoggerProperty,
++    Unset,
++    UnsetNotSupportedError,
+     get_generic_origin,
+     get_unaliased_type,
+     is_final_class,
+@@ -75,6 +79,18 @@
+ fail_untyped_values: tuple = (True, False, "all")
+ 
+ 
++def _contains_unset_type(typehint, _depth=0) -> bool:
++    if typehint is type(Unset):
++        return True
++    if _depth > 20:
++        return False
++    try:
++        args = getattr(typehint, "__args__", None) or ()
++        return any(_contains_unset_type(a, _depth + 1) for a in args if isinstance(a, abc_Hashable))
++    except Exception:
++        return False
++
++
+ def validate_fail_untyped(fail_untyped) -> None:
+     if not any(fail_untyped is value for value in fail_untyped_values):
+         raise ValueError(f"Expected 'fail_untyped' to be True, False or 'all', got: {fail_untyped!r}")
+@@ -440,6 +456,8 @@
+         unvalidated: list = []
+         try:
+             annotation = replace_type_vars(annotation)  # before the check of what can be validated
++            if _contains_unset_type(annotation):
++                raise UnsetNotSupportedError(UNSET_NOT_SUPPORTED_MESSAGE)
+             register_pydantic_types(annotation)
+             unvalidatable_replaced = replace_unvalidatable_typehints(annotation, unvalidated)
+         except Exception as ex:
+@@ -497,6 +515,10 @@
+             return
+         if is_factory_class(default):
+             default = param.parent.__dataclass_fields__[name].default_factory()
++        if default is Unset:
++            raise UnsetNotSupportedError(
++                f'Unable to add parameter "{name}" from "{src}": {UNSET_NOT_SUPPORTED_MESSAGE}'
++            )
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -58,7 +58,10 @@
+     remove_actions,
+ )
+ from ._common import (
++    UNSET_NOT_SUPPORTED_MESSAGE,
+     ImportDenied,
++    Unset,
++    UnsetNotSupportedError,
+     check_import_path,
+     command_line_source,
+     config_schema_key,
+@@ -476,6 +479,9 @@
+ 
+         if is_subclass(typehint, Namespace):
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++
++        if typehint is type(Unset):
++            raise UnsetNotSupportedError(UNSET_NOT_SUPPORTED_MESSAGE)
+ 
+         supported = (
+             typehint in root_types

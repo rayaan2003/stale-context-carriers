@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 13,
+ "seconds": 50.4,
+ "error": "",
+ "tool_calls": 26,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 6,
+  "read_file": 11,
+  "run_tests": 3
+ },
+ "cost_usd": 0.006088,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 14741,
+  "cache_read_tokens": 117463,
+  "output_tokens": 6136
+ },
+ "final_text": "The changes are in and the signature and typehint test modules pass. I could not run the new cases directly, since I only have pytest and no way to execute ad-hoc Python, so the new error paths are verified by reading the code, not by a test.\n\n**What changed**\n\n- **`jsonargparse/_common.py`**: added a shared message constant, `unset_not_supported_msg`, with the text from the spec.\n- **`jsonargparse/_typehints.py`**: `is_supported_typehint` now raises `ValueError` with that message when the type is `type(Unset)`. This is the same place the `Namespace` rejection lives, so `Union[type(Unset), bool]` and similar nested forms are caught.\n- **`jsonargparse/_signatures.py`**: in `_add_signature_parameter`, after dataclass `default_factory` is resolved, a default of `Unset` raises `Unable to add parameter \"<name>\" from \"<src>\": jsonargparse.Unset is only intended ... default. ...`. Because the check runs after factory resolution, it also covers factories that return `Unset`.\n\n**Test results**\n\n- `test_signatures.py`: 92 passed, 1 skipped.\n- `test_typehints.py`: 732 passed.\n- The full run stopped on one `test_argcomplete.py` case (`test_script_value_completion_after_space`), which failed because its output file was never written. It looks environmental and I did not investigate it further.\n\n**For review**\n\n- The `Unset` default check is in `_signatures.py`, not `add_argument`. A bare `add_argument(..., default=Unset)` is not rejected by this change, since the spec only covers signatures.\n- The `...` at the end of the signature message is literal, matching the spec's `...`.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

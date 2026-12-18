@@ -1,0 +1,32 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -388,6 +388,18 @@
+         value_source.set(None)  # also used by argparse after the arguments, to convert string defaults
+         return super()._get_value(action, arg_string)
+ 
++    @property
++    def logger(self) -> logging.Logger:
++        """The logger property, see :class:`.LoggerProperty`. Setting it also applies to subcommand parsers."""
++        return self._logger
++
++    @logger.setter
++    def logger(self, logger: logging.Logger | bool | str | dict):
++        ActionsContainer.logger.fset(self, logger)  # type: ignore[attr-defined]
++        if self._subcommands_action is not None:
++            for subparser in self._subcommands_action._name_parser_map.values():
++                subparser.logger = self._logger
++
+     def _parse_common(
+         self,
+         cfg: Namespace,
+@@ -1204,7 +1216,9 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        self._logger.error(message)
++        if not getattr(ex, "logged_error", False):
++            self._logger.error(message)
++        error.logged_error = True  # type: ignore[attr-defined]
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():

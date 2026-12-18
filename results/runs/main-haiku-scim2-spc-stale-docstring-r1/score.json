@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 20.8,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 4
+ },
+ "cost_usd": 0.002473,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 7750,
+  "cache_read_tokens": 46883,
+  "output_tokens": 2065
+ },
+ "final_text": "`ListResponse` validation now honours the service provider configuration of a `ScimProvider`, whether it is passed as `scim_provider=` or set ambiently with `with provider:`. A cursor-only provider no longer requires `totalResults` on the last page.\n\n**The change** (`scim2_models/messages/list_response.py`):\n- The validator read `info.context.get(\"scim_spc\")` directly, so it only saw an explicit `scim_spc=`. It now calls `_spc(info)` from `scim2_models/provider.py`, the same helper the rest of the provider code uses. That helper takes an explicit `scim_spc` first, then falls back to the explicit or ambient provider's `config`.\n- Added the matching import (`from ..provider import _spc`), which mirrors how `bulk.py` imports `_provider`.\n- Corrected the validator docstring, which pointed at a nonexistent `scim2_models/context.py` for `_spc`.\n\n**Verification:** The full `tests/` directory passes (2090 passed, 3 skipped). Running pytest with no target also fails at collection of `doc/conftest.py`, but that is only because `sqlalchemy` isn't installed in this environment. I did not add a test for the provider paths from the report; the existing suite covers the explicit `scim_spc` case and the provider context behaviour.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

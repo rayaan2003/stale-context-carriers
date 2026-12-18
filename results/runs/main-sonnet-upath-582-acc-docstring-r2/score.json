@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-upath-582-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 19.0,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.034421,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 6187,
+  "cache_read_tokens": 19188,
+  "output_tokens": 1701
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` is still read as a local path (`protocol == \"\"`), but it now emits a `UserWarning`. The warning says \"uri with a relative path is not supported\". It tells the user to use an absolute URI (`file:///...`) or pass `protocol=` explicitly. `upath/tests/test_core.py` passes. I didn't add tests or run the other test files, and I didn't run the no-warning cases from your list by hand.\n\nThe change is in `UPath.__new__` in `upath/core.py`, plus an `import re`. The check fires only when all of these hold:\n- No `protocol` argument was passed.\n- No protocol was detected by the existing logic.\n- The first argument is a string, a `PurePath` or something with `__fspath__`, and it matches `name:` with something other than `/` or `:` after the colon.\n- `name` is in fsspec's known or registered protocols.\n\nThe cases you listed stay silent for these reasons:\n- **Unknown protocol** (`unknownprotocol:abc.txt`): the name isn't in the fsspec registry.\n- **`data:text/plain,abc`**: it is already detected as `data`.\n- **Absolute and chained URLs** (`file:///abs/path`, `simplecache::memory://a/b`): the existing logic already detects a protocol.\n- **Explicit `protocol=`**: the check is skipped whenever `protocol` is passed.\n\nThe regex needs at least two characters before the colon. Windows drive paths like `C:\\...` therefore never trigger it.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 18,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

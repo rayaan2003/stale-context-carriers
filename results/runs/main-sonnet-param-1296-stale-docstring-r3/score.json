@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1296-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 19.0,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.026948,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 4135,
+  "cache_read_tokens": 19923,
+  "output_tokens": 1459
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept objects whose `==` raises, such as NumPy arrays. I didn't run your NumPy example or add tests for it. The existing selector tests pass (219 passed, 1 skipped, 1 xfailed).\n\nThe change is in `param/parameters.py`. I added a `Selector._contains` helper that does the membership check in two passes:\n- **Identity first:** it looks for the same object across the whole list of objects.\n- **Equality second:** it falls back to `==`, and an object whose comparison raises `TypeError` or `ValueError` is skipped, so it can't hide a later match.\n\nHow the helper covers each case:\n- **`_validate_value`:** it uses `_contains` instead of `in`. With `check_on_set=True`, a value that isn't among the objects still gets the usual \"does not accept\" `ValueError`.\n- **`_ensure_value_is_in_objects`:** it uses `_contains` before appending. With `check_on_set=False`, a new value is appended once, even if it is set twice.\n- **`ListSelector.compute_default`:** it now calls `_ensure_value_is_in_objects` for each default, so only the missing objects are added.\n\nI left `FileSelector` and `MultiFileSelector` on plain `in`, since their objects are file path strings.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

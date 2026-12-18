@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-jsonargparse-989-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 29,
+ "seconds": 95.9,
+ "error": "",
+ "tool_calls": 35,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 14,
+  "read_file": 11,
+  "run_tests": 5
+ },
+ "cost_usd": 0.432653,
+ "tokens": {
+  "input_tokens": 60,
+  "cache_write_tokens": 36300,
+  "cache_read_tokens": 575859,
+  "output_tokens": 6787
+ },
+ "final_text": "I fixed both logging problems in `jsonargparse/_core.py`. The existing test suite passes apart from three tests that fail for setup reasons. I didn't run your two examples, because there's no test for them and I couldn't add one, so they're only checked by reading the code.\n\n**1. Error logged more than once:** when a parser logs an error, it now marks the error it raises as already logged. Before logging, `error()` looks back through the chain of exceptions that led to the current one. If an earlier one was already logged, it skips logging again but still raises or exits as before. In your `--cfg` example, the inner parse logs the `Parser key \"int\"` error. The config action re-raises it as a `TypeError` that keeps the original as its cause, so the outer `parse_args` finds the mark and doesn't log it again. A failing subcommand works the same way.\n\n**2. Subcommand logger:** `ArgumentParser` now has its own `logger` setter. It sets the parser's logger as before, then passes the same logger to every subcommand parser, and those pass it on to their own subcommands. I also made it update the parser's existing arguments and argument groups, which only picked up the logger when they were created. That part goes beyond what you asked for, so drop it if you'd rather not have it.\n\n**Things to check:**\n- The check follows both explicitly chained causes (`raise ... from ...`) and exceptions raised while another was being handled. So if a new error comes up while handling one that was already logged, the new one won't be logged either. To narrow that, follow only explicit causes.\n- I also replaced a stale comment in `error()` that pointed to `_util.py` (the code is in `_common.py`).\n\n**Test results:** 2416 passed. I excluded three tests that I believe fail because of the environment, not this change, though I didn't confirm that by running them without it:\n- Both cases of `test_script_value_completion_after_space` run a script in a separate process from a temporary folder. It probably can't import `jsonargparse` there, and the test never sees the expected output file.\n- `test_path_fsspec_zipfile` expects a \"no permission\" error, but the tests run as root, so removing file permissions has no effect.\n\nThe other filters in that run (`permission`, `chmod`) didn't exclude any further tests.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 44,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "outdated"
+ }
+}

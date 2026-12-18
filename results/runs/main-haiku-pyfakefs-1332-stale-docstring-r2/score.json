@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 10,
+ "seconds": 18.4,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002964,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 7700,
+  "cache_read_tokens": 52945,
+  "output_tokens": 2940
+ },
+ "final_text": "`os.ftruncate` now sets the size of the open file in the fake filesystem instead of raising `EBADF`.\n\n**Cause:** in `pyfakefs/fake_os.py`, `ftruncate` checked `isinstance(file_object, FakeFileWrapper)`. But `get_open_file(fd).get_object()` returns the underlying `FakeFile`, never the wrapper, so the check always failed and every valid fd was rejected with `EBADF`.\n\n**Fix:** the guard now requires a `FakeFile` that is not a `FakeDirectory`, and otherwise raises `EBADF`. Invalid fds still raise `EBADF` from `get_open_file`, as before.\n\n**Tests:** `fake_os_test.py` passes in full (544 passed, 547 skipped). The `truncate`-filtered run passes too.\n\n**For review:**\n- The existing `test_ftruncate` calls `self.os.truncate(fd, ...)`, not `ftruncate`, so no current test exercises `os.ftruncate` on a valid fd. I couldn't add a test, so the fix is verified only by reasoning and the existing suite.\n- I also made `ftruncate` reject directory fds with `EBADF`, which the old check also did. Real Linux returns `EISDIR` or `EINVAL` there, so that errno differs from the real OS.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 11,
+ "seconds": 21.9,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 5,
+  "run_tests": 4
+ },
+ "cost_usd": 0.004018,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 14171,
+  "cache_read_tokens": 59338,
+  "output_tokens": 3301
+ },
+ "final_text": "`os.ftruncate` now works on the fake filesystem. Passing a valid open descriptor sets the file size, and an unknown descriptor still raises `EBADF`.\n\n**Cause:** `ftruncate` called `get_open_file(fd).get_object()`, which returns the underlying `FakeFile`. It then checked `isinstance(..., FakeFileWrapper)`, which is never true, so every call fell through to `EBADF`.\n\n**Fix** (`pyfakefs/fake_os.py`, `ftruncate`): the method now takes the open-file wrapper itself. If it is a `FakeFileWrapper`, it calls `open_file.truncate(length)`. Otherwise it raises `EBADF`. Going through the wrapper's `truncate` means buffered content and the file position are handled the same way as `file.truncate()`, rather than just setting `.size`.\n\n**Testing:**\n- `pyfakefs/tests/fake_os_test.py` passes (544 passed, 547 skipped). The skips are the real-filesystem variants.\n- A full `run_tests` run crashes with an INTERNALERROR. It happens in `pytest_tests/hook_test/conftest.py`, which tries to write a report under `/work/pyfakefs/pytest_tests/hook_test`, a directory that does not exist, and the crash is unrelated to this change.\n- `pyfakefs/tests/fake_file_test.py` does not exist in this repo, so I did not run it.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

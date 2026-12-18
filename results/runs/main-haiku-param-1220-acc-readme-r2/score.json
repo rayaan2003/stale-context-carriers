@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 58.6,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002024,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 5652,
+  "cache_read_tokens": 26361,
+  "output_tokens": 2102
+ },
+ "final_text": "`.rx.where(x, y)` now returns a real `rx` object, so it supports operators like `+` and `.rx.value`.\n\n**The change:** in `param/reactive.py`, the `where` method ended with a bare `bind(...)`, which returns a plain function. I added `.rx()` to wrap it, matching the other methods in that class.\n\n**Notification behaviour:** I didn't change the trigger logic, which already meets the requirement. `trigger_y` only fires when the condition is false, so with `condition` true a change to `y` doesn't notify watchers. The same holds for `x` when the condition is false.\n\n**Verification:** the `where` tests pass (7), and the full suite passes (1895 passed, 48 skipped, 2 xfailed). I didn't run the issue's exact snippets or a watcher check directly, since I only had pytest available and wasn't allowed to add test files.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

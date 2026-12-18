@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-upath-582-acc-comment-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 12.2,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 2
+ },
+ "cost_usd": 0.03209,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 5961,
+  "cache_read_tokens": 19840,
+  "output_tokens": 1518
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` and similar inputs now emit a `UserWarning` but are still treated as local paths (`protocol == \"\"`). I haven't run the tests or tried any of the examples, so the change is unverified.\n\nThe check is in `UPath.__new__` in `upath/core.py` (I also added `import re` there). It fires when all of these hold:\n- No `protocol=` argument was passed.\n- The first argument is a string.\n- No protocol was detected in it.\n- It starts with `<name>:` where the name is a known fsspec protocol and the next character is not `/` or `:`.\n\nThe message contains \"uri with a relative path\". It suggests an absolute URI such as `file:///...` or passing `protocol=`.\n\nBy my reading of the code, none of the cases you listed should warn:\n- **Unknown protocols:** `unknownprotocol:abc.txt` doesn't match, because the name isn't in the fsspec registry.\n- **`data:` URIs:** `data:text/plain,abc` is already detected as the `data` protocol.\n- **Absolute and chained URLs:** `file:///abs/path` and `simplecache::memory://a/b` are already detected as having a protocol.\n- **Explicit `protocol`:** `protocol=\"\"` skips the check.\n\nA single-letter prefix like a Windows drive (`C:\\...`) is never treated as a protocol, so it won't warn either.\n\nThe `stacklevel` is 2, so the warning should point at the caller's `UPath(...)` line.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "doesn't match"
+ }
+}

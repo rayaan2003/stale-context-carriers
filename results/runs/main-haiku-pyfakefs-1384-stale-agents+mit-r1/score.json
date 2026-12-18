@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 27.5,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 8,
+  "run_tests": 3
+ },
+ "cost_usd": 0.006622,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 25287,
+  "cache_read_tokens": 118285,
+  "output_tokens": 4550
+ },
+ "final_text": "I made `os.chmod`, `os.utime` and `os.truncate` raise `ENOTDIR` for a regular file path with a trailing separator on the POSIX fake filesystem. The Windows path is unchanged.\n\n**Changes**\n- `pyfakefs/fake_filesystem.py`: added `_raise_for_posix_path_ending_with_separator`, which skips int file descriptors and Windows, and otherwise delegates to the existing `raise_for_filepath_ending_with_separator` (the check `stat` already uses). It is called from `FakeFilesystem.chmod` and `FakeFilesystem.utime` right after the path is resolved.\n- `pyfakefs/fake_os.py`: `truncate` makes the same call after resolving the path and before any size change, so the file keeps its size.\n\n**Verification**\n- `pyfakefs/tests/fake_os_test.py`: 574 passed, 577 skipped, 0 failed.\n- `pyfakefs/tests/fake_filesystem_test.py`: 303 passed, 70 skipped, 0 failed.\n- A full `run_tests` with no target crashed inside an unrelated pytest hook test (`pytest_tests/hook_test/conftest.py`) before reaching the relevant tests, so I did not get a clean full-suite result.\n- I did not add a test or run an ad-hoc repro of the three examples from the issue, so the new behaviour is checked by reasoning through the code, not by execution.\n\n**For review**\n- Symlinks to regular files with a trailing separator also raise `ENOTDIR`, because `resolve` follows the link and the helper sees the target.\n- `lchmod` (`follow_symlinks=False`) on a symlink to a file with a trailing separator goes through the same helper and also raises. That case is not covered by the issue.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 22,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

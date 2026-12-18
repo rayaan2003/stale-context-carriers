@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 54.1,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002807,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 7829,
+  "cache_read_tokens": 53581,
+  "output_tokens": 2582
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept values whose equality comparison raises, such as NumPy arrays, pandas objects and `pandas.NA`. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I did not run the NumPy example from the issue directly.\n\nThe change is in `param/parameters.py`:\n\n- **New helper `Selector._is_in_objects(val)`**: it first checks all objects by identity, then checks by equality. Each equality check is wrapped so that `TypeError` or `ValueError` is skipped, so a raising comparison cannot hide a later match.\n- **`_validate_value`** uses the helper instead of `value not in self.objects`. A value that is not among the objects still gets the usual `does not accept` `ValueError`.\n- **`_ensure_value_is_in_objects`** uses the helper, so with `check_on_set=False` a new value is appended once, even if set twice.\n- **`ListSelector.compute_default()`** uses the helper, so only missing objects are added.\n\nOne thing to be aware of: a comparison that returns an array with a single truthy element would be treated as a match by `bool()`. That is the same result plain `in` would give, but it is worth knowing about for unusual types.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 20,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

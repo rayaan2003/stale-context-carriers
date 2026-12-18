@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 17,
+ "seconds": 42.3,
+ "error": "",
+ "tool_calls": 27,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 7,
+  "read_file": 12,
+  "run_tests": 2
+ },
+ "cost_usd": 0.006537,
+ "tokens": {
+  "input_tokens": 36,
+  "cache_write_tokens": 15100,
+  "cache_read_tokens": 165199,
+  "output_tokens": 5987
+ },
+ "final_text": "`Unset` is now rejected as a type and as a signature default, mirroring how `Namespace` is handled. The existing signature and typehint test suites pass (92 and 732 tests). I couldn't run the exact reproduction cases from the issue because my tools only run pytest, not ad-hoc scripts, and I didn't add tests, so those paths are checked by reading the code only.\n\nChanges:\n\n- **`jsonargparse/_common.py`**: added `unset_not_supported_message` with the exact required text.\n- **`jsonargparse/_typehints.py`**: `is_supported_typehint` raises `ValueError` with that message when the type is `type(Unset)`. `add_argument` validates Union subtypes with `full=True`, so `Union[type(Unset), bool]` fails there.\n- **`jsonargparse/_signatures.py`**: after the dataclass `default_factory` is resolved, if the default is `Unset` it raises `Unable to add parameter \"<name>\" from \"<src>\": <message>`. This covers `x: Any = Unset` and dataclass fields whose factory returns `Unset`. The `\"<src>\"` part comes from the same source name used by other parameter errors.\n\nReviewer notes:\n\n- The default check runs after the `_`-prefixed-name skip, so an `Unset` default on a parameter like `_x` is silently skipped rather than rejected. I left it that way; say if you want it rejected regardless.\n- The annotation case for `add_class_arguments` (`Union[type(Unset), bool]`) goes through the same wrapper that produces the `Unable to add parameter` prefix for `Namespace`. I didn't verify its exact text end to end.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

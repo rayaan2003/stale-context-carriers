@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1504-none-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 36.1,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.002046,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 5697,
+  "cache_read_tokens": 22904,
+  "output_tokens": 2205
+ },
+ "final_text": "`logger.add(..., rotation=\"1e14s\")`, `retention=\"1e20s\"` and `\"1e309s\"` should now raise `ValueError: Duration out of range while parsing duration: '<string>'` instead of a bare `OverflowError`. I haven't run those exact calls: the test run only covered the existing duration/rotation/retention tests (234 passed, 5 skipped), and there is no new test for the overflow case.\n\nThe change is in `loguru/_string_parsers.py`, in `parse_duration`:\n- The function keeps the original, unstripped input string so the error message quotes what the user passed.\n- The final `datetime.timedelta(seconds=...)` call is wrapped so that an `OverflowError` (out-of-range value or infinity from `1e309s`) becomes that `ValueError`, chained from the original exception.\n- The docstring's Raises section now mentions the out-of-range case.\n\nBoth `rotation` and `retention` go through this function, so one fix covers both.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 10,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

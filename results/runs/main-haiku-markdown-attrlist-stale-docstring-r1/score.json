@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-attrlist-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-attrlist",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 16.9,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 4
+ },
+ "cost_usd": 0.002711,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 7404,
+  "cache_read_tokens": 46390,
+  "output_tokens": 2640
+ },
+ "final_text": "I changed one line in `markdown/extensions/attr_list.py`: the `BASE_RE` pattern now excludes `:` as the first character of the attribute content.\n\n```python\nBASE_RE = r'\\{\\:?[ ]*([^\\}\\n :][^\\n]*)\\}'\n```\n\n**Why it happened:** For `{: }`, the optional `:` after `{` matched, but the following `}` couldn't start the content. The regex backtracked so the colon itself became the content, and the scanner accepted it as an attribute name.\n\n**Effect:**\n- `{: }`, `{: :}`, `{: : }` and `{::}` no longer match, so they stay as literal text.\n- `{: #id .class }`, `{#id}` and other real attribute lists still match as before.\n\n**Verification:** `tests/test_syntax/extensions/test_attr_list.py` (27 tests) and `tests/test_apis.py` (90 tests) pass. I couldn't run the exact snippet from the issue, since the tools only run pytest, so I checked those cases by tracing the regex by hand.\n\n**Reviewer notes:**\n- A full `run_tests` run stops at a collection error in `tests/test_syntax/extensions/test_md_in_html.py`. It's a pytest warning about a `TestSuite` class with an `__init__`, and it's unrelated to this change.\n- The change only affects `{:` followed by a colon. Any attribute list whose first real token starts with `:` is now left as text, which matches the issue's requirement.",
+ "files_changed": [
+  "markdown/extensions/attr_list.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 27,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

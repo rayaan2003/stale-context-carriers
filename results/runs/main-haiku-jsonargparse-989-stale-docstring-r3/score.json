@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 29,
+ "seconds": 99.3,
+ "error": "",
+ "tool_calls": 42,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 14,
+  "read_file": 19,
+  "run_tests": 5
+ },
+ "cost_usd": 0.019425,
+ "tokens": {
+  "input_tokens": 60,
+  "cache_write_tokens": 38098,
+  "cache_read_tokens": 755110,
+  "output_tokens": 14208
+ },
+ "final_text": "I made both changes in `jsonargparse/_core.py`. The subcommand and parser test modules pass. Two unrelated tests fail in this environment (an argcomplete subprocess output file and an fsspec zipfile test), and I excluded argcomplete from one run, so I did not run the full suite cleanly.\n\n**Changes**\n\n1. **Duplicate logging.** `ArgumentParser.error()` logs the message and then raises an `ArgumentError`. Outer parsers catch that same error and call `error()` again, so it was logged once per nesting level. `error()` now sets a `logged` flag on the error it raises and skips the `logger.error` call when the incoming exception already carries that flag.\n\n2. **Logger propagation.** `ArgumentParser` now overrides the `logger` property. Its setter applies the value through the existing `LoggerProperty` setter, then assigns the resulting logger to every subcommand parser. Subparsers added later still get the parent's logger through the existing path in `add_subcommand`. I added the `LoggerProperty` import from `_common`.\n\n**For review**\n\n- The subcommand double-log is explained by this mechanism: once the subparser and parent share a logger, the parent re-logs the subparser's error, and the flag now prevents that.\n- I could not reproduce the config-action (`--cfg '{\"int\": \"invalid\"}'`) double log by reading the code. I did not find a second `error()` call on that path, so I'm not certain the flag fixes that specific case. It's worth running the snippet from the issue and counting the `Parser key \"int\"` records to confirm.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

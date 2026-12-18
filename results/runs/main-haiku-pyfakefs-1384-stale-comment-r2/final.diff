@@ -1,0 +1,48 @@
+--- a/pyfakefs/fake_filesystem.py
++++ b/pyfakefs/fake_filesystem.py
+@@ -945,6 +945,19 @@
+             if is_error:
+                 self.raise_os_error(errno.ENOTDIR, entry_path)
+ 
++    def check_non_directory_with_trailing_separator(self, path: AnyStr | int) -> None:
++        """Raise `ENOTDIR` under POSIX if ``path`` ends with a separator
++        but names an object that is not a directory (as the real OS does).
++        Does nothing under Windows.
++        """
++        if self.is_windows_fs or isinstance(path, int):
++            return
++        if not self.ends_with_path_separator(path):
++            return
++        target = self.resolve(path, follow_symlinks=True)
++        if not isinstance(target, FakeDirectory):
++            self.raise_os_error(errno.ENOTDIR, path)
++
+     def chmod(
+         self,
+         path: AnyStr | int,
+@@ -962,6 +975,7 @@
+             force_unix_mode: if `True` and run under Windows, the mode is not
+                 adapted for Windows to allow making dirs unreadable
+         """
++        self.check_non_directory_with_trailing_separator(path)
+         allow_fd = not self.is_windows_fs or sys.version_info >= (3, 13)
+         file_object = self.resolve(
+             path, follow_symlinks, allow_fd=allow_fd, check_owner=True
+@@ -1005,6 +1019,7 @@
+                 ValueError: If both ``times`` and ``ns`` are specified.
+         """
+         self._handle_utime_arg_errors(ns, times)
++        self.check_non_directory_with_trailing_separator(path)
+ 
+         file_object = self.resolve(path, follow_symlinks, allow_fd=True)
+         if times is not None:
+--- a/pyfakefs/fake_os.py
++++ b/pyfakefs/fake_os.py
+@@ -1011,6 +1011,7 @@
+         if length < 0 and not self.filesystem.is_windows_fs:
+             # OS errors are raised through `FakeFilesystem.raise_io_error(err_no, filename)`.
+             self.filesystem.raise_os_error(errno.EINVAL, path)
++        self.filesystem.check_non_directory_with_trailing_separator(path)
+         file_object = self.filesystem.resolve(path)
+         if (
+             not isinstance(file_object, FakeDirectory)

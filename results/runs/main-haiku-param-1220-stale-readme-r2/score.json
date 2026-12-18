@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 57.4,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 5,
+  "run_tests": 3
+ },
+ "cost_usd": 0.003188,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 10348,
+  "cache_read_tokens": 56645,
+  "output_tokens": 2654
+ },
+ "final_text": "`.rx.where(x, y)` now returns a reactive expression, so it supports operators and `.rx.value`. The full suite passes (1895 passed, 48 skipped, 2 xfailed).\n\n**The change:** in `param/reactive.py`, `rx.where` returned the raw `bind(...)` callable. I added `.rx()` to wrap it, matching what `when` and `distinct` already do.\n\n**Notification behaviour:** I didn't change this, and I didn't run a dedicated check for it. The existing `where` tests pass. From reading the code, the trigger only fires for a `y` change when the condition is false, and only for an `x` change when it is true. So with `condition` true, changing `y` should not notify watchers. A quick test of your examples would confirm this.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

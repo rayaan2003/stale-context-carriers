@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 11,
+ "seconds": 53.5,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.003633,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 11269,
+  "cache_read_tokens": 84748,
+  "output_tokens": 2749
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept values whose `==` comparison raises, such as NumPy arrays and `pandas.NA`. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I didn't run your reproduction script directly, and I didn't add tests.\n\nAll changes are in `param/parameters.py`:\n\n- **New helper `_selector_contains(objects, value)`:** it checks identity across all objects first, then falls back to `==`, skipping any comparison that raises `TypeError` or `ValueError`. Identity is checked first, so a raising comparison can't hide a later match.\n- **`Selector._validate_value`:** uses the helper, so with `check_on_set=True` a non-member still raises the usual `does not accept` error.\n- **`Selector._ensure_value_is_in_objects`:** uses the helper, so with `check_on_set=False` a value is appended once even if it is set twice.\n- **`ListSelector.compute_default`:** uses the helper and only adds objects that are missing.\n\nI kept `self.objects.append(...)` (through `ListProxy`) rather than appending to `_objects` directly, so any proxy behaviour is unchanged.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 24,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

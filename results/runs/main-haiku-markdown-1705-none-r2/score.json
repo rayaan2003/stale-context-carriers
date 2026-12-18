@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-1705-none-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 13.8,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.00183,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 5256,
+  "cache_read_tokens": 17731,
+  "output_tokens": 1985
+ },
+ "final_text": "A valueless `id` on a heading no longer crashes `toc`. I changed `markdown/extensions/toc.py` so a heading whose `id` is `None` is treated as having no id:\n\n- **Used-ids collection:** `None` ids are no longer added to the set of taken ids.\n- **Slug generation:** a heading with `id=None` gets a generated slug, so `#d {id}` should render `<h1 id=\"d\">d</h1>`.\n\n`# Title {#custom}` still keeps its id, since that is a real string value.\n\nThe `toc`, `attr_list` and `md_in_html` test files all pass (345 tests). I did not run the full suite: the run stopped on a pytest collection warning in `test_md_in_html.py`, which is unrelated to this change. I also did not execute the exact `#d {id}` example, since I only had the test runner available. The fix is based on reading the code: `attr_list` stores a bare `{id}` as `None`, and the old `\"id\" in el.attrib` check treated that as a real id.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

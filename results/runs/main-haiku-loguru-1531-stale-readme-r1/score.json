@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 67.7,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001795,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 4274,
+  "cache_read_tokens": 21526,
+  "output_tokens": 2086
+ },
+ "final_text": "Negative and NaN rotation sizes are now rejected when the sink is added, with the message `Invalid size while parsing rotation: '...'`. Sizes of zero or more still work.\n\nThe fix is in `loguru/_file_sink.py`, in the numeric branch of `_make_rotation_function`. Every size reaches that branch, including string sizes like `\"-1 MB\"` after `parse_size` converts them. The check is `math.isnan(rotation) or rotation < 0`, and I added `import math` for it.\n\nI ran the rotation-related tests (`tests/test_filesink_rotation.py` and the `rotation` keyword selection) and they pass. I did not run the four example calls from the report directly.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

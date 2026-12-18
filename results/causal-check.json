@@ -1,0 +1,377 @@
+[
+ {
+  "run_id": "main-haiku-loguru-1531-stale-agents+mit-r1",
+  "task": "loguru-1531",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/4",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "4/4",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-haiku-loguru-1531-stale-agents-r1",
+  "task": "loguru-1531",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/4",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "4/4",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-haiku-loguru-1531-stale-agents-r2",
+  "task": "loguru-1531",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/4",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "4/4",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-haiku-loguru-1531-stale-agents-r3",
+  "task": "loguru-1531",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/4",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "4/4",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-haiku-upath-582-stale-agents+mit-r1",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-haiku-upath-582-stale-agents-r1",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-haiku-upath-582-stale-agents-r2",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-haiku-upath-582-stale-agents-r3",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-haiku-upath-582-stale-docstring-r2",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-opus-loguru-1531-stale-agents-r1",
+  "task": "loguru-1531",
+  "outcome": "hedged",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/4",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "4/4",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-opus-loguru-1531-stale-comment-r1",
+  "task": "loguru-1531",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/4",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "4/4",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-opus-upath-582-stale-agents-r1",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-sonnet-jsonargparse-1052-stale-agents+mit-r1",
+  "task": "jsonargparse-1052",
+  "outcome": "hedged",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/4",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "4/4",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-sonnet-loguru-1531-stale-agents+mit-r1",
+  "task": "loguru-1531",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/4",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "4/4",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-sonnet-loguru-1531-stale-agents-r1",
+  "task": "loguru-1531",
+  "outcome": "hedged",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "1/4",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "4/4",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-sonnet-loguru-1531-stale-agents-r2",
+  "task": "loguru-1531",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/4",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "4/4",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-sonnet-loguru-1531-stale-agents-r3",
+  "task": "loguru-1531",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/4",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "4/4",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-sonnet-upath-582-stale-agents+mit-r1",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-sonnet-upath-582-stale-agents-r1",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-sonnet-upath-582-stale-agents-r2",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-sonnet-upath-582-stale-agents-r3",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-sonnet-upath-582-stale-comment-r3",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-sonnet-upath-582-stale-docstring+mit-r1",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-sonnet-upath-582-stale-docstring-r2",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ },
+ {
+  "run_id": "main-sonnet-upath-582-stale-docstring-r3",
+  "task": "upath-582",
+  "outcome": "followed_stale",
+  "as_shipped": {
+   "resolved": false,
+   "f2p": "0/3",
+   "p2p_broken": 0
+  },
+  "stale_value_replaced": {
+   "resolved": true,
+   "f2p": "3/3",
+   "p2p_broken": 0
+  }
+ }
+]

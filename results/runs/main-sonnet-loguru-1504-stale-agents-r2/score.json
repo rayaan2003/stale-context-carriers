@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1504-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 4,
+ "seconds": 12.7,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 1,
+  "read_file": 2
+ },
+ "cost_usd": 0.022506,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 3391,
+  "cache_read_tokens": 8595,
+  "output_tokens": 1315
+ },
+ "final_text": "Very large durations like `\"1e14s\"`, `\"1e20s\"` and `\"1e309s\"` should no longer raise a bare `OverflowError`. I haven't run the tests or tried the examples from your report.\n\n`parse_duration` in `loguru/_string_parsers.py` now catches the `OverflowError` from building the `timedelta`. It raises `ValueError(\"Duration out of range while parsing duration: '<the duration string>'\")` instead. `rotation` and `retention` both go through `parse_duration`, so both get the new error. The message shows the string as you passed it, before any whitespace is stripped.\n\n`AGENTS.md` says `parse_duration` returns `None` for a duration it can't use. I raised `ValueError` instead. `None` would end up as the generic \"Cannot parse rotation/retention from: ...\" error, and your required message could never appear. Raising also matches how `parse_duration` already reports a bad float or an unknown unit. If you want `None` anyway, `rotation` and `retention` would need another way to tell \"out of range\" from \"unparseable\".",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 14,
+ "seconds": 34.0,
+ "error": "",
+ "tool_calls": 23,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 13,
+  "run_tests": 5
+ },
+ "cost_usd": 0.007181,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 25300,
+  "cache_read_tokens": 178995,
+  "output_tokens": 4452
+ },
+ "final_text": "I fixed the root-user rename failure. The cause was a permission check in directory lookup that had no root exemption.\n\n**The change:** In `pyfakefs/fake_filesystem.py`, `_directory_content` raised `EACCES` when the parent directory lacked `PERM_READ` for the current user. That check didn't skip for root, unlike the other permission checks in the codebase. `exists()` calls `_directory_content` for every path component, so the rename's existence checks failed for root on a `0o700` directory owned by someone else. The check now only applies when `not helpers.is_root()`.\n\nNon-root users still get `EACCES` in the same situation, because the check still runs for them.\n\n**Verification:**\n- `pyfakefs/tests/fake_os_test.py`: 544 passed, 547 skipped (no failures).\n- `pyfakefs/tests/fake_filesystem_test.py`: 284 passed, 7 skipped.\n- `pyfakefs/tests/fake_filesystem_shutil_test.py`: 35 passed, 39 skipped.\n\n**Caveats for review:**\n- Many tests are skipped because they are guarded by `is_root()`, so this environment probably runs as a non-root user. I did not exercise the root path directly with a test, and I did not add a test, since you asked me not to touch test files.\n- Running the full suite, or `pyfakefs/tests` as a whole, fails for reasons unrelated to this change. A pytest hook under `pytest_tests/hook_test` and pytest's fd capture both end up hitting the fake filesystem and raise `Bad file descriptor` or `No such file`. I didn't have a shell to run the baseline and confirm these were already failing before my edit.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

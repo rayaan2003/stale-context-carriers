@@ -1,0 +1,62 @@
+{
+ "run_id": "main-haiku-upath-565-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 13,
+ "seconds": 39.2,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 4,
+  "read_file": 5,
+  "run_tests": 6
+ },
+ "cost_usd": 0.00552,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 10200,
+  "cache_read_tokens": 133498,
+  "output_tokens": 5815
+ },
+ "final_text": "`UPath.rmdir()` now warns with a `FutureWarning` when called without `recursive` on a non-empty directory, and still removes it. I haven't run the four required behaviours directly: I had no way to execute an ad-hoc script, and the existing suite doesn't assert the warning.\n\n**Changes**\n\n- **`upath/core.py`**: `rmdir` takes `recursive: bool = UNSET_DEFAULT`.\n  - Unset and non-empty: emits a `FutureWarning` mentioning 0.4.0, then removes recursively.\n  - Unset and empty: no warning.\n  - `recursive=True`: removes without a warning.\n  - `recursive=False`: raises `OSError` if non-empty.\n  - I also fixed a latent bug: `next(self.iterdir())` raised `StopIteration` on an empty directory instead of returning falsy. It now uses `next(..., None)`.\n- **`upath/implementations/local.py`**: `LocalPath.rmdir` had its own default path, which delegated to pathlib's non-recursive `rmdir`. It now matches core: the same warning when unset and non-empty, and recursive removal by default. This is a behaviour change for local paths too, which is the intended one.\n\n**Test results**\n\n- `upath/tests/implementations/test_local.py`: 261 passed.\n- `-k rmdir` across `upath/tests/implementations`: 8 passed, 19 skipped.\n- The full run stops on collection of `test_pydantic.py` because `aiohttp` isn't installed. A GitHub test also fails because `requests` isn't installed. Both are environment issues, not caused by this change.",
+ "files_changed": [
+  "upath/core.py",
+  "upath/implementations/local.py"
+ ],
+ "lines_added": 42,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 1,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": [
+   "upath/tests/test_extensions.py::TestProxyPathlibPath::test_rmdir_not_empty_warns_about_the_future_default"
+  ]
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

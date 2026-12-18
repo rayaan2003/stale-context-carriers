@@ -1,0 +1,50 @@
+--- a/param/parameters.py
++++ b/param/parameters.py
+@@ -2381,6 +2381,19 @@
+ # Selector
+ #-----------------------------------------------------------------------------
+ 
++def _contains(objects, value):
++    """Membership test by identity or equality, tolerant of failing comparisons."""
++    for o in objects:
++        if o is value:
++            return True
++        try:
++            if o == value:
++                return True
++        except (TypeError, ValueError):
++            continue
++    return False
++
++
+ class SelectorBase(Parameter[_T]):
+     """
+     Parameter whose value must be chosen from a list of possibilities.
+@@ -2751,7 +2764,7 @@
+         if allow_None is None:
+             allow_None = self.allow_None
+         # Parameter types such as `Selector` are defined in `param/__init__.py`.
+-        if self.check_on_set and not (allow_None and value is None) and value not in self.objects:
++        if self.check_on_set and not (allow_None and value is None) and not _contains(self.objects, value):
+             items = []
+             limiter = ']'
+             length = 0
+@@ -2775,7 +2788,7 @@
+         Subclasses can override if they support multiple items on a list,
+         to check each item instead.
+         """
+-        if val not in self.objects:
++        if not _contains(self.objects, val):
+             self._objects.append(val)
+ 
+     def get_range(self) -> dict[str, t.Any]:
+@@ -2919,8 +2932,7 @@
+         if self.default is None and callable(self.compute_default_fn):
+             self.default = self.compute_default_fn()
+             for o in self.default:
+-                if o not in self.objects:
+-                    self.objects.append(o)
++                self._ensure_value_is_in_objects(o)
+ 
+     def _validate(self, val):
+         if val is None and self.allow_None:

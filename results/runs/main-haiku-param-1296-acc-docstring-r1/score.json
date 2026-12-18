@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 47.6,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002794,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 10713,
+  "cache_read_tokens": 21355,
+  "output_tokens": 2480
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept values whose `==` cannot be evaluated in a boolean context, such as NumPy arrays, pandas objects or `pandas.NA`. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I did not run your reproducer or add tests, so the NumPy case is verified only by reasoning.\n\nAll changes are in `param/parameters.py`:\n\n- **New `Selector._contains(val)` helper.** It checks identity against every object first, then checks equality per object. A comparison that raises `TypeError` or `ValueError` counts as a non-match and the scan continues, so a raising comparison cannot hide a later match.\n- **`_validate_value`** uses `_contains` instead of `value not in self.objects`. With `check_on_set=True`, an unknown value still raises the usual `does not accept` `ValueError`.\n- **`_ensure_value_is_in_objects`** uses `_contains` and appends to `_objects` only when the value is missing. With `check_on_set=False`, setting the same object twice appends it once.\n- **`ListSelector.compute_default`** uses `_contains` per item, so it adds only the missing objects.\n\n`ListSelector._validate_value` and `_validate_type` are unchanged; they reach the fix through `super()._validate_value`.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 24,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

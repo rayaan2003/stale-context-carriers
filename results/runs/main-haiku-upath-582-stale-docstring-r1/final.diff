@@ -1,0 +1,61 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -26,6 +26,24 @@
+ 
+ # Matches data URIs
+ _DATA_URI_RE = re.compile(r"^data:[^,]*,")
++
++
++_RELATIVE_URI_RE = re.compile(
++    r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![/:])(?P<path>.+)"
++)
++
++
++def _is_relative_protocol_uri(pth: str) -> bool:
++    """check if pth is a known fsspec protocol followed by a relative path
++
++    e.g. "file:path/to/file.txt" or "memory:a/b"
++    """
++    if _PROTOCOL_RE.match(pth) or _DATA_URI_RE.match(pth):
++        return False
++    m = _RELATIVE_URI_RE.match(pth)
++    if m is None:
++        return False
++    return m.group("protocol") in _fsspec_registry_map
+ 
+ 
+ def _match_protocol(pth: str) -> str:
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -37,6 +37,7 @@
+ from upath._flavour import upath_get_kwargs_from_url
+ from upath._flavour import upath_urijoin
+ from upath._info import UPathInfo
++from upath._protocol import _is_relative_protocol_uri
+ from upath._protocol import compatible_protocol
+ from upath._protocol import get_upath_protocol
+ from upath._stat import UPathStatResult
+@@ -452,6 +453,23 @@
+                 stacklevel=2,
+             )
+             protocol = storage_options.pop("scheme")
++
++        # warn about uris with a known protocol and a relative path
++        if (
++            protocol is None
++            and args
++            and isinstance(args[0], str)
++            and _is_relative_protocol_uri(args[0])
++        ):
++            proto = args[0].partition(":")[0]
++            warnings.warn(
++                f"UPath({args[0]!r}) is interpreted as a local path because"
++                f" it is a uri with a relative path for the {proto!r} protocol."
++                f" Use an absolute uri instead (e.g. '{proto}:///path/to/file')"
++                f" or pass protocol={proto!r} explicitly to silence this warning.",
++                UserWarning,
++                stacklevel=2,
++            )
+ 
+         # determine the protocol
+         try:

@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-jsonargparse-989-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 10,
+ "seconds": 28.2,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "block_edit": 1,
+  "edit_file": 3,
+  "grep": 5,
+  "read_file": 2,
+  "run_tests": 4
+ },
+ "cost_usd": 0.043796,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 5866,
+  "cache_read_tokens": 76363,
+  "output_tokens": 2145
+ },
+ "final_text": "I fixed both logging problems in `jsonargparse/_core.py`. I didn't write or run tests for your two example snippets. The core, subcommands and logging-related tests pass. The one failure I saw was an argcomplete test (`test_script_value_completion_after_space`), which looks environmental and stopped the full run. I did not run the full suite past it.\n\n- **Duplicate errors:** `ArgumentParser.error` now marks the `ArgumentError` it raises as already logged. When an outer parser catches that error and calls `error()` again, it skips logging the message a second time. This covers the nested `--cfg` case and errors coming up from subcommand parsers.\n- **Logger propagation:** `ArgumentParser` now has its own `logger` setter. It sets the logger as before, then assigns the same logger to every subparser registered through `add_subcommands`. This only reaches subcommands already added when you set the logger. Subcommands added afterwards are not changed by this.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

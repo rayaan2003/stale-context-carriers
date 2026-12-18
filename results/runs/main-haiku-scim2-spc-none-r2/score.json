@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-none-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 20.9,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 5,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002243,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 6969,
+  "cache_read_tokens": 44360,
+  "output_tokens": 1851
+ },
+ "final_text": "`ListResponse` validation now honours the provider's service provider configuration, not just a `scim_spc=` passed at the call. All 2090 tests in `tests/` pass.\n\n**Change:** In `scim2_models/messages/list_response.py`, `_check_results_number` read `info.context.get(\"scim_spc\")` directly. It now calls `_spc(info)` from `scim2_models/provider.py`, the same helper the rest of the provider machinery uses. That helper checks an explicit `scim_spc` first, then falls back to the config of the provider from `scim_provider=` or from an open `with provider:` block. The import follows the pattern `bulk.py` already uses.\n\n**Notes for review:**\n- I did not run the three snippets from the report directly. The change should cover all three, since the explicit `scim_spc=` case already worked and the other two now resolve the same config.\n- Running `pytest` from the root fails during collection of `doc/conftest.py`, because `sqlalchemy` is not installed in this environment. That is unrelated to this change, so I ran `tests/` instead.\n- The early-return guard still requires `scim_ctx` to be a response context. That matches the report, which passes `Context.RESOURCE_QUERY_RESPONSE` in every case.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

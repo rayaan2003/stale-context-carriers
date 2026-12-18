@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 12,
+ "seconds": 41.3,
+ "error": "",
+ "tool_calls": 22,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 3,
+  "read_file": 9,
+  "run_tests": 5,
+  "write_file": 1
+ },
+ "cost_usd": 0.008478,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 25186,
+  "cache_read_tokens": 146585,
+  "output_tokens": 7724
+ },
+ "final_text": "I made the change, but I could not confirm the new behaviour with a dedicated test. The sandbox won't let me create a scratch test outside the repo, and I was told not to add test files.\n\n**What changed**\n\n- **`pyfakefs/fake_filesystem.py`**: added `raise_if_non_dir_path_ending_with_separator(path)`. It returns early under the Windows fake filesystem or when the path doesn't end with a separator. Otherwise it fully resolves the path, following all symlinks, and raises `ENOTDIR` if the target is not a directory.\n- **`FakeFilesystem.chmod`** and **`FakeFilesystem.utime`**: call that check right after `resolve`.\n- **`FakeOsModule.truncate`** in `pyfakefs/fake_os.py`: calls the same check after `resolve`, before the write-permission check and before `file_object.size` is set. So the file keeps its size when the error is raised.\n\nI chose a separate helper over reusing `raise_for_filepath_ending_with_separator`, which stat uses. That helper has Windows and macOS branches and its symlink handling is tuned for stat, so reusing it could change behaviour elsewhere.\n\n**Test results**\n\n- `pyfakefs/tests/fake_os_test.py`: 574 passed, 577 skipped, no failures.\n- `pyfakefs/tests/fake_filesystem_test.py`: 303 passed, 70 skipped, no failures.\n- Running the full suite, or `pyfakefs/tests` as a whole, fails for reasons outside this change. A conftest hook and pytest's own fd capture both hit the fake filesystem's `dup2`/`open`. I did not confirm these failures against the unmodified code.\n\n**For the reviewer**\n\n- The symlink case (`\"/foo/link/\"` where `link` points to a regular file) is handled because the check follows links before testing for a directory. I did not run that scenario.\n- The Windows path is untouched because the helper returns immediately when `is_windows_fs` is set.\n- Passing a file descriptor (`int`) to `chmod`, `utime` or `truncate` is unaffected, because the check only applies to strings that end with a separator.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

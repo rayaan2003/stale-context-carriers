@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-scim2-spc-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 21.1,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "bash": 1,
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.024542,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 4624,
+  "cache_read_tokens": 26188,
+  "output_tokens": 1033
+ },
+ "final_text": "`ListResponse` validation now takes the service provider configuration from a `ScimProvider`, whether you pass it as `scim_provider=` or enter it with `with provider:`. A cursor-only provider no longer requires `totalResults` on the last page. The `tests` directory passes (2090 passed, 3 skipped).\n\nI did not run your three examples directly, and I added no test for the provider case. I also did not run the `doc` tests, because collecting them fails on a missing `sqlalchemy` module.\n\nThe fix is in `scim2_models/messages/list_response.py`. The validator used to read only `scim_spc` from the validation context. It now calls the existing `_spc(info)` helper from `scim2_models/provider.py`, which returns an explicit `scim_spc=` first and otherwise the provider's config. An explicit `scim_spc=` still overrides the provider's config.\n\nThe import of `_spc` is local to the validator, so it doesn't add an import-time dependency between the two modules.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

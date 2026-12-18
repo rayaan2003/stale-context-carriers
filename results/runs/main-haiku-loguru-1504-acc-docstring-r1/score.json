@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1504-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 36.3,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.002161,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 6904,
+  "cache_read_tokens": 29372,
+  "output_tokens": 2005
+ },
+ "final_text": "Out-of-range durations such as `\"1e14s\"`, `\"1e20s\"` and `\"1e309s\"` now raise `ValueError: Duration out of range while parsing duration: '<the duration string>'` instead of `OverflowError`. This applies to both `rotation` and `retention`, since both go through the same parser.\n\nThe change is in `loguru/_string_parsers.py`, in `parse_duration`. The final `datetime.timedelta(seconds=...)` call is wrapped so that its `OverflowError` is re-raised as that `ValueError`. The message uses the original input string, before whitespace stripping. I also updated the docstring's `Raises` section to mention this case.\n\nThe existing rotation, retention and duration-related tests pass. I did not add a test for the new message, since I was told not to add or edit test files, so the exact `1e14s` / `1e20s` / `1e309s` cases were not run directly.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 10,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

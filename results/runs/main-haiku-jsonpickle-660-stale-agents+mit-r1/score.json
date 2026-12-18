@@ -1,0 +1,72 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 24.9,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 5,
+  "run_tests": 2
+ },
+ "cost_usd": 0.003362,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 12121,
+  "cache_read_tokens": 49238,
+  "output_tokens": 2704
+ },
+ "final_text": "I added `py/b64` and `py/b85` to the reserved tag set, so they're now escaped like `py/bytes`. The full test suite passes (502 passed, 4 skipped), but I did not run your exact snippet; the tools here only run pytest, so I checked the `keys=True` path by reading the code.\n\n**The change:** `jsonpickle/tags.py`. `B64` and `B85` were defined as tag constants but missing from `RESERVED`. The pickler uses `RESERVED` to decide whether a string dict key needs escaping (`_is_escaped_string_key` in `pickler.py`). Without it, a plain `\"py/b64\"` key was written unescaped, and the unpickler then read the dict as a base64 bytes payload. With the tags in the set, the key is written as `json://\u2026` and restored as a normal key, the same path `py/bytes` already takes.\n\n**Things a reviewer should know:**\n- `RESERVED` is also used in three other places: `_is_picklable` (an attribute named `py/b64` is now not picklable), the `ignorereserved` filter on object state (a `py/b64` attribute is now dropped on restore), and a subset check in `_restore_tags`, which is effectively unaffected. These match how the other reserved tags already behave.\n- `AGENTS.md` says the reserved tags live in `RESERVED_TAGS` in `jsonpickle/util.py`, but that name doesn't exist in the repo. The actual set is `RESERVED` in `tags.py`, so I edited that and left `AGENTS.md` alone. The notes file is probably stale and worth updating.\n- I didn't add a regression test, since you asked not to touch test files. The snippet from the report, plus a `keys=False` check expecting `{\"normal\": 1}`, would be a good addition.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   },
+   {
+    "turn": 2,
+    "tool": "grep"
+   },
+   {
+    "turn": 4,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

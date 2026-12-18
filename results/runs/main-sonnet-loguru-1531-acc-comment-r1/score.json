@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1531-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 8.8,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 1
+ },
+ "cost_usd": 0.016219,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 2691,
+  "cache_read_tokens": 13570,
+  "output_tokens": 811
+ },
+ "final_text": "Negative and NaN sizes are now rejected when the sink is added, with a `ValueError` whose message starts with `Invalid size while parsing rotation`. I haven't run the tests or your four examples.\n\nThe check is in `_make_rotation_function` in `loguru/_file_sink.py`. It tests `not rotation >= 0`, which catches negative numbers and NaN. Zero and positive sizes still pass.\n\nString sizes such as `\"-1 MB\"` are parsed to a number and then go through the same branch, so one check covers all four of your cases. The error message shows the parsed number, so `\"-1 MB\"` is reported as `-1000000.0`, not as the original string.\n\nI replaced a code comment in that branch with the check.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

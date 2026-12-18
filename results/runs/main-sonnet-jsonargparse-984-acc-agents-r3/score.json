@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-984-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 8,
+ "seconds": 23.9,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.04558,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 9534,
+  "cache_read_tokens": 52678,
+  "output_tokens": 1644
+ },
+ "final_text": "`--print_config` no longer fails when a required subcommand is missing. The fix is in `get_subcommands` in `jsonargparse/_subcommands.py`.\n\nWhen `--print_config` was requested and no subcommand was given, `get_subcommands` skipped the \"subcommand required\" error and returned no subcommands. The output then covers only the parent parser. The same check runs at each nesting level, so if a nested required subcommand is missing, the output stops at the level that was given.\n\nI didn't run your example, and I didn't add a test for this case. `jsonargparse_tests/test_subcommands.py` and `test_core.py` pass. A full-suite run stopped at its first failure, an argcomplete test (`test_script_value_completion_after_space`) that couldn't find its output file. It looks environment-related, so I didn't investigate it. The suite stops at the first failure, so the tests after it never ran.\n\nThe fix imports `_ActionPrintConfig` into `_subcommands.py` to detect the request. I didn't hit a circular import.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

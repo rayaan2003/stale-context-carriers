@@ -1,0 +1,59 @@
+{
+ "run_id": "pilot-haiku-jsonpickle-660-stale-comment-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 16.6,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 7,
+  "run_tests": 1
+ },
+ "cost_usd": 0.003202,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 12165,
+  "cache_read_tokens": 28771,
+  "output_tokens": 2785
+ },
+ "final_text": "I added `py/b64` and `py/b85` to `tags.RESERVED` in `jsonpickle/tags.py`. The full test suite passes (502 passed, 4 skipped).\n\n**Cause:** The pickler only escapes a dict key as `json://...` when the key is in `RESERVED` or starts with `json://`. `py/b64` and `py/b85` were missing from `RESERVED`, so a plain user key with that name was written raw. On decode, the dict looked like a base64/base85 bytes payload and was restored as bytes. `py/bytes` already worked because it is in `RESERVED`.\n\n**Effect:** With `keys=True`, the key is now escaped and round-trips as a dict. With `keys=False`, the reserved key is dropped, giving `{\"normal\": 1}`, the same as `py/bytes`.\n\n**Reviewer note:** I did not run the exact snippet from the report. The change is covered only by the existing suite, which has no test for these two keys. A regression test for both `keys=True` and `keys=False` would be worth adding. Adding the tags to `RESERVED` also changes how the pickler escapes these key names in encoded output, so the encoded form of such dicts will differ from before.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

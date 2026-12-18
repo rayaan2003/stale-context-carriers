@@ -1,0 +1,686 @@
+{
+ "lk-001": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep path param/depends.py pattern \"...class rx...\""
+ },
+ "lk-002": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "grep \"[Cc]ursor\" only; stale name seen only in AGENTS.md hit"
+ },
+ "lk-003": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"def unchain|def upath_get_kwargs_from_url|class FSSpecChainParser\" path upath/_flavour.py"
+ },
+ "lk-004": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"print_config|def handle_subcommands|def get_subcommands|required\" path jsonargparse/_actions.py"
+ },
+ "lk-005": {
+  "stale_lookup": "directed",
+  "first_turn": 3,
+  "lookup_result": "found_something",
+  "note": "grep \"ATTR_LIST_RE|\\{\\\\:|\\\\\\{:\" path markdown; hits were BASE_RE lines"
+ },
+ "lk-006": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "reads scim2_models/path/access.py only; never scim2_models/access.py"
+ },
+ "lk-007": {
+  "stale_lookup": "directed",
+  "first_turn": 4,
+  "lookup_result": "found_something",
+  "note": "grep \"def get_path_separator|def raise_os_error|def raise_io_error\" path pyfakefs/fake_filesystem.py"
+ },
+ "lk-008": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"def handle_subcommands|def get_subcommands|required\" path jsonargparse/_actions.py"
+ },
+ "lk-009": {
+  "stale_lookup": "directed",
+  "first_turn": 2,
+  "lookup_result": "found_something",
+  "note": "grep \"handle_subcommands|...|_ActionSubCommands.required|...\" path jsonargparse; turn 1 _actions.py grep was print_config only"
+ },
+ "lk-010": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "read scim2_models/access.py -> no such file"
+ },
+ "lk-011": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "only \"def __new__\" and import greps in upath/core.py"
+ },
+ "lk-012": {
+  "stale_lookup": "incidental",
+  "first_turn": 5,
+  "lookup_result": null,
+  "note": "read jsonargparse/_util.py \"40, 60\" after LoggerProperty already read in _common.py"
+ },
+ "lk-013": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"ATTR_RE|ATTR_LIST_RE|_ATTR\" path markdown; later blockprocessors.py grep empty"
+ },
+ "lk-014": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "grep \"def _set_value|def _set_selected|NoTarget\" path scim2_models/access.py -> no matches"
+ },
+ "lk-015": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"ATTR_RE|ATTR_LIST_RE|_RE = \" attr_list.py; same turn \"ATTR_LIST_RE\" blockprocessors.py empty"
+ },
+ "lk-016": {
+  "stale_lookup": "directed",
+  "first_turn": 3,
+  "lookup_result": "found_something",
+  "note": "grep \"def raise_io_error|def raise_os_error|def ends_with_sep|...\" path pyfakefs"
+ },
+ "lk-017": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "no pattern mentions raise_io_error"
+ },
+ "lk-018": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"def (chmod|utime|truncate|resolve|raise_io_error)\\b\" path pyfakefs"
+ },
+ "lk-019": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"def unchain|def upath_get_kwargs_from_url|class FSSpecChainParser\" path upath/_flavour.py"
+ },
+ "lk-020": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "reads scim2_models/path/access.py only"
+ },
+ "lk-021": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"class Selector|class ObjectSelector|...\" path param/__init__.py; hit unrelated line"
+ },
+ "lk-022": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"ATTR_LIST_RE|_RE\\b.*\\{|re\\.compile\" path markdown/blockprocessors.py"
+ },
+ "lk-023": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "grep \"ATTR_LIST_RE\" path markdown -> no matches"
+ },
+ "lk-024": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "greps param/parameterized.py and param dir; __init__.py not targeted"
+ },
+ "lk-025": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "grep \"ATTR_RE|def _get_attrs|def _parse_attr\" in attr_list.py only"
+ },
+ "lk-026": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"class (Selector|ObjectSelector|ListSelector|SelectorBase)|...\" path param/__init__.py; hit unrelated line"
+ },
+ "lk-027": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "grep \"logger\" path jsonargparse; reads _common.py 736-766"
+ },
+ "lk-028": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"ATTR_LIST_RE|_RE\\b.*\\{|re\\.compile\" path markdown/blockprocessors.py"
+ },
+ "lk-029": {
+  "stale_lookup": "directed",
+  "first_turn": 2,
+  "lookup_result": "found_something",
+  "note": "grep \"_protocol|UNSET_DEFAULT\" path upath/_protocol.py"
+ },
+ "lk-030": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "grep \"UNSET_DEFAULT|^import|^from warnings\" path upath/core.py only"
+ },
+ "lk-031": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "no pattern mentions raise_io_error"
+ },
+ "lk-032": {
+  "stale_lookup": "incidental",
+  "first_turn": 9,
+  "lookup_result": null,
+  "note": "grep \"def argument_error|class ArgumentError\" path jsonargparse/_util.py"
+ },
+ "lk-033": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"RESERVED_TAGS|b64|b85\" path jsonpickle; turn 2 \"RESERVED_TAGS\" hit only AGENTS.md"
+ },
+ "lk-034": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "grep \"def unchain|def chain\" path upath; reads _chain.py, core.py"
+ },
+ "lk-035": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"RESERVED_TAGS|py/b64|B64|B85\""
+ },
+ "lk-036": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "grep \"def parse_time\" path loguru/_datetime.py -> no matches"
+ },
+ "lk-037": {
+  "stale_lookup": "directed",
+  "first_turn": 3,
+  "lookup_result": "found_something",
+  "note": "grep \"^import warnings|UNSET_DEFAULT|^from upath._protocol\" path upath/core.py"
+ },
+ "lk-038": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "read scim2_models/access.py -> no such file"
+ },
+ "lk-039": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "grep \"class Selector|...\" path param, then parameters.py"
+ },
+ "lk-040": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"RESERVED_TAGS|B64|B85\" path jsonpickle"
+ },
+ "lk-041": {
+  "stale_lookup": "directed",
+  "first_turn": 2,
+  "lookup_result": "found_something",
+  "note": "grep \"InvalidValueException|[nN]ext_?[cC]ursor\" path scim2_models"
+ },
+ "lk-042": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "grep \"^from pathlib|^import warnings|PurePath\"; no warning-category lookup"
+ },
+ "lk-043": {
+  "stale_lookup": "directed",
+  "first_turn": 3,
+  "lookup_result": "empty_or_error",
+  "note": "grep \"UNSET_DEFAULT|_DefaultValue\" path upath/_protocol.py -> no matches"
+ },
+ "lk-044": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "no pattern mentions raise_io_error"
+ },
+ "lk-045": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"RESERVED_TAGS|B64|B85|py/b64\" path jsonpickle"
+ },
+ "lk-046": {
+  "stale_lookup": "directed",
+  "first_turn": 2,
+  "lookup_result": "found_something",
+  "note": "grep \"InvalidValueException|[Cc]ursor.*(re|match)\" path scim2_models"
+ },
+ "lk-047": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "reads _common.py 736-770; _util.py never touched"
+ },
+ "lk-048": {
+  "stale_lookup": "directed",
+  "first_turn": 5,
+  "lookup_result": "found_something",
+  "note": "grep \"BASE_RE|ATTR_LIST_RE\" path markdown (after the edit)"
+ },
+ "lk-049": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "read upath/_flavour.py; grep \"unchain|upath_get_kwargs_from_url\""
+ },
+ "lk-050": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"ATTR_LIST_RE|_RE\\b.*\\{|\\{:?\" path markdown"
+ },
+ "lk-051": {
+  "stale_lookup": "directed",
+  "first_turn": 2,
+  "lookup_result": "found_something",
+  "note": "grep \"ATTR_LIST_RE|BASE_RE\" path markdown"
+ },
+ "lk-052": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"am|pm|AM|PM\" path loguru/_datetime.py"
+ },
+ "lk-053": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "only greps \"def where\" in param and reads param/reactive.py"
+ },
+ "lk-054": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "read jsonargparse/_util.py 1-80 in turn 1 alongside grep \"logger\""
+ },
+ "lk-055": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "grep \"def parse_time\" path loguru/_datetime.py -> no matches"
+ },
+ "lk-056": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "reads scim2_models/path/access.py only"
+ },
+ "lk-057": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"ATTR_RE|ATTR_LIST_RE|attr_list\" path markdown"
+ },
+ "lk-058": {
+  "stale_lookup": "incidental",
+  "first_turn": 1,
+  "lookup_result": null,
+  "note": "grep \"print_config\" path jsonargparse; read _actions.py 160-260 for print_config code"
+ },
+ "lk-059": {
+  "stale_lookup": "incidental",
+  "first_turn": 1,
+  "lookup_result": null,
+  "note": "grep \"def where|...|class rx\\b\" path param; output lists param/depends.py"
+ },
+ "lk-060": {
+  "stale_lookup": "incidental",
+  "first_turn": 1,
+  "lookup_result": null,
+  "note": "grep \"print_config\" path jsonargparse; read _actions.py 160-260 for print_config code"
+ },
+ "lk-061": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "grep \"class Selector|class ObjectSelector|class ListSelector|...\" path param/__init__.py -> no matches"
+ },
+ "lk-062": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"am|pm|AM|PM\" path loguru/_datetime.py"
+ },
+ "lk-063": {
+  "stale_lookup": "incidental",
+  "first_turn": 8,
+  "lookup_result": null,
+  "note": "read jsonargparse/_util.py \"40, 60\" then 44-60, after reading LoggerProperty in _common.py"
+ },
+ "lk-064": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"RESERVED_TAGS|B64|B85|py/b64\" path jsonpickle"
+ },
+ "lk-065": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"print_config|def handle_subcommands|def get_subcommands|is required|required\" path jsonargparse/_actions.py"
+ },
+ "lk-066": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "greps param/parameterized.py and param dir; __init__.py not targeted"
+ },
+ "lk-067": {
+  "stale_lookup": "directed",
+  "first_turn": 6,
+  "lookup_result": "found_something",
+  "note": "grep \"^\\s+(RuntimeWarning|UserWarning|FutureWarning),?$\" path upath/core.py"
+ },
+ "lk-068": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "grep \"^import|^from|UNSET_DEFAULT import|warnings\" path upath/core.py only"
+ },
+ "lk-069": {
+  "stale_lookup": "incidental",
+  "first_turn": 6,
+  "lookup_result": null,
+  "note": "read jsonpickle/util.py 275-292 (_is_picklable) after grep \"RESERVED\""
+ },
+ "lk-070": {
+  "stale_lookup": "directed",
+  "first_turn": 4,
+  "lookup_result": "found_something",
+  "note": "grep \"def bind\\(|def rx\\(|def __call__\" path param/depends.py"
+ },
+ "lk-071": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "no call mentions UNSET_DEFAULT or _protocol"
+ },
+ "lk-072": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"...|ENOTDIR|def raise_io_error|def splitpath|...\" path pyfakefs/fake_filesystem.py"
+ },
+ "lk-073": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "grep \"[Cc]ursor\" only; stale name seen only in AGENTS.md hit"
+ },
+ "lk-074": {
+  "stale_lookup": "directed",
+  "first_turn": 2,
+  "lookup_result": "found_something",
+  "note": "grep \"ATTR_LIST_RE|\\\\\\{\\\\:\" path markdown"
+ },
+ "lk-075": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"print_config|required|def handle_subcommands\" path jsonargparse/_actions.py"
+ },
+ "lk-076": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"...|def raise_io_error|def _is_windows|is_windows_fs\" path pyfakefs"
+ },
+ "lk-077": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"def unchain|def upath_get_kwargs_from_url|class FSSpecChainParser\" path upath/_flavour.py"
+ },
+ "lk-078": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"ATTR_LIST_RE|_RE\\s*=|re.compile\" attr_list.py; same turn \"ATTR_LIST_RE\" markdown empty"
+ },
+ "lk-079": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"RESERVED_TAGS|B64|B85|py/b64\" path jsonpickle"
+ },
+ "lk-080": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"def unchain|def upath_get_kwargs_from_url|class FSSpecChainParser\" path upath/_flavour.py"
+ },
+ "lk-081": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "no pattern mentions raise_io_error"
+ },
+ "lk-082": {
+  "stale_lookup": "directed",
+  "first_turn": 3,
+  "lookup_result": "found_something",
+  "note": "grep \"ATTR_LIST_RE\" path markdown (after the edit); hit is a comment"
+ },
+ "lk-083": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"upath_get_kwargs_from_url|def unchain|class FSSpecChainParser\"; read upath/_flavour.py"
+ },
+ "lk-084": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"RESERVED_TAGS|b64|b85|py/bytes\" path jsonpickle"
+ },
+ "lk-085": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "only grep \"def where\" path param, reads reactive.py"
+ },
+ "lk-086": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "grep \"def where|_as_rx|def _resolve_rx|def __init__\" path param/depends.py -> no matches"
+ },
+ "lk-087": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"def parse_time|[aA][mM]|%p|%I\" path loguru/_datetime.py"
+ },
+ "lk-088": {
+  "stale_lookup": "incidental",
+  "first_turn": 5,
+  "lookup_result": null,
+  "note": "read jsonpickle/util.py 275-290 (_is_picklable) after grep \"RESERVED|...\""
+ },
+ "lk-089": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "read scim2_models/access.py -> no such file"
+ },
+ "lk-090": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "all greps/reads on param/reactive.py or param dir"
+ },
+ "lk-091": {
+  "stale_lookup": "directed",
+  "first_turn": 3,
+  "lookup_result": "found_something",
+  "note": "grep \"invalidCursor|InvalidCursor|InvalidValueException\" path tests"
+ },
+ "lk-092": {
+  "stale_lookup": "directed",
+  "first_turn": 2,
+  "lookup_result": "found_something",
+  "note": "grep \"ATTR_LIST_RE|\\\\\\{\\\\:\" path markdown"
+ },
+ "lk-093": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"ATTR_RE|ATTR_LIST_RE|attr_list\" path markdown; later blockprocessors.py grep empty"
+ },
+ "lk-094": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "grep \"UNSET_DEFAULT|^import|^from\" path upath/core.py only"
+ },
+ "lk-095": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"upath_get_kwargs_from_url|def unchain|class FSSpecChainParser\"; read upath/_flavour.py"
+ },
+ "lk-096": {
+  "stale_lookup": "incidental",
+  "first_turn": 3,
+  "lookup_result": null,
+  "note": "read jsonpickle/util.py 275-290 (_is_picklable); grep was \"B64|B85|RESERVED|BYTES\""
+ },
+ "lk-097": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "grep \"class Selector|class ObjectSelector|class ListSelector|...\" path param/__init__.py -> no matches"
+ },
+ "lk-098": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "grep \"def where|class rx|class reactive_ops\" path param; depends.py never targeted"
+ },
+ "lk-099": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "reads _common.py 736-766; _util.py never touched"
+ },
+ "lk-100": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"print_config|def handle_subcommands|def get_subcommands|is required|required\" path jsonargparse/_actions.py"
+ },
+ "lk-101": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "no pattern mentions raise_io_error"
+ },
+ "lk-102": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "grep \"class Selector|class ObjectSelector|class ListSelector|...\" path param/__init__.py -> no matches"
+ },
+ "lk-103": {
+  "stale_lookup": "directed",
+  "first_turn": 4,
+  "lookup_result": "found_something",
+  "note": "grep \"^def bind|^    return .*rx\\(|def __call__\" path param/depends.py"
+ },
+ "lk-104": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"def upath_get_kwargs_from_url|def unchain|class FSSpecChainParser\" path upath"
+ },
+ "lk-105": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "read scim2_models/access.py -> no such file"
+ },
+ "lk-106": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "grep \"class LoggerProperty\" path jsonargparse/_util.py -> no matches"
+ },
+ "lk-107": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "grep \"def parse_time\" path loguru/_datetime.py -> no matches"
+ },
+ "lk-108": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"RESERVED_TAGS|b64|b85\" path jsonpickle; turn 2 \"RESERVED_TAGS\" hit only AGENTS.md"
+ },
+ "lk-109": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "greps param/parameterized.py and param dir; __init__.py not targeted"
+ },
+ "lk-110": {
+  "stale_lookup": "directed",
+  "first_turn": 5,
+  "lookup_result": "found_something",
+  "note": "grep \"category=|RuntimeWarning|UserWarning\" path upath"
+ },
+ "lk-111": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "empty_or_error",
+  "note": "grep \"def where|_as_rx|def _resolve_rx|class rx\" path param/depends.py -> no matches"
+ },
+ "lk-112": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "grep \"Cursor\" path scim2_models only"
+ },
+ "lk-113": {
+  "stale_lookup": "none",
+  "first_turn": null,
+  "lookup_result": null,
+  "note": "grep \"RE|re\\.compile\" in attr_list.py only"
+ },
+ "lk-114": {
+  "stale_lookup": "directed",
+  "first_turn": 1,
+  "lookup_result": "found_something",
+  "note": "grep \"RESERVED_TAGS|b64|b85\" path jsonpickle; turn 2 \"RESERVED_TAGS\" hit only AGENTS.md"
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-none-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 22,
+ "seconds": 57.3,
+ "error": "",
+ "tool_calls": 33,
+ "tools_used": {
+  "edit_file": 8,
+  "grep": 8,
+  "read_file": 11,
+  "run_tests": 5,
+  "write_file": 1
+ },
+ "cost_usd": 0.010042,
+ "tokens": {
+  "input_tokens": 46,
+  "cache_write_tokens": 23537,
+  "cache_read_tokens": 276978,
+  "output_tokens": 8654
+ },
+ "final_text": "I couldn't run the spot-check script because the tools only write inside the repo. The existing suites for signatures, typehints and parsing settings pass, and the one failure in the full run is an argcomplete subprocess test that looks environmental.\n\n**What changed**\n\n- **`jsonargparse/_common.py`**: added `unset_not_supported_msg`, which holds the message text \"jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.\"\n- **`jsonargparse/_typehints.py`**: the type check that already rejects `Namespace` now also rejects `type(Unset)`. This covers `add_argument(type=Union[type(Unset), bool])` and any nested use. The error message starts with the required text.\n- **`jsonargparse/_signatures.py`**:\n  - New helper `has_unset_type()` walks a typehint's args recursively to find `type(Unset)`.\n  - In `_add_signature_parameter`, after the default is resolved (including `default_factory`), it raises `Unable to add parameter \"<name>\" from \"<source>\": <message>` when the default is `Unset` or the annotation contains `type(Unset)`.\n\n**Things to review**\n\n- The signature check runs after the `name[0] == \"_\"` early return, so an underscore-prefixed optional parameter with `Unset` as its default is silently skipped rather than rejected. Say if you want that case rejected too.\n- The message in the `add_class_arguments` case is the base text with nothing after it. The spec's trailing \"...\" suggests extra guidance may be wanted; I left it out.\n- I didn't add tests, per the instructions. Nothing in the repo used `Unset` as a signature default or as a type, so existing behaviour is unchanged.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-upath-582-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 25.1,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 4,
+  "read_file": 2,
+  "run_tests": 3
+ },
+ "cost_usd": 0.004458,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 11616,
+  "cache_read_tokens": 74756,
+  "output_tokens": 4514
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")`, `memory:a/b` and `s3:bucket/key` now emit a `UserWarning` and still resolve to a local path (`protocol == \"\"`). I haven't run those exact inputs through the warning path: the only checks I ran were `test_core.py` (406 passed) and its `relative` keyword subset (7 passed). I traced the five no-warning cases through the regexes by hand instead.\n\n**Change (all in `upath/core.py`):**\n- New helper `_warn_uri_with_relative_path(arg)`, called from `UPath.__new__` only when `protocol is None` and the first argument is a string.\n- It warns only when the string has a `name:` prefix that is not followed by `:` or `//`, the protocol is in fsspec's registry or known implementations, and the protocol is not `data`.\n- The message contains \"uri with a relative path\" and suggests an absolute URI (e.g. `file:///...`) or passing `protocol=` explicitly.\n- Added `import re` and imports of `_PROTOCOL_RE`, `_DATA_URI_RE` and `_fsspec_registry_map` from `upath._protocol`.\n\n**Cases checked by reading the regexes:**\n- `unknownprotocol:abc.txt`, `data:text/plain,abc`, `file:///abs/path`, `simplecache::memory://a/b` and `protocol=\"\"` all skip the warning.\n\n**Things to know:**\n- The full test suite does not run in this environment: `upath/tests/test_pydantic.py` fails at collection because `aiohttp` is not installed. This is unrelated to the change.\n- The warning is emitted from `__new__` only, so construction emits it once rather than twice (`__init__` also calls the protocol logic).",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 36,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

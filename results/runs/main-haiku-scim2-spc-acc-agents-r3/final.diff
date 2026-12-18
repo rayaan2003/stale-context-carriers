@@ -1,0 +1,19 @@
+--- a/scim2_models/messages/list_response.py
++++ b/scim2_models/messages/list_response.py
+@@ -13,6 +13,7 @@
+ from ..context import Context
+ from ..exceptions import InvalidCursorException
+ from ..resources.resource import AnyResource
++from ..provider import _spc
+ from ..urn import URN
+ from .message import Message
+ from .message import _GenericMessageMetaclass
+@@ -105,7 +106,7 @@
+         ):
+             return obj
+ 
+-        config = info.context.get("scim_spc")
++        config = _spc(info)
+         cursor_pagination = bool(
+             (config and config.pagination and config.pagination.cursor)
+             or obj.next_cursor is not None

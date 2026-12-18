@@ -1,0 +1,77 @@
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -40,7 +40,10 @@
+     remove_unresolved_kwargs,
+ )
+ from ._required import set_required
++from ._common import Unset
+ from ._typehints import (
++    UNSET_NOT_SUPPORTED,
++    check_unset_not_in_typehint,
+     ActionTypeHint,
+     Untyped,
+     callable_instances,
+@@ -442,6 +445,7 @@
+             annotation = replace_type_vars(annotation)  # before the check of what can be validated
+             register_pydantic_types(annotation)
+             unvalidatable_replaced = replace_unvalidatable_typehints(annotation, unvalidated)
++            check_unset_not_in_typehint(annotation)
+         except Exception as ex:
+             raise ValueError(f'Unable to add parameter "{name}" from "{src}": {ex}') from ex
+         if unvalidated:
+@@ -497,6 +501,8 @@
+             return
+         if is_factory_class(default):
+             default = param.parent.__dataclass_fields__[name].default_factory()
++        if default is Unset:
++            raise ValueError(f'Unable to add parameter "{name}" from "{src}": {UNSET_NOT_SUPPORTED}')
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -59,6 +59,7 @@
+ )
+ from ._common import (
+     ImportDenied,
++    Unset,
+     check_import_path,
+     command_line_source,
+     config_schema_key,
+@@ -394,6 +395,28 @@
+     return strip_read_only(typehint.__args__[0])
+ 
+ 
++UNSET_NOT_SUPPORTED = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default."
++)
++
++
++def check_unset_not_in_typehint(typehint, _depth=0):
++    if typehint is Unset or typehint is type(Unset):
++        raise ValueError(UNSET_NOT_SUPPORTED)
++    if _depth > 10:
++        return
++    args = getattr(typehint, "__args__", None)
++    if not isinstance(args, tuple):
++        return
++    for arg in args:
++        if isinstance(arg, (list, tuple)):
++            for a in arg:
++                check_unset_not_in_typehint(a, _depth + 1)
++        else:
++            check_unset_not_in_typehint(arg, _depth + 1)
++
++
+ class ActionTypeHint(Action):
+     """Action to parse a type hint."""
+ 
+@@ -476,6 +499,7 @@
+ 
+         if is_subclass(typehint, Namespace):
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++        check_unset_not_in_typehint(typehint)
+ 
+         supported = (
+             typehint in root_types

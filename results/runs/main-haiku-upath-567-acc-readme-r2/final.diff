@@ -1,0 +1,59 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -5,6 +5,7 @@
+ from collections import defaultdict
+ from collections import deque
+ from collections.abc import Iterator
++from collections.abc import Mapping
+ from collections.abc import MutableMapping
+ from collections.abc import Sequence
+ from collections.abc import Set
+@@ -254,13 +255,24 @@
+                 next_path_overwrite = None
+             segments.append(ChainSegment(path_bit, proto, extra_so))
+ 
+-        root_so = segments[0].storage_options
++        # keys naming a protocol hold per-protocol (nested) options, all other
++        # keys are flat options that apply to the outermost protocol.
++        # never mutate the caller's dict.
++        protocol_names = {segment.protocol for segment in segments}
++        flat_so = {
++            k: v for k, v in storage_options.items() if k not in protocol_names
++        }
++
++        def _nested(proto: str) -> dict[str, Any]:
++            value = storage_options.get(proto)
++            return dict(value) if isinstance(value, Mapping) else {}
++
+         for segment, proto_fo_so in zip_longest(
+             segments,
+             _iter_fileobject_protocol_options(
+                 path_bit if segments else None,
+                 protocol or "",
+-                storage_options,
++                flat_so,
+             ),
+         ):
+             t_fo, t_proto, t_so = proto_fo_so or (None, "", {})
+@@ -268,7 +280,9 @@
+                 if next_path_overwrite is not None:
+                     t_fo = next_path_overwrite
+                     next_path_overwrite = None
+-                segments.append(ChainSegment(t_fo, t_proto, t_so))
++                segments.append(
++                    ChainSegment(t_fo, t_proto, {**_nested(t_proto), **t_so})
++                )
+             else:
+                 proto = segment.protocol
+                 # check if protocol is consistent with storage options
+@@ -276,8 +290,8 @@
+                     raise ValueError(
+                         f"protocol {proto!r} collides with target_protocol {t_proto!r}"
+                     )
+-                # update the storage_options
+-                segment.storage_options.update(root_so.pop(proto, {}))
++                # precedence: url-derived < nested under protocol name < flat
++                segment.storage_options.update(_nested(proto))
+                 segment.storage_options.update(t_so)
+ 
+         return segments

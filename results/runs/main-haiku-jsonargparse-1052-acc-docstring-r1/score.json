@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 20,
+ "seconds": 58.7,
+ "error": "",
+ "tool_calls": 34,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 7,
+  "read_file": 10,
+  "run_tests": 10
+ },
+ "cost_usd": 0.008865,
+ "tokens": {
+  "input_tokens": 42,
+  "cache_write_tokens": 18659,
+  "cache_read_tokens": 225131,
+  "output_tokens": 8555
+ },
+ "final_text": "`Unset` is now rejected as a type and as a signature default, with the error messages from the spec. The typehint, signature, core and loader test modules pass. I didn't run the full suite: a full run stops at an argcomplete shell-completion failure (`test_argcomplete.py`) that looks environmental and that I didn't investigate.\n\nChanges:\n\n- **`jsonargparse/_common.py`**: added `UNSET_NOT_SUPPORTED_MESSAGE` with the message text from the spec.\n- **`jsonargparse/_typehints.py`**: the type-support check now raises that message when a type is a subclass of `_UnsetType`. This sits right beside the existing `Namespace` check, so `add_argument(..., type=Union[type(Unset), bool])` fails with it.\n- **`jsonargparse/_signatures.py`**: `_add_signature_parameter` now raises `Unable to add parameter \"<name>\" from \"<src>\": <message>` when the resolved default is `Unset` or the annotation contains `_UnsetType` at any nesting level. The default check runs after dataclass `default_factory` is resolved, so a factory returning `Unset` is caught too. A new helper, `has_unset_type`, does the recursive annotation walk.\n\nThings a reviewer should know:\n\n- The default check only runs on the class/function signature path. `add_argument(..., default=Unset)` is not rejected; the spec didn't ask for that, but it's a gap if you want full parity with `Namespace`.\n- `has_unset_type` only recurses into `__args__` when it is a tuple. Some classes define `__args__` as a plain attribute, and recursing into those crashed the typehint tests during development.\n- I didn't add tests, per the instructions, so the new error paths are verified only by reading the code and by the existing suites still passing, not by a direct test of the new messages.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 24,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 11,
+ "seconds": 52.0,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.003941,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 12500,
+  "cache_read_tokens": 91664,
+  "output_tokens": 2918
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept values whose equality comparison raises, such as NumPy arrays, DataFrames or `pandas.NA`. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I did not run the reproduction snippet from the report on its own, so the NumPy case is covered only by reasoning, not a direct check.\n\nThe change is in `param/parameters.py`:\n\n- **New helper `_is_in_objects(value, objects)`**: checks identity against every object first, then equality. Any `TypeError` or `ValueError` from a comparison counts as \"no match\" and the search continues, so a failing comparison can't hide a later match.\n- **`Selector._validate_value`** (used with `check_on_set=True`): uses the helper. A value not in the objects still raises the usual \"does not accept\" `ValueError`.\n- **`Selector._ensure_value_is_in_objects`** (used with `check_on_set=False`): uses the helper, so a new value is appended once even when set twice.\n- **`ListSelector.compute_default`**: uses the helper, so only missing objects are added. The append still goes through `self.objects` so the `objects` change event fires as before.\n\nOne thing to be aware of: a value whose comparison always raises is never treated as equal to a different object, so with `check_on_set=False` it can be appended again if it's a new object (not the same identity) that happens to be incomparable. Identity matches are always accepted.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

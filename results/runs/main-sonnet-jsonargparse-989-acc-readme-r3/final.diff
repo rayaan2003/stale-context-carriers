@@ -1,0 +1,37 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -320,6 +320,23 @@
+                 "--version", action="version", version="%(prog)s " + version, help="Print version and exit."
+             )
+ 
++    @property
++    def logger(self) -> logging.Logger:
++        """The logger property for the parser, propagated to subcommand parsers when set."""
++        return self._logger
++
++    @logger.setter
++    def logger(self, logger):
++        ActionsContainer.logger.fset(self, logger)  # type: ignore[attr-defined]
++        subparsers = getattr(self, "_subparsers", None)
++        if subparsers is None:
++            return
++        for action in subparsers._group_actions:
++            if isinstance(action, ActionSubCommands):
++                for subparser in action._name_parser_map.values():
++                    if subparser._logger is not self._logger:
++                        subparser.logger = self._logger
++
+     ## Parsing methods ##
+ 
+     def _parse_known_args_internal(self, args=None, namespace=None, *, argcomplete: bool = False):
+@@ -1201,7 +1218,9 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        self._logger.error(message)
++        if not getattr(ex, "error_logged", False):
++            self._logger.error(message)
++        error.error_logged = True  # type: ignore[attr-defined]
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():

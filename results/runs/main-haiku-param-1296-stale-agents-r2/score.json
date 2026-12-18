@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 49.7,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.003226,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 11457,
+  "cache_read_tokens": 45294,
+  "output_tokens": 2680
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept values whose `==` cannot be used in a boolean context. The full test suite passes (2479 passed, 57 skipped, 2 xfailed).\n\nAll changes are in `param/parameters.py`:\n\n- **New helper `Selector._contains(val)`**: first scans for an identical object (`is`), then scans for an equal one. A comparison that raises `TypeError` or `ValueError` counts as a non-match and the scan continues, so a raising comparison never hides a later match.\n- **`_validate_value`** uses `_contains` instead of `value not in self.objects`. A value not among the objects still raises the usual `does not accept` `ValueError`.\n- **`_ensure_value_is_in_objects`** uses `_contains` before appending. With `check_on_set=False`, a value set twice is appended once.\n- **`ListSelector.compute_default`** uses `_contains` and appends to `_objects` directly, so only missing objects are added.\n\nI did not run the NumPy/pandas/`pandas.NA` reproduction from the report, and I did not add tests. The fix relies on the standard identity-then-equality check, so identical objects are accepted whatever `==` does.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 24,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

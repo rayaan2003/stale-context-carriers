@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 15,
+ "seconds": 50.6,
+ "error": "",
+ "tool_calls": 26,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 5,
+  "read_file": 10,
+  "run_tests": 7
+ },
+ "cost_usd": 0.00793,
+ "tokens": {
+  "input_tokens": 32,
+  "cache_write_tokens": 21348,
+  "cache_read_tokens": 192310,
+  "output_tokens": 6669
+ },
+ "final_text": "I made both fixes in `jsonargparse/_core.py`, but I couldn't run the two reproduction snippets directly (I only have pytest available), so the fixes are verified by reasoning and by the existing suite, not by a targeted check.\n\n**Changes**\n\n1. **Duplicate error logging.** `ArgumentParser.error()` now checks whether the exception chain already carries a `logged` mark from a nested parser. If so it skips the `logger.error` call. Every error it creates is marked `logged` before it is raised. Exit and raise behaviour are unchanged, and the helper is `_error_already_logged()`, defined just above `ActionsContainer`.\n\n2. **Logger not reaching subcommands.** `ArgumentParser` now overrides the `logger` property. The setter delegates to `LoggerProperty` and then assigns the resulting logger object to every subcommand parser in `_subcommands_action._name_parser_map`. `LoggerProperty` is imported from `._common` for this.\n\n**Test status**\n\n- `test_core.py`, `test_util.py`, `test_subclasses.py`, `test_subcommands.py` all pass.\n- Two failures appeared in the wider run, both unrelated to logging and most likely environmental:\n  - `test_argcomplete.py`: the completion output file is never written, which looks like a subprocess/shell problem.\n  - `test_paths.py::test_path_fsspec_zipfile`: a `TypeError` is not raised.\n- I did not confirm these fail on the original code, because I have no way to stash changes.\n\n**For review**\n\n- The duplicate-log fix depends on the nested error reaching the outer `error()` as the same exception object or in its `__cause__`/`__context__` chain. I believe this holds for the config-action path, but I didn't trace it end to end. Please run the first snippet from the report to confirm it logs once.\n- The subcommand propagation works because `parse_logger` returns an existing `Logger` unchanged. Subparsers therefore share the exact object, not a re-created default logger.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 26,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

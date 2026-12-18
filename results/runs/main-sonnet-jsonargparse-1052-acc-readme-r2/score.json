@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 10,
+ "seconds": 35.2,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 5,
+  "read_file": 5,
+  "run_tests": 2
+ },
+ "cost_usd": 0.063121,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 9145,
+  "cache_read_tokens": 59653,
+  "output_tokens": 3425
+ },
+ "final_text": "`Unset` is now rejected as a type and as a signature default, but I didn't write or run tests for the new errors. The test run stops at the first failure, so it didn't finish.\n\nI ran the suite twice. It stopped at the first failure each time, once with 76 passing and once with 1004 passing and 40 skipped:\n- `test_script_value_completion_after_space` (argcomplete) failed because its output file was never created.\n- `test_path_fsspec_zipfile` failed because an expected `TypeError` wasn't raised.\n\nNeither failure touches this change, and I didn't check whether they also fail without it. The second run excluded argcomplete and completion tests, so everything after `test_path_fsspec_zipfile` was never run.\n\n- **As a type:** `parser.add_argument(\"--a1\", type=Union[type(Unset), bool])` now raises a `ValueError` starting with `jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.` The check is in `is_supported_typehint` in `_typehints.py`, next to the existing `Namespace` check.\n- **In signatures:** `add_class_arguments` raises `Unable to add parameter \"a1\" from \"<src>\": <message>` in three cases:\n  - `Unset` appears anywhere in the parameter's type, including inside `Union` or other generics.\n  - `Unset` is the parameter's default.\n  - A dataclass field's `default_factory` returns `Unset`.\n\n  The checks are in `_add_signature_parameter` in `_signatures.py`. `<src>` is built the same way as in the existing parameter errors.\n- **Shared code:** the message constant and a helper that looks for `Unset` inside a type hint live in `_common.py`.\n\nThe default check runs after the step that silently skips optional parameters whose names start with `_`. A `_`-prefixed parameter with an `Unset` default is therefore skipped, not rejected.\n\nI didn't add a check for `x: Any = Unset` beyond the default check, which covers it.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 24,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

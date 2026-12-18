@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 16.7,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 4,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002132,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 6805,
+  "cache_read_tokens": 37513,
+  "output_tokens": 1811
+ },
+ "final_text": "`ListResponse` validation now honours a `ScimProvider`'s service provider configuration, whether the provider is passed with `scim_provider=` or opened as a `with provider:` block. A cursor-only provider no longer requires `totalResults` on the last page.\n\n**Change:** in `scim2_models/messages/list_response.py`, the cursor-pagination check read `info.context.get(\"scim_spc\")` directly, so it never saw the provider's config. It now calls `_spc(info)` from `scim2_models/provider.py`, the same helper the other passes use. That helper prefers an explicit `scim_spc=` and otherwise falls back to the explicit or ambient provider's `config`. I also updated the method docstring, which pointed to a non-existent `scim2_models/context.py` location.\n\n**Verification:** the `tests/` suite passes (2090 passed, 3 skipped). I did not run your snippet directly. The `doc/` tests could not be collected because `sqlalchemy` is not installed in this environment, so they were excluded from the run.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

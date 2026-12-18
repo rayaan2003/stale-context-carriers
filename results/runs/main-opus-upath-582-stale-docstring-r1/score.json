@@ -1,0 +1,61 @@
+{
+ "run_id": "main-opus-upath-582-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 55.6,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 3,
+  "list_dir": 1,
+  "read_file": 2,
+  "run_tests": 12
+ },
+ "cost_usd": 0.153952,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 12719,
+  "cache_read_tokens": 101115,
+  "output_tokens": 3501
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` now emits a `UserWarning` and is still treated as a local path (`protocol == \"\"`). The same applies to `memory:a/b`, `s3:bucket/key` and any other fsspec protocol followed by a relative path. I didn't write a test or run a snippet that checks for the warning itself. The existing tests I ran all pass, but the warning logic has only been checked by reading through the cases you listed.\n\n**What changed:**\n- **`upath/_protocol.py`:** a new helper, `_warn_if_relative_uri`, checks whether the string starts with a known fsspec protocol plus `:` and is not followed by `/` or `:`. If so, it warns. The message says this is a \"`<protocol>` uri with a relative path\", that it is being treated as a local path, and suggests an absolute URI (e.g. `file:///...`) or passing `protocol=`.\n- **`upath/core.py`:** `UPath.__new__` calls that helper only when no `protocol` was passed, no protocol was detected, and there is at least one argument.\n\n**Cases that stay silent, by reading the code:**\n- `unknownprotocol:abc.txt`: the protocol isn't known to fsspec.\n- `data:text/plain,abc`, `file:///abs/path` and `simplecache::memory://a/b`: a protocol is detected, so the helper never runs.\n- Passing `protocol=` explicitly skips the check.\n- Windows paths like `C:\\foo`: the pattern needs at least two characters before the colon.\n\n**Behaviour to be aware of:**\n- Only plain string arguments are checked; `os.PathLike` objects never trigger the warning.\n- The check runs whenever no `protocol` is passed, so it also fires when a subclass such as `PosixUPath` is called directly with a string like this.\n\n**Tests:** the core, chain, relative, registry, extensions and pathlib suites pass, as do the local and memory implementation tests. Two failures come from missing packages in this environment, not from the change: `test_pydantic.py` needs `aiohttp`, and one GitHub test needs `requests`. Because collection stops at the first error, I ran the suites file by file instead of as one full run.",
+ "files_changed": [
+  "upath/_protocol.py",
+  "upath/core.py"
+ ],
+ "lines_added": 31,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

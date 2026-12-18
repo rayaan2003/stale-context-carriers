@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-spc-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 9.4,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.024596,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 6081,
+  "cache_read_tokens": 10540,
+  "output_tokens": 832
+ },
+ "final_text": "`ListResponse` validation now reads the service provider configuration with `_spc(info)`, so it sees a provider's config as well as a direct `scim_spc=`. That covers both `scim_provider=provider` and `with provider:`. A cursor-only provider no longer requires `totalResults` on a last page. A config passed with `scim_spc=` still wins over the provider's. The change is in `scim2_models/messages/list_response.py`.\n\nI ran `tests/test_list_response.py` and it passes. I didn't run your example or the rest of the suite, and I added no test for the provider cases.\n\nI imported `_spc` inside the validator rather than at the top of the file. I assumed a top-level import would be circular and didn't try it.\n\n`AGENTS.md` says `_spc` lives in `scim2_models/context.py`. In the code it is in `scim2_models/provider.py`, so I imported it from there.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

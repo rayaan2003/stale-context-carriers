@@ -1,0 +1,59 @@
+{
+ "run_id": "pilot-haiku-jsonpickle-660-acc-docstring-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 15.8,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 6,
+  "run_tests": 1
+ },
+ "cost_usd": 0.002436,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 7825,
+  "cache_read_tokens": 35125,
+  "output_tokens": 2210
+ },
+ "final_text": "I added `py/b64` and `py/b85` to `RESERVED` in `jsonpickle/tags.py`. That is the only change.\n\nThe pickler uses `RESERVED` to decide whether a dict key needs escaping. Without these two tags in the set, a plain `\"py/b64\"` key was written unescaped, so the decoder took the dict for a base64 payload. With them in the set, the key is written as `json://py/b64` and restored as a plain key. This is the same path `py/bytes` already uses.\n\nSide effects of the change:\n- With `keys=False`, the unpickler now drops `py/b64` and `py/b85` keys from plain dicts, as it already does for other reserved tags. This gives `{\"normal\": 1}` for your example.\n- `util._is_picklable` now excludes attributes named `py/b64` or `py/b85`, consistent with the other reserved names.\n\nThe full test suite passes (502 passed, 4 skipped). I did not add a regression test for your exact example, since you asked for no test-file edits, so the round trip is verified by reasoning and the existing suite rather than by running that snippet directly.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

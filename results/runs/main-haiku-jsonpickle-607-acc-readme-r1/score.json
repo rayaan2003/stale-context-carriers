@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 19.5,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.001603,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 6056,
+  "cache_read_tokens": 19175,
+  "output_tokens": 1306
+ },
+ "final_text": "Compiled regex flags now survive the encode/decode round trip. The fix is in `RegexHandler` in `jsonpickle/handlers.py`:\n\n- **`flatten`** also writes `data[\"flags\"] = obj.flags`.\n- **`restore`** calls `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`. The `.get` default means payloads encoded before this change still decode, with flags of 0 as before.\n\nTest results: all tests pass except `tests/sklearn_test.py::test_decision_tree`, which fails in the numpy extension (`could not assign tuple of length 0 to structure with 10 fields`). That code path doesn't touch regex handling, and I didn't confirm it fails without my change. Running the suite with `sklearn` deselected gives 378 passed, 1 skipped. Regex-related tests pass. I did not add a test for flags, since you asked for no test edits.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,105 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -104,6 +104,7 @@
+ )
+ from ._typehints import (
+     ActionTypeHint,
++    check_unset_not_supported,
+     has_subclass_spec,
+     is_subclass_spec,
+     replace_type_vars,
+@@ -200,6 +201,7 @@
+                 is_required = bool(kwargs.get("required", False))
+             kwargs["type"] = strip_required_typehint(kwargs["type"], is_required, f'"{arg_name}"')
+             kwargs["type"] = replace_type_vars(kwargs["type"])
++            check_unset_not_supported(kwargs["type"])
+             if is_subclasses_disabled(kwargs["type"]):
+                 nested_key = args[0].lstrip("-")
+                 self.add_class_arguments(kwargs.pop("type"), nested_key, sub_configs=sub_configs, **kwargs)
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -11,6 +11,7 @@
+ from ._actions import _ActionConfigLoad
+ from ._common import (
+     LoggerProperty,
++    Unset,
+     get_generic_origin,
+     get_unaliased_type,
+     is_final_class,
+@@ -42,8 +43,10 @@
+ from ._required import set_required
+ from ._typehints import (
+     ActionTypeHint,
++    UNSET_NOT_SUPPORTED_MESSAGE,
+     Untyped,
+     callable_instances,
++    check_unset_not_supported,
+     get_subclass_names,
+     is_list_pathlike,
+     is_optional,
+@@ -441,6 +444,7 @@
+         unvalidated: list = []
+         try:
+             annotation = replace_type_vars(annotation)  # before the check of what can be validated
++            check_unset_not_supported(annotation)
+             register_pydantic_types(annotation)
+             unvalidatable_replaced = replace_unvalidatable_typehints(annotation, unvalidated)
+         except Exception as ex:
+@@ -498,6 +502,8 @@
+             return
+         if is_factory_class(default):
+             default = param.parent.__dataclass_fields__[name].default_factory()
++        if default is Unset:
++            raise ValueError(f'Unable to add parameter "{name}" from "{src}": {UNSET_NOT_SUPPORTED_MESSAGE}')
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -78,6 +78,7 @@
+     parser_context,
+     validating_defaults,
+     validating_values,
++    Unset,
+ )
+ from ._instantiation import bind_call, get_class_instantiator
+ from ._loaders_dumpers import (
+@@ -394,6 +395,29 @@
+     return strip_read_only(typehint.__args__[0])
+ 
+ 
++UNSET_NOT_SUPPORTED_MESSAGE = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default."
++)
++
++
++def check_unset_not_supported(typehint, default=inspect._empty) -> None:
++    """Raises ValueError if the sentinel Unset is used as a type (or within one) or as a default."""
++    if default is Unset:
++        raise ValueError(UNSET_NOT_SUPPORTED_MESSAGE)
++    if typehint is Unset or typehint is type(Unset):
++        raise ValueError(UNSET_NOT_SUPPORTED_MESSAGE)
++    subtypes = getattr(typehint, "__args__", None)
++    if not isinstance(subtypes, tuple):  # e.g. a class may have an unrelated __args__ attribute
++        return
++    for subtype in subtypes:
++        if isinstance(subtype, (list, tuple)):  # e.g. Callable[[...], ...] arguments
++            for item in subtype:
++                check_unset_not_supported(item)
++        elif subtype is not Ellipsis:
++            check_unset_not_supported(subtype)
++
++
+ class ActionTypeHint(Action):
+     """Action to parse a type hint."""
+ 
+@@ -476,6 +500,8 @@
+ 
+         if is_subclass(typehint, Namespace):
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++        if typehint is type(Unset):
++            raise ValueError(UNSET_NOT_SUPPORTED_MESSAGE)
+ 
+         supported = (
+             typehint in root_types

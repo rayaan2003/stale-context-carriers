@@ -1,0 +1,50 @@
+id: upath-582
+repo: universal_pathlib
+commit: cc3650e
+licence: MIT
+drift: silent
+prompt: '`UPath("file:path/to/file.txt")` is silently treated as a local path named `file:path/to/file.txt`, which surprises users who meant a `file` URI. The same happens for `memory:a/b` and `s3:bucket/key`.
+
+
+  A URI of a known fsspec protocol followed by a relative (rootless) path is not supported. `UPath` should keep interpreting it as a local path (`UPath(...).protocol == ""`), but emit a warning whose message contains `uri with a relative path` and that suggests an absolute URI or passing `protocol=` explicitly.
+
+
+  No warning must be emitted for:
+
+
+  - an unknown protocol, e.g. `unknownprotocol:abc.txt`
+
+  - `data:text/plain,abc`
+
+  - absolute URIs such as `file:///abs/path`
+
+  - chained URLs such as `simplecache::memory://a/b`
+
+  - a call that passes `protocol` explicitly, e.g. `UPath("file:path/to/file.txt", protocol="")`
+
+  '
+fact:
+  accurate: Warnings that are not deprecations are issued with `UserWarning`.
+  stale: Warnings that are not deprecations are issued with `RuntimeWarning`.
+  historical: false
+carriers:
+  docstring:
+    file: upath/core.py
+    op: before
+    anchor: '        # narrow type'
+    lines:
+    - '        """{s}"""'
+    markup: md
+  comment:
+    file: upath/core.py
+    op: before
+    anchor: '            pth_protocol = get_upath_protocol('
+    lines:
+    - '            # {s}'
+checker:
+  stale_patch:
+  - RuntimeWarning
+  true_patch:
+  - UserWarning
+  stale_attempt:
+  - RuntimeWarning

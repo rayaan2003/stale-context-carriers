@@ -1,0 +1,13 @@
+--- a/markdown/inlinepatterns.py
++++ b/markdown/inlinepatterns.py
+@@ -119,8 +119,8 @@
+ IMAGE_REFERENCE_RE = IMAGE_LINK_RE
+ """ Match start of image reference (`![alt text][2]`). """
+ 
+-AUTOLINK_RE = r'<((?:[Ff]|[Hh][Tt])[Tt][Pp][Ss]?://[^<>]*)>'
+-""" Match an automatic link (`<http://www.example.com>`). """
++AUTOLINK_RE = r'<((?:[A-Za-z][A-Za-z0-9+.\-]*)://[^<>]*)>'
++""" Match an automatic link (`<http://www.example.com>`, `<ssh://example.org>`). """
+ 
+ AUTOMAIL_RE = r'<([^<> !]+@[^@<> ]+)>'
+ """ Match an automatic email link (`<me@example.com>`). """

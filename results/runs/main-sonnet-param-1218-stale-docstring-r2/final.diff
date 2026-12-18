@@ -1,0 +1,22 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5450,6 +5450,19 @@
+                 parameter = copy.copy(parameter)
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
++                # The new Parameter object shadows the inherited one, so
++                # cached parameters of this class and its subclasses are stale.
++                seen = set()
++                stack = [mcs]
++                while stack:
++                    c = stack.pop()
++                    if c in seen:
++                        continue
++                    seen.add(c)
++                    ns = c.__dict__.get('_param__private')
++                    if ns is not None:
++                        ns.class_ns.params.clear()
++                    stack.extend(c.__subclasses__())
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:

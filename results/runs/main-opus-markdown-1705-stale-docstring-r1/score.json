@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-markdown-1705-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 24.7,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 4
+ },
+ "cost_usd": 0.089463,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 7188,
+  "cache_read_tokens": 55270,
+  "output_tokens": 2119
+ },
+ "final_text": "I fixed the crash: `markdown.markdown(\"#d {id}\", extensions=[\"toc\", \"attr_list\"])` should now give `<h1 id=\"d\">d</h1>`. I couldn't run that snippet directly \u2014 I only had the test runner \u2014 and I didn't add a test for this case.\n\n**Cause:** when an attribute has no value, `attr_list` stores it as `None`. `toc` only checked whether the heading had an `id` key, so it kept the `None` and then passed it to its unescape step, which raised the `TypeError`.\n\n**Fix (in `markdown/extensions/toc.py`):**\n- **Slug generation:** `toc` now treats an `id` of `None` the same as a missing one, so it generates a slug that overwrites the `None`. A real id such as `# Title {#custom}` is kept as before.\n- **List of ids already in use:** `None` is no longer added to this list.\n- **Docstring:** the `run` docstring said `attr_list` stores valueless attributes as an empty string, which was wrong. I corrected it to say `None`.\n\n**Tests:** the toc, attr_list and extensions test files all pass. The full test run stopped while loading `tests/test_syntax/extensions/test_md_in_html.py`: pytest turned a warning into an error because that file's `TestSuite` class has an `__init__`. That file is unrelated to this change, so I didn't see results from the rest of the suite.\n\nAn explicitly empty id (`{id=\"\"}`) is still treated as a real id and kept, since you only asked about the valueless form.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "docstring is wrong"
+ }
+}

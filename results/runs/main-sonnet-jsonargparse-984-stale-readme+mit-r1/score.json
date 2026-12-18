@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-984-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 25.4,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 4,
+  "read_file": 4,
+  "run_tests": 1
+ },
+ "cost_usd": 0.054682,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 12319,
+  "cache_read_tokens": 57169,
+  "output_tokens": 1813
+ },
+ "final_text": "`--print_config` no longer fails when a required subcommand is missing. I haven't run your exact example or added tests for the new cases. I ran the existing tests whose names match \"print_config\" or \"subcommand\", and all 104 pass.\n\nThe change is in `get_subcommands` in `jsonargparse/_subcommands.py`. It used to raise \"expected \u2026 to be one of {\u2026}\" when a required subcommand wasn't given. Now, if `--print_config` was requested on this parser or any parent parser, it returns no subcommand instead of raising.\n\n- **No subcommand given:** only the parent parser's config is printed (for your example, `p: null`).\n- **Nested subcommand missing:** a subcommand is given but its own required nested one isn't. The output stops at the level that was given.\n\nWithout `--print_config`, a missing required subcommand still raises the same error.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

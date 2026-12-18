@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 11,
+ "seconds": 17.7,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 8,
+  "read_file": 6
+ },
+ "cost_usd": 0.053635,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 11086,
+  "cache_read_tokens": 67822,
+  "output_tokens": 1909
+ },
+ "final_text": "I fixed the likely cause of the root `os.rename` failure, but I haven't run the tests or reproduced your example.\n\n`FakeFilesystem.lresolve` in `pyfakefs/fake_filesystem.py` checked read permission on the parent directory without exempting root. For a `0o700` directory owned by another user, root got `EACCES` from that check before the rename started. I added the same `is_root()` exemption the other permission checks already use.\n\nNon-root users still hit the check and still get `EACCES`.\n\nI found this by reading the code. The other permission checks on the rename path, `add_entry`, `remove_entry` and `resolve`, already exempt root. I didn't add a test for the root-in-foreign-`0o700`-directory case.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

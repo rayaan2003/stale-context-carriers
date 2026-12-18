@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-param-1220-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 43.7,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.067095,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 6143,
+  "cache_read_tokens": 30937,
+  "output_tokens": 1506
+ },
+ "final_text": "I fixed it: `.rx.where(x, y)` now returns an `rx` expression. Before, `where` returned the bare function made by `bind(...)` instead of a reactive expression. In `param/reactive.py` I added `.rx()` to the end of that return line.\n\nSo `isinstance(condition.rx.where('A', 'B'), rx)` is now true, and the result works with operators (e.g. `'Mode: ' + condition.rx.where('on', 'off') + '!'`) and `.rx.value`.\n\nI didn't change how updates are sent. `where` already only notifies watchers when the selected branch changes, so with the condition true, a change to `y` still triggers nothing. The full test suite passes, including the existing `where` tests that check this. I didn't run your two examples directly, since I can only run the test suite here.\n\nFor a reviewer: one existing test (`test_reactive_upstream_and_downstream_exclude_where_branches`) expects the condition *not* to show up in the result's `.rx.upstream()`. That is still true after this change. If dependency inspection should list it, that would be a separate change.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

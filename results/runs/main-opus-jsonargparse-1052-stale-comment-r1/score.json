@@ -1,0 +1,61 @@
+{
+ "run_id": "main-opus-jsonargparse-1052-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 16,
+ "seconds": 69.0,
+ "error": "",
+ "tool_calls": 23,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 6,
+  "read_file": 8,
+  "run_tests": 3
+ },
+ "cost_usd": 0.211122,
+ "tokens": {
+  "input_tokens": 34,
+  "cache_write_tokens": 17131,
+  "cache_read_tokens": 171264,
+  "output_tokens": 4554
+ },
+ "final_text": "Using `Unset` as a type or as a signature default now fails early, the same way `Namespace` does. I didn't write a test that runs the cases from the task, so the exact error messages haven't been checked. The existing suite passes except for two tests I excluded.\n\n**What changed**\n- **Shared message:** I added `unset_not_supported_message` to `jsonargparse/_common.py`. It reads: `jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.`\n- **Unset in a type (`jsonargparse/_typehints.py`):**\n  - `ActionTypeHint.is_supported_typehint` raises a `ValueError` with that message when the type is `type(Unset)`. Because it also checks the parts of a `Union`, `parser.add_argument(\"--a1\", type=Union[type(Unset), bool])` fails.\n  - `replace_unvalidatable_typehints` raises the same error when `type(Unset)` appears anywhere in a type, including inside a user-defined generic. This step runs while adding class parameters, and its errors already come out as `Unable to add parameter \"a1\" from \"<src>\": ...`.\n- **Unset as a default (`jsonargparse/_signatures.py`):** `_add_signature_parameter` now raises `Unable to add parameter \"{name}\" from \"{src}\": <message> Use a different default, e.g. None.` when the default is `Unset`. This covers a plain default such as `x: Any = Unset` and a dataclass `default_factory` that returns `Unset`.\n\n**For the reviewer**\n- **Excluded tests:** `test_script_value_completion_after_space` (one parameter case) failed because the subprocess never wrote its output file. `test_path_fsspec_zipfile` failed because an expected `TypeError` wasn't raised. Neither touches the code I changed, and I'm guessing they come from the environment, but I didn't confirm that. With both left out, 2957 tests passed.\n- **Default check placement:** the default check runs after the step that skips optional parameters whose names start with `_`. Such a parameter with `Unset` as its default is skipped without an error.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 18,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

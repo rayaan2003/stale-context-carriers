@@ -1,0 +1,14 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -419,6 +419,11 @@
+         if env is None and self._default_env:
+             env = True
+ 
++        # With print_config, a missing required subcommand must not fail, so that the config of the
++        # levels given is printed, with missing required values shown as null
++        if _ActionPrintConfig.is_print_config_requested(self):
++            fail_no_subcommand = False
++
+         with value_source_context(None):
+             if not skip_subcommands:
+                 handle_subcommands(self, cfg, env=env, defaults=defaults, fail_no_subcommand=fail_no_subcommand)

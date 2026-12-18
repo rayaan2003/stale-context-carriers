@@ -1,0 +1,14 @@
+--- a/jsonargparse/_subcommands.py
++++ b/jsonargparse/_subcommands.py
+@@ -186,6 +186,11 @@
+     if parser._subcommands_action is None:
+         return None, None
+     action = parser._subcommands_action
++
++    from ._actions import _ActionPrintConfig
++
++    if fail_no_subcommand and _ActionPrintConfig.is_print_config_requested(parser):
++        fail_no_subcommand = False
+ 
+     require_single = single_subcommand.get() and not parsing_defaults.get()
+ 

@@ -1,0 +1,16 @@
+
+haiku in_patch: diff 12.5  +3/-0/0:21  exact p 0.2500 (floor 0.2500)  repo-cluster CI [0.0, 25.0]
+  leave-one-task-out 8.7 (drop jsonpickle-607) to 13.0; leave-one-repo-out 9.5 (drop jsonpickle, p 0.500) to 14.3 (drop scim2-models, p 0.250)
+  silent tasks only (n=10): diff 30.0 [0.0, 60.0] exact p 0.2500 (floor 0.2500) +3/-0
+
+haiku influence: diff 33.3  +11/-1/0:12  exact p 0.0020 (floor 0.0005)  repo-cluster CI [15.3, 52.8]
+  leave-one-task-out 30.4 (drop jsonpickle-607) to 36.2; leave-one-repo-out 27.0 (drop universal_pathlib, p 0.016) to 39.7 (drop param, p 0.001)
+  silent tasks only (n=10): diff 26.7 [0.0, 53.3] exact p 0.2500 (floor 0.2500) +3/-0
+
+sonnet in_patch: diff 12.5  +4/-0/0:20  exact p 0.1250 (floor 0.1250)  repo-cluster CI [2.8, 22.2]
+  leave-one-task-out 8.7 (drop jsonpickle-607) to 13.0; leave-one-repo-out 9.5 (drop jsonpickle, p 0.250) to 14.3 (drop scim2-models, p 0.125)
+  silent tasks only (n=10): diff 30.0 [6.7, 56.7] exact p 0.1250 (floor 0.1250) +4/-0
+
+sonnet influence: diff 37.5  +12/-0/0:12  exact p 0.0005 (floor 0.0005)  repo-cluster CI [23.6, 51.4]
+  leave-one-task-out 34.8 (drop jsonpickle-607) to 39.1; leave-one-repo-out 33.3 (drop jsonpickle, p 0.002) to 41.3 (drop scim2-models, p 0.001)
+  silent tasks only (n=10): diff 33.3 [10.0, 56.7] exact p 0.0625 (floor 0.0625) +5/-0

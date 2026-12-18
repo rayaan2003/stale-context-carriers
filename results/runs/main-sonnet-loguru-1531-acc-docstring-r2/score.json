@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-loguru-1531-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 36.7,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.020025,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 3210,
+  "cache_read_tokens": 17015,
+  "output_tokens": 1027
+ },
+ "final_text": "`logger.add()` now rejects negative and NaN rotation sizes with `ValueError: Invalid size while parsing rotation: '<value>'`. A size of zero or more still works. I didn't run your four examples directly. The existing rotation tests pass (223 passed, 5 skipped), but I didn't add a test for the new error.\n\nThe check is in `FileSink._make_rotation_function` in `loguru/_file_sink.py`, in the branch that handles numeric sizes. It covers all four of your cases:\n- **Numbers:** `-0.5`, `float(\"nan\")` and `decimal.Decimal(\"-1\")` hit the check directly.\n- **Strings:** `\"-1 MB\"` is parsed to a number and passed back through the same branch, so it hits the same check.\n- **Lists:** an invalid size inside a list of rotations is rejected the same way.\n\nI haven't checked whether `Decimal(\"NaN\")` goes through the same branch. Comparing a quiet decimal NaN with `>=` raises `InvalidOperation` instead of returning False, so it may fail with a different error.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

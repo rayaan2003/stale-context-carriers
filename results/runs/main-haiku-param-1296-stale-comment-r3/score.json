@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 52.1,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.003549,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 13009,
+  "cache_read_tokens": 41373,
+  "output_tokens": 3012
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept objects whose `==` result can't be coerced to bool, such as NumPy arrays, pandas objects and `pandas.NA`. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I did not run your reproduction script separately.\n\nThe change is in `param/parameters.py`:\n\n- **New helper `_in_objects(value, objects)`**: checks identity across all objects first, then equality. Any comparison that raises `TypeError` or `ValueError` is skipped, so it can't hide a later match.\n- **`Selector._validate_value`**: uses the helper for the `check_on_set=True` check. A value that is not among the objects still raises the `does not accept` error.\n- **`Selector._ensure_value_is_in_objects`**: uses the helper. Identity matching means a value set twice with `check_on_set=False` is appended only once.\n- **`ListSelector.compute_default`**: uses the helper to add only missing objects. It still appends through `self.objects`, so the `objects` watcher event still fires.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

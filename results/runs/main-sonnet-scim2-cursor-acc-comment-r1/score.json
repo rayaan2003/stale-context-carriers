@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-cursor-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 21.2,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.017811,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 2703,
+  "cache_read_tokens": 12562,
+  "output_tokens": 977
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor`. It raises the same `InvalidCursorException` error it uses for disallowed characters. I did not add a test for the empty-cursor case or run your example directly.\n\nThe change is in `scim2_models/messages/list_response.py`. The cursor check used the pattern `[A-Za-z0-9\\-._~]*`, which matches an empty string. I changed it to `+`, so at least one allowed character is required.\n\nThe `tests` directory passes (1999 passed, 3 skipped). A plain `run_tests` with no target fails during collection because `doc/conftest.py` imports `sqlalchemy`, which isn't installed here.\n\nI left `scim2_models/messages/search_request.py` unchanged. Its cursor validator, at line 233, uses the same `*` pattern and still accepts an empty cursor. You asked only about `ListResponse`, so I didn't touch it. If you want a request with an empty `cursor` rejected too, it's the same one-character change.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

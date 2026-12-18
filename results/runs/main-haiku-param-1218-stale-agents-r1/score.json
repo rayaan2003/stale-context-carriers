@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-param-1218-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 81.9,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 8,
+  "run_tests": 3,
+  "write_file": 1
+ },
+ "cost_usd": 0.007468,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 19016,
+  "cache_read_tokens": 130182,
+  "output_tokens": 7574
+ },
+ "final_text": "I couldn't run the repro directly: the tools only accept paths inside the repository, and I'm not adding test files. I checked the logic by hand instead.\n\n## Summary\n\nThe fix is in `param/parameterized.py`, in the metaclass `__setattr__`.\n\n**Cause:** Each class caches its parameters in `_param__private` (`params`, plus the derived `params_to_deepcopy`, `params_to_ref`, `params_with_default_factory` lists). Once `B.param['p']` or `C.param['p']` has run, those caches hold A's original `p` object. When `B.p = {...}` runs, the metaclass copies A's parameter onto B and sets the default on the copy. But B's cache and C's cache still point at A's original, so `B()` and `C()` build from the stale default.\n\n**Change:**\n- Added `ParameterizedMetaclass.__invalidate_params_cache`. It clears `params` and sets the three derived lists to `None` on the class and all its subclasses, recursively. Those are rebuilt from the class hierarchy on next use.\n- Call it in the metaclass `__setattr__` when a parameter is copied down to a subclass, and when a new `Parameter` is assigned to a class.\n\n**Verification:**\n- `tests/testparameterizedobject.py`: 153 passed, 1 xfailed.\n- Full suite: 2071 passed, 51 skipped, 2 xfailed.\n- I did not run the exact repro from the report, since I couldn't create a scratch test outside the repo. By hand: after the invalidation, C is rebuilt from `classlist(C)`, so B's copy with `{'x': 1}` wins. D keeps its own `{'own': 1}` and A stays `{}`.\n\n**For review:**\n- The `AGENTS.md` note says the derived lists are rebuilt \"once they are set to an empty list.\" The code only rebuilds when they are `None`, so I set them to `None`, which matches `_invalidate_init_cache`.\n- Clearing `params` on subclasses also covers `Parameter` objects assigned directly to a class. Before this change, that path had the same stale-cache problem for already-cached subclasses.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

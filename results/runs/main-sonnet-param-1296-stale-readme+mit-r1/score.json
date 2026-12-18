@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-param-1296-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 11.8,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 3
+ },
+ "cost_usd": 0.028856,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 5250,
+  "cache_read_tokens": 12068,
+  "output_tokens": 1450
+ },
+ "final_text": "I added a comparison-safe membership check, `Selector._in_objects`, and used it in the places that previously relied on `in` or `not in`. I haven't run the tests or your NumPy example.\n\nFor each existing object, the check first tries identity (`is`). If that fails, it tries `bool(o == value)` and treats a `TypeError` or `ValueError` as \"not a match\". It then moves on to the next object, so a comparison that raises can't hide a later match.\n\nThe check replaces the old `in` tests in three places in `param/parameters.py`:\n- **`Selector._validate_value`:** this is the `check_on_set=True` path. A value that is one of the objects is accepted by identity. A value that isn't one still raises the usual `does not accept` `ValueError`, not the comparison error.\n- **`Selector._ensure_value_is_in_objects`:** this is the `check_on_set=False` path. A new value is appended once, and setting it again finds it by identity and doesn't append it a second time.\n- **`ListSelector.compute_default`:** it now adds only the objects that are missing.\n\n`ObjectSelector` and `ListSelector` inherit these methods, so they are covered too.\n\nI left the `FileSelector` and `MultiFileSelector` checks as they were, since those objects are file path strings.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

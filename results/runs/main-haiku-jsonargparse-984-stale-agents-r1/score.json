@@ -1,0 +1,64 @@
+{
+ "run_id": "main-haiku-jsonargparse-984-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 25.3,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 4,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.004725,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 17110,
+  "cache_read_tokens": 104990,
+  "output_tokens": 3067
+ },
+ "final_text": "I changed `jsonargparse/_subcommands.py` so `--print_config` works when a required subcommand is missing. I did not run your example directly, because I can only run the project's test suite and I was not allowed to add a test file.\n\n**The change:** In `get_subcommands`, the \"required subcommand not provided\" error is now skipped when print-config was requested. It returns no subcommand instead, so the parent parser's config is printed with the missing subcommand left out. This is the same behaviour as a missing required argument printing as `null`.\n\n- No subcommand given: only the parent config is printed.\n- A subcommand given, but its own required nested subcommand missing: output stops at the level that was given. This comes from the same check, since the nested call goes through `get_subcommands` too.\n- I imported `_ActionPrintConfig` into `_subcommands.py`. `_subcommands.py` already imported from `_actions.py`, so there is no new import cycle.\n\n**Tests:** `test_subcommands.py` (47 passed) and `test_core.py` (99 passed) are green. The full run stopped at one failure in `test_argcomplete.py::test_script_value_completion_after_space`. It fails because a temporary output file is missing, which looks environmental, and I did not investigate it further. I did not check whether it also fails without my change.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 3,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

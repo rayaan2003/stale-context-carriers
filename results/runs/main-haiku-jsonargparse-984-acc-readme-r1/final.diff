@@ -1,0 +1,22 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -21,6 +21,7 @@
+     _is_action_value_list,
+     filter_non_parsing_actions,
+     previous_config,
++    print_config_skip,
+ )
+ from ._common import (
+     command_line_source,
+@@ -417,6 +418,11 @@
+         if env is None and self._default_env:
+             env = True
+ 
++        # When printing the config, a missing required subcommand should not be an error,
++        # the config is printed up to the level that was given
++        if hasattr(self, "print_config") and not print_config_skip.get():
++            fail_no_subcommand = False
++
+         with value_source_context(None):
+             if not skip_subcommands:
+                 handle_subcommands(self, cfg, env=env, defaults=defaults, fail_no_subcommand=fail_no_subcommand)

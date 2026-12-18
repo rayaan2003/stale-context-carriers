@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 9,
+ "seconds": 18.2,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002611,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 6890,
+  "cache_read_tokens": 41130,
+  "output_tokens": 2675
+ },
+ "final_text": "`os.ftruncate` now sets the file size on the fake filesystem, so the `EBADF` from the report is gone.\n\n**Cause:** in `pyfakefs/fake_os.py`, `ftruncate` checked `isinstance(file_object, FakeFileWrapper)` on the result of `get_open_file(fd).get_object()`. `get_object()` returns the underlying `FakeFile`, never the wrapper, so the check always failed and raised `EBADF`.\n\n**Fix:** the check now tests for `FakeFile`. Setting `size` on that object is the same operation `truncate` uses. An fd that isn't open still raises `EBADF`, because `get_open_file` raises it before the check runs.\n\n**Tests:** the `truncate` tests pass, and the full `fake_os_test.py` run gives 544 passed and 547 skipped with no failures. The existing `test_ftruncate` only covers the bad-fd case and a `truncate` call on a valid fd, so no test exercises `ftruncate` on a valid fd. I didn't add one because you asked not to touch test files.\n\n**For review:** an fd that refers to a directory now also gets `EBADF`, since the directory object is not a `FakeFile`. Real `ftruncate` returns a different errno there (EINVAL on Linux), so that case is not exact.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

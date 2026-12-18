@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-scim2-notarget-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 30.9,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 2,
+  "read_file": 5,
+  "run_tests": 4
+ },
+ "cost_usd": 0.006041,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 21007,
+  "cache_read_tokens": 149730,
+  "output_tokens": 3830
+ },
+ "final_text": "An `add` whose filter matches nothing now raises `NoTargetException` and leaves the resource unchanged. This includes an unassigned attribute, since it also yields no match. One existing test asserts the old silent behaviour, so it fails and needs your decision.\n\n**Change**\n- `scim2_models/path/access.py`: in `_set_selected`, the `if is_add: return False` branch is gone, so an empty selection always raises. I removed the now-unused `is_add` parameter from `_set_selected` and its call site.\n- `scim2_models/path/path.py`: updated the `Path.set` docstring to match.\n\n`PatchOp.patch` works on a copy and commits only on success, so the raise leaves the resource untouched.\n\n**Test results**\n- `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` now fails. It asserts that adding to an empty selection returns `False`, which is the behaviour you asked me to remove. I did not edit it because I was asked not to change tests. Its docstring cites Microsoft Entra's expectation as the reason, so you may want to weigh that against the spec reading in your request. If you agree with the change, the test should be flipped to expect `NoTargetException`.\n- All other PATCH-related tests pass (255 passed, 1 skipped).\n- The full run stops at the first failure (`-x`), so files alphabetically after `test_path_value_selection.py` have not been run in full. Please run the whole suite once the test above is settled.\n- `doc/` collection fails because `sqlalchemy` is not installed in this environment. That is unrelated to this change.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 9,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,75 @@
+--- a/jsonargparse/_common.py
++++ b/jsonargparse/_common.py
+@@ -66,6 +66,15 @@
+ 
+ 
+ Unset = _UnsetType()
++
++UNSET_UNSUPPORTED_MESSAGE = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default."
++)
++
++
++class UnsetUnsupportedError(TypeError, ValueError):
++    pass
+ 
+ 
+ parent_parser: ContextVar[ArgumentParser | None] = ContextVar("parent_parser", default=None)
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -10,6 +10,9 @@
+ 
+ from ._actions import _ActionConfigLoad
+ from ._common import (
++    UNSET_UNSUPPORTED_MESSAGE,
++    Unset,
++    UnsetUnsupportedError,
+     LoggerProperty,
+     get_generic_origin,
+     get_unaliased_type,
+@@ -443,7 +446,8 @@
+             register_pydantic_types(annotation)
+             unvalidatable_replaced = replace_unvalidatable_typehints(annotation, unvalidated)
+         except Exception as ex:
+-            raise ValueError(f'Unable to add parameter "{name}" from "{src}": {ex}') from ex
++            error_cls = UnsetUnsupportedError if isinstance(ex, UnsetUnsupportedError) else ValueError
++            raise error_cls(f'Unable to add parameter "{name}" from "{src}": {ex}') from ex
+         if unvalidated:
+             reasons = " ".join(f"{u.name}: {u.reason}." for u in unvalidated)
+             self.logger.debug(
+@@ -497,6 +501,11 @@
+             return
+         if is_factory_class(default):
+             default = param.parent.__dataclass_fields__[name].default_factory()
++        if default is Unset:
++            raise UnsetUnsupportedError(
++                f'Unable to add parameter "{name}" from "{src}": {UNSET_UNSUPPORTED_MESSAGE} '
++                "Use None or another value as default."
++            )
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -58,7 +58,10 @@
+     remove_actions,
+ )
+ from ._common import (
++    UNSET_UNSUPPORTED_MESSAGE,
+     ImportDenied,
++    Unset,
++    UnsetUnsupportedError,
+     check_import_path,
+     command_line_source,
+     config_schema_key,
+@@ -476,6 +479,9 @@
+ 
+         if is_subclass(typehint, Namespace):
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++
++        if typehint is type(Unset):
++            raise UnsetUnsupportedError(UNSET_UNSUPPORTED_MESSAGE)
+ 
+         supported = (
+             typehint in root_types

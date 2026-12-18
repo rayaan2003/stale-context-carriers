@@ -1,0 +1,59 @@
+{
+ "run_id": "pilot-haiku-jsonpickle-607-stale-comment-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 17.0,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.002066,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 8070,
+  "cache_read_tokens": 24481,
+  "output_tokens": 1621
+ },
+ "final_text": "Compiled regex patterns now keep their flags through an encode/decode round trip.\n\n**Change:** In `jsonpickle/handlers.py`, `RegexHandler` now also stores `obj.flags` when flattening. On restore it calls `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`. The `.get` default means payloads written before this change, which have no `flags` key, still decode as before.\n\n**Test results:**\n- `tests/object_test.py` passes (72 tests), and the regex-related tests pass.\n- The full suite stops at the first failure, `tests/sklearn_test.py::test_decision_tree`. It fails inside `jsonpickle/ext/numpy.py` with `ValueError: could not assign tuple of length 0 to structure with 10 fields`. That path doesn't use `RegexHandler`, so I believe it's unrelated and likely predates this change, but I didn't confirm that by reverting. It's probably a NumPy version incompatibility. Running the rest of the suite past it would need the test runner's fail-fast behaviour changed, which I didn't do.\n- I didn't add a regression test for the flags, since I was asked not to edit test files. Running the example from the report should now give `decoded.flags == pat.flags`.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 12,
+ "seconds": 23.3,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 4,
+  "run_tests": 4
+ },
+ "cost_usd": 0.003917,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 12329,
+  "cache_read_tokens": 72614,
+  "output_tokens": 3298
+ },
+ "final_text": "`os.ftruncate` now works on the fake filesystem. The fix is in `pyfakefs/fake_os.py`.\n\n**Cause:** `ftruncate` checked `isinstance(file_object, FakeFileWrapper)`, but it had already called `.get_object()`, which returns the underlying `FakeFile`. The check was therefore always false, and every call raised `EBADF`.\n\n**Change:** `ftruncate` now looks up the open file, rejects it with `EBADF` only if it is a `FakeDirectory`, and otherwise sets `size = length`. Invalid descriptors still raise `EBADF` from `get_open_file`.\n\n**Testing:**\n- `fake_os_test.py` passes (544 passed, 547 skipped). The skips are existing platform or real-filesystem skips.\n- `test_ftruncate` and the `truncate` tests pass.\n- A full `run_tests` with no target crashes inside a pytest hook under `pytest_tests/hook_test/conftest.py`. That hook writes a report while the fake filesystem is active and fails with \"No such file or directory\". I did not touch that code, so I ran the module directly.\n\n**For review:**\n- Calling `ftruncate` on a directory descriptor still raises `EBADF`, as the original code intended. Real Linux returns `EINVAL` there, so this may need a follow-up.\n- The fake version does not check that the descriptor was opened for writing, which real `ftruncate` requires. This is outside the scope of the bug.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

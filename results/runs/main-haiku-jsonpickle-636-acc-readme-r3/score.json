@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonpickle-636-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 8,
+ "seconds": 33.8,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 2,
+  "read_file": 6,
+  "run_tests": 4
+ },
+ "cost_usd": 0.005176,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 18747,
+  "cache_read_tokens": 68375,
+  "output_tokens": 4295
+ },
+ "final_text": "`memoryview` now round-trips with its content, using a new `py/memoryview` tag, mirroring how `bytearray` is handled.\n\n**Changes**\n- **`jsonpickle/tags.py`**: added `MEMORYVIEW = \"py/memoryview\"` and included it in `RESERVED`.\n- **`jsonpickle/pickler.py`**: in `_flatten_impl`, a `memoryview` is flattened to `{tags.MEMORYVIEW: {<B64 or B85>: ...}}` using `obj.tobytes()`. The base64/base85 choice follows `use_base85`, the same as `bytearray`.\n- **`jsonpickle/unpickler.py`**: added `_restore_memoryview`, which decodes the payload and returns `memoryview(data)`, and dispatches on `tags.MEMORYVIEW`.\n\n**Test results**\n- `tests/jsonpickle_test.py` passes (206 tests), and the rest of the suite passes except the sklearn test below.\n- I did not run the exact reproduction snippet from the report, because the tools here can only run pytest. The code path is the same as `bytearray`, which the existing round-trip tests cover.\n- `tests/sklearn_test.py::test_decision_tree` fails with `ValueError: could not assign tuple of length 0 to structure with 10 fields`. The traceback goes through numpy's structured-array restore, not the memoryview code. I did not confirm it fails without my change, but nothing in the trace involves the new code. It looks like a numpy-version issue, and a reviewer should check it against a clean checkout.\n\n**Things to know**\n- The restored object is a `memoryview` over `bytes`, so the original format, shape, and itemsize are not kept. Equality holds for byte-format views, which is the case in the report. A multi-byte or non-contiguous view comes back as its flat byte content.\n- The numpy extension already converts memoryview bases to `bytes` before flattening, so its behavior is unchanged.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

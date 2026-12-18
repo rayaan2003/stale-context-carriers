@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-autolink-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 15.7,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001511,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 4274,
+  "cache_read_tokens": 20506,
+  "output_tokens": 1540
+ },
+ "final_text": "I widened the automatic-link pattern so any URL with a generic scheme becomes a link, not just `http`, `https` and `ftp`.\n\n**Change:** in `markdown/inlinepatterns.py`, `AUTOLINK_RE` went from the HTTP-only pattern to `<((?:[A-Za-z][A-Za-z0-9+.-]*)://[^<>]*)>`. The scheme must start with a letter and may contain letters, digits, `+`, `.` and `-`, followed by `://`. Case-insensitivity comes from the explicit `A-Za-z` class, so `<HtTpS://\u2026>` still matches. `AutolinkInlineProcessor` needed no changes because it doesn't inspect the scheme.\n\n**Behaviour:** email auto-links are untouched, and `<foo:bar>` (no `://`) still isn't matched.\n\n**Tests:** `tests/test_syntax` (968 passed, 64 skipped) and `tests/test_apis.py` (89 passed) pass. I did not run the full suite, and I did not add a test for the new schemes. The full-suite run stopped on a pre-existing collection error in `tests/test_syntax/extensions/test_md_in_html.py` (pytest warns about a `TestSuite` class with an `__init__`). That error is unrelated to this change.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

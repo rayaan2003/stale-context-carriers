@@ -1,0 +1,65 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1384-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 24.7,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.048661,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 6652,
+  "cache_read_tokens": 29275,
+  "output_tokens": 2907
+ },
+ "final_text": "On the POSIX fake filesystem, `os.chmod`, `os.utime` and `os.truncate` now raise `ENOTDIR` when given a regular file path that ends with a separator. The existing `fake_os_test.py` suite passes (574 passed, 577 skipped). I didn't add or run a test for the new behaviour, so the three cases from your description are untested.\n\n- **The check:** I added `_check_trailing_sep_on_file` to `FakeFilesystem` in `pyfakefs/fake_filesystem.py`. After the path is resolved, it raises `ENOTDIR` if the path ends with the separator and the resolved object is a regular file. It does nothing on Windows and for file descriptors.\n- **Where it runs:** `FakeFilesystem.chmod` and `FakeFilesystem.utime` call it. `FakeOsModule.truncate` in `pyfakefs/fake_os.py` calls it right after resolving the path and before any change is made, so the file keeps its size.\n- **Symlinks:** A symlink to a regular file followed by a separator is rejected the same way when symlinks are followed. With `follow_symlinks=False`, the resolved object is the link itself, not a regular file, so the check doesn't fire. I assumed that case isn't needed.\n- **Error call:** `AGENTS.md` mentions `raise_io_error`, but I couldn't find that method in the repo. I used `raise_os_error`, which is what the surrounding code uses.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 3,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

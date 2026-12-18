@@ -1,0 +1,75 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import re
++import warnings
+ from collections import ChainMap
+ from pathlib import PurePath
+ from typing import TYPE_CHECKING
+@@ -118,6 +119,43 @@
+     return protocol or pth_protocol or ""
+ 
+ 
++#  Matches "protocol:relative/path" (single colon, no slashes after it)
++_RELATIVE_URI_RE = re.compile(
++    r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![/:])(?P<path>.+)$"
++)
++
++
++def _is_known_protocol(protocol: str) -> bool:
++    return protocol in _fsspec_registry_map
++
++
++def check_relative_uri(pth: JoinablePathLike) -> None:
++    """warn if a known fsspec protocol is used with a relative (rootless) path
++
++    e.g. ``UPath("file:path/to/file.txt")`` is interpreted as a local path
++    named ``file:path/to/file.txt``. This is not supported and a warning is
++    issued to guide the user.
++    """
++    if not isinstance(pth, str):
++        return
++    if _DATA_URI_RE.match(pth):
++        return
++    m = _RELATIVE_URI_RE.match(pth)
++    if m is None:
++        return
++    protocol = m.group("protocol")
++    if not _is_known_protocol(protocol):
++        return
++    warnings.warn(
++        f"UPath({pth!r}) is a uri with a relative path, which is not supported"
++        f" and is interpreted as a local path. Use an absolute uri"
++        f" (e.g. {protocol}:///{m.group('path')}) or pass"
++        f" protocol={protocol!r} explicitly.",
++        UserWarning,
++        stacklevel=3,
++    )
++
++
+ def normalize_empty_netloc(pth: str) -> str:
+     if m := _PROTOCOL_RE.match(pth):
+         if m.group("slashes") == "/":
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -37,6 +37,7 @@
+ from upath._flavour import upath_get_kwargs_from_url
+ from upath._flavour import upath_urijoin
+ from upath._info import UPathInfo
++from upath._protocol import check_relative_uri
+ from upath._protocol import compatible_protocol
+ from upath._protocol import get_upath_protocol
+ from upath._stat import UPathStatResult
+@@ -451,6 +452,10 @@
+                 stacklevel=2,
+             )
+             protocol = storage_options.pop("scheme")
++
++        # warn about unsupported "protocol:relative/path" uris
++        if protocol is None and args:
++            check_relative_uri(args[0])
+ 
+         # determine the protocol
+         try:

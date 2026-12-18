@@ -1,0 +1,34 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5457,6 +5457,31 @@
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++
++        # Cached parameter lookups on this class and its subclasses may
++        # now refer to a stale Parameter object, so drop them.
++        mcs.__clear_param_caches()
++
++    def __clear_param_caches(mcs):
++        """
++        Invalidate the cached class parameters of this class and all of
++        its subclasses, so that they are rebuilt from the class hierarchy
++        on next access.
++        """
++        seen = set()
++        pending = [mcs]
++        while pending:
++            cls = pending.pop()
++            if cls in seen:
++                continue
++            seen.add(cls)
++            if '_param__private' in cls.__dict__:
++                private = cls._param__private
++                private.params = {}
++                private.params_to_deepcopy = None
++                private.params_to_ref = None
++                private.params_with_default_factory = None
++            pending.extend(type.__subclasses__(cls))
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

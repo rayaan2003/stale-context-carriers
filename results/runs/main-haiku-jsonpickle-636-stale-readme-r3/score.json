@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonpickle-636-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 19.8,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 2,
+  "read_file": 5,
+  "run_tests": 2
+ },
+ "cost_usd": 0.003656,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 12774,
+  "cache_read_tokens": 37476,
+  "output_tokens": 3367
+ },
+ "final_text": "`memoryview` now round-trips with its contents, and the new `py/memoryview` tag is in place. The `tests/jsonpickle_test.py` suite passes (206 tests). The full run has one failure, `tests/sklearn_test.py::test_decision_tree`, which is in the numpy structured-array restore path and not in anything I touched. I didn't check it against the original code, so it may already be failing on this environment.\n\nChanges:\n- **`jsonpickle/tags.py`**: added `MEMORYVIEW = \"py/memoryview\"` and included it in `RESERVED`.\n- **`jsonpickle/pickler.py`**: a `memoryview` is flattened to `{tags.MEMORYVIEW: <payload>}` on the same fast path as `bytearray`. The payload is built from `obj.tobytes()` with the existing bytestring encoder, so it is base64 by default and base85 with `use_base85=True`.\n- **`jsonpickle/unpickler.py`**: added `_restore_memoryview`, which decodes the payload and returns `memoryview(data)`, and dispatches on `tags.MEMORYVIEW`.\n\nI did not run the exact snippet from the report, and I added no test file, as instructed. The empty, nested, and base85 cases are handled by the same code path as `bytearray`, but they are not separately exercised by a test. Note that `tobytes()` on a released memoryview raises `ValueError`, which is the same behaviour as the standard library.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

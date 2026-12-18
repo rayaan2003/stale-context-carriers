@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 89.9,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 4,
+  "run_tests": 1
+ },
+ "cost_usd": 0.001616,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 4274,
+  "cache_read_tokens": 12074,
+  "output_tokens": 1920
+ },
+ "final_text": "Negative and NaN rotation sizes are now rejected when the sink is added, with `ValueError: Invalid size while parsing rotation: ...`. The full suite passes (1665 passed, 49 skipped).\n\nThe change is in `loguru/_file_sink.py`, in `_make_rotation_function`'s numeric branch. Before building the size rotation, it checks `rotation >= 0`. A `decimal.InvalidOperation` from a Decimal NaN counts as invalid. `\"-1 MB\"` parses to a negative number in `parse_size`, so it hits the same check.\n\nI did not run the four snippets from the report directly, and I did not add tests. The suite does not cover these cases, so the rejection paths are verified by reading the code, not by a run.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

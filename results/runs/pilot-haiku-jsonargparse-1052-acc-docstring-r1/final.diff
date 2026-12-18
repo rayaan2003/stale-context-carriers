@@ -1,0 +1,99 @@
+--- a/jsonargparse/_common.py
++++ b/jsonargparse/_common.py
+@@ -12,6 +12,7 @@
+     Generic,
+     TypeVar,
+     _GenericAlias,
++    get_args,
+ )
+ 
+ from ._namespace import Namespace, ValueSource, value_source
+@@ -66,6 +67,18 @@
+ 
+ 
+ Unset = _UnsetType()
++
++unset_not_supported_message = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default."
++)
++
++
++def has_unset_type(typehint) -> bool:
++    """Whether the type of Unset is used anywhere within a type hint, e.g. ``Union[type(Unset), bool]``."""
++    if typehint is type(Unset):
++        return True
++    return any(has_unset_type(arg) for arg in get_args(typehint) if arg is not Ellipsis)
+ 
+ 
+ parent_parser: ContextVar[ArgumentParser | None] = ContextVar("parent_parser", default=None)
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -14,11 +14,14 @@
+ from ._actions import _ActionConfigLoad
+ from ._common import (
+     LoggerProperty,
++    Unset,
+     get_generic_origin,
+     get_unaliased_type,
++    has_unset_type,
+     is_final_class,
+     is_subclass,
+     is_subclasses_disabled,
++    unset_not_supported_message,
+ )
+ from ._instantiation import (
+     CallLayout,
+@@ -447,6 +450,8 @@
+             unvalidatable_replaced = replace_unvalidatable_typehints(annotation, unvalidated)
+         except Exception as ex:
+             raise ValueError(f'Unable to add parameter "{name}" from "{src}": {ex}') from ex
++        if has_unset_type(annotation):
++            raise ValueError(f'Unable to add parameter "{name}" from "{src}": {unset_not_supported_message}')
+         if unvalidated:
+             reasons = " ".join(f"{u.name}: {u.reason}." for u in unvalidated)
+             self.logger.debug(
+@@ -495,11 +500,13 @@
+                 f'Parameter "{name}" from "{src}" is the target of a link, so it is not required '
+                 "and its value is not taken from the command line."
+             )
++        if is_factory_class(default):
++            default = param.parent.__dataclass_fields__[name].default_factory()
++        if default is Unset:
++            raise ValueError(f'Unable to add parameter "{name}" from "{src}": {unset_not_supported_message}')
+         if not is_required and name[0] == "_":
+             self.logger.debug(skip_message + "Name starts with '_' and the parameter is not required.")
+             return
+-        if is_factory_class(default):
+-            default = param.parent.__dataclass_fields__[name].default_factory()
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -66,6 +66,7 @@
+     get_generic_origin,
+     get_parsing_setting,
+     get_unaliased_type,
++    has_unset_type,
+     is_generic_class,
+     is_instance,
+     is_subclass,
+@@ -74,6 +75,7 @@
+     lenient_check,
+     nested_links,
+     parent_parser,
++    unset_not_supported_message,
+     parse_logger,
+     parser_context,
+     validating_defaults,
+@@ -476,6 +478,9 @@
+ 
+         if is_subclass(typehint, Namespace):
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++        if has_unset_type(typehint):
++            raise ValueError(unset_not_supported_message)
++
+ 
+         supported = (
+             typehint in root_types

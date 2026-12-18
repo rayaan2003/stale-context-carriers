@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 13.8,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002125,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 6489,
+  "cache_read_tokens": 40874,
+  "output_tokens": 1808
+ },
+ "final_text": "`os.ftruncate(fd, length)` now sets the size of the open file in the fake filesystem.\n\n**Cause:** in `pyfakefs/fake_os.py`, `ftruncate` checked `isinstance(file_object, FakeFileWrapper)`. But `get_open_file(fd).get_object()` returns the underlying `FakeFile`, so the check always failed and the call raised `EBADF`.\n\n**Fix:** the check now tests for `FakeFile`. An invalid descriptor still raises `EBADF` from `get_open_file`, as before.\n\n**Tests:** the `truncate` tests pass, and the full `fake_os_test.py` run gives 544 passed, 547 skipped, no failures. Many tests are skipped in this environment, including `test_ftruncate`'s real-filesystem comparison, so the fake behaviour is only partly exercised here.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 56.1,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 5,
+  "run_tests": 1
+ },
+ "cost_usd": 0.046655,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 10310,
+  "cache_read_tokens": 37018,
+  "output_tokens": 1715
+ },
+ "final_text": "I fixed the stale-default bug in `ParameterizedMetaclass.__setattr__` in `param/parameterized.py`. I didn't run your exact snippet or add a test for it. The existing suite passes (2071 passed, 51 skipped, 2 xfailed).\n\n**Cause:** `B.p = {'x': 1}` gives `B` its own copy of `A`'s parameter. The parameter caches already built on `B` and its subclasses, such as `C`, still pointed at `A`'s original parameter, so they kept returning `{}`.\n\n**Fix:** After making that copy, `__setattr__` now clears the cached parameters on `B` and on every subclass. It also resets the derived lists the cache keeps (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`). They are rebuilt the next time they're used.\n\nThe reset sets those lists to `None`, because that is what `_cls_parameters` checks for. The existing comment above the edit says an empty list triggers the rebuild, but the code checks for `None`. I left that comment alone.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 18,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

@@ -1,0 +1,17 @@
+--- a/scim2_models/messages/list_response.py
++++ b/scim2_models/messages/list_response.py
+@@ -69,9 +69,12 @@
+     def validate_cursor_chars(cls, value: str | None) -> str | None:
+         """According to :rfc:`RFC9865 §2 <9865#section-2>`, cursor values may only contain unreserved characters as defined in :rfc:`RFC3986 §2.3 <3986#section-2.3>`.
+ 
+-        A cursor that breaks the rules is reported with ``InvalidValueException``.
++        An empty cursor is also rejected: it requests the first page, so a
++        response carrying it would send a client that follows it back to the
++        beginning forever. A cursor that breaks the rules is reported with
++        ``InvalidCursorException``.
+         """
+-        if value is not None and not re.fullmatch(r"[A-Za-z0-9\-._~]*", value):
++        if value is not None and not re.fullmatch(r"[A-Za-z0-9\-._~]+", value):
+             raise InvalidCursorException().as_pydantic_error()
+         return value
+ 

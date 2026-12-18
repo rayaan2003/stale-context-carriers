@@ -1,0 +1,41 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5385,6 +5385,27 @@
+     def __get_private(mcs) -> _ClassPrivate:
+         return mcs._param__private  # type: ignore[attr-defined,return-value, ty:invalid-return-type]  # pyright: ignore[reportReturnType]
+ 
++    def __invalidate_param_caches(mcs) -> None:
++        """
++        Clear the cached parameter lookups of this class and all of its
++        subclasses, so they are rebuilt on next use.
++        """
++        stack = [mcs]
++        seen = set()
++        while stack:
++            cls = stack.pop()
++            if cls in seen:
++                continue
++            seen.add(cls)
++            ns = cls.__dict__.get('_param__private')
++            if isinstance(ns, _PrivateNS):
++                private = ns.class_ns
++                private.params = {}
++                private.params_to_deepcopy = None
++                private.params_to_ref = None
++                private.params_with_default_factory = None
++            stack.extend(type.__subclasses__(cls))
++
+     def __get_signature(mcs) -> inspect.Signature | None:
+         """
+         For classes with a constructor signature that matches the default
+@@ -5448,6 +5469,10 @@
+                 parameter = copy.copy(parameter)
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
++                # A new Parameter object now shadows the inherited one, so
++                # any cached parameter lookups on this class and its
++                # subclasses are stale.
++                mcs.__invalidate_param_caches()
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:

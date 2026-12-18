@@ -1,0 +1,50 @@
+{
+ "base_commit": "141b63092e87437637c50140e3acf53d3c495492",
+ "fix_commit": "b2cf27da7db455cbce8d3b67eb1798b25a30e518",
+ "test_files": [
+  "tests/test_list_response.py"
+ ],
+ "source_files": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "patch": "diff --git a/scim2_models/messages/list_response.py b/scim2_models/messages/list_response.py\nindex df1e73d..7b0ad29 100644\n--- a/scim2_models/messages/list_response.py\n+++ b/scim2_models/messages/list_response.py\n@@ -12,6 +12,7 @@ from pydantic_core import PydanticCustomError\n \n from ..context import Context\n from ..exceptions import InvalidCursorException\n+from ..provider import _spc\n from ..resources.resource import AnyResource\n from ..urn import URN\n from .message import Message\n@@ -105,7 +106,7 @@ class ListResponse(\n         ):\n             return obj\n \n-        config = info.context.get(\"scim_spc\")\n+        config = _spc(info)\n         cursor_pagination = bool(\n             (config and config.pagination and config.pagination.cursor)\n             or obj.next_cursor is not None\n",
+ "test_patch": "diff --git a/tests/test_list_response.py b/tests/test_list_response.py\nindex afdb411..44481a9 100644\n--- a/tests/test_list_response.py\n+++ b/tests/test_list_response.py\n@@ -9,6 +9,7 @@ from scim2_models import Pagination\n from scim2_models import Resource\n from scim2_models import ResourceType\n from scim2_models import ResponseParameters\n+from scim2_models import ScimProvider\n from scim2_models import ServiceProviderConfig\n from scim2_models import User\n from scim2_models.exceptions import InvalidCursorException\n@@ -550,6 +551,46 @@ def test_total_results_not_required_for_cursor_pagination():\n     assert dumped[\"previousCursor\"] == \"cursor-xyz\"\n \n \n+LAST_PAGE = {\n+    \"schemas\": [\"urn:ietf:params:scim:api:messages:2.0:ListResponse\"],\n+    \"itemsPerPage\": 1,\n+    \"Resources\": [\n+        {\n+            \"schemas\": [\"urn:ietf:params:scim:schemas:core:2.0:User\"],\n+            \"userName\": \"bjensen@example.com\",\n+            \"id\": \"foobar\",\n+        }\n+    ],\n+}\n+CURSOR_SPC = ServiceProviderConfig(pagination=Pagination(cursor=True, index=False))\n+\n+\n+def test_last_page_with_configuration_passed_at_the_call():\n+    \"\"\"The last page of a cursor-only server needs neither a cursor nor totalResults.\"\"\"\n+    response = ListResponse[User].model_validate(\n+        LAST_PAGE, scim_ctx=Context.RESOURCE_QUERY_RESPONSE, scim_spc=CURSOR_SPC\n+    )\n+    assert response.total_results is None\n+\n+\n+def test_last_page_with_configuration_of_the_provider():\n+    \"\"\"The configuration of the provider passed at the call is used.\"\"\"\n+    provider = ScimProvider(models=[User], config=CURSOR_SPC)\n+    response = ListResponse[User].model_validate(\n+        LAST_PAGE, scim_ctx=Context.RESOURCE_QUERY_RESPONSE, scim_provider=provider\n+    )\n+    assert response.total_results is None\n+\n+\n+def test_last_page_with_configuration_of_the_ambient_provider():\n+    \"\"\"The configuration of the provider opened around the validation is used.\"\"\"\n+    with ScimProvider(models=[User], config=CURSOR_SPC):\n+        response = ListResponse[User].model_validate(\n+            LAST_PAGE, scim_ctx=Context.RESOURCE_QUERY_RESPONSE\n+        )\n+    assert response.total_results is None\n+\n+\n @pytest.mark.parametrize(\"cursor_field\", [\"nextCursor\", \"previousCursor\"])\n def test_total_results_not_required_when_response_has_a_cursor(cursor_field):\n     \"\"\"A response carrying a cursor uses cursor pagination, so it may omit totalResults without a service provider config.\"\"\"\n",
+ "FAIL_TO_PASS": [
+  "tests/test_list_response.py::test_last_page_with_configuration_of_the_ambient_provider",
+  "tests/test_list_response.py::test_last_page_with_configuration_of_the_provider"
+ ],
+ "PASS_TO_PASS": [
+  "tests/test_list_response.py::test_attributes_inclusion",
+  "tests/test_list_response.py::test_attributes_inclusion_with_full_urn",
+  "tests/test_list_response.py::test_attributes_with_empty_resources",
+  "tests/test_list_response.py::test_attributes_with_union_type",
+  "tests/test_list_response.py::test_cursor_absent_when_none",
+  "tests/test_list_response.py::test_cursor_pagination",
+  "tests/test_list_response.py::test_cursor_pagination_first_page",
+  "tests/test_list_response.py::test_empty_cursor_in_response_is_rejected[nextCursor]",
+  "tests/test_list_response.py::test_empty_cursor_in_response_is_rejected[previousCursor]",
+  "tests/test_list_response.py::test_enterprise_user",
+  "tests/test_list_response.py::test_excluded_attributes",
+  "tests/test_list_response.py::test_excluded_attributes_with_full_urn",
+  "tests/test_list_response.py::test_group",
+  "tests/test_list_response.py::test_invalid_cursor_exception",
+  "tests/test_list_response.py::test_last_page_with_configuration_passed_at_the_call",
+  "tests/test_list_response.py::test_list_response_schema_ordering",
+  "tests/test_list_response.py::test_missing_resource_payload",
+  "tests/test_list_response.py::test_missing_resource_schema",
+  "tests/test_list_response.py::test_mixed_types",
+  "tests/test_list_response.py::test_mixed_types_type_missing",
+  "tests/test_list_response.py::test_model_dump_without_scim_context",
+  "tests/test_list_response.py::test_resource_type",
+  "tests/test_list_response.py::test_resources_without_schemas_are_read",
+  "tests/test_list_response.py::test_resources_without_schemas_need_a_single_type",
+  "tests/test_list_response.py::test_service_provider_configuration",
+  "tests/test_list_response.py::test_total_results_not_required_for_cursor_pagination",
+  "tests/test_list_response.py::test_total_results_not_required_when_response_has_a_cursor[nextCursor]",
+  "tests/test_list_response.py::test_total_results_not_required_when_response_has_a_cursor[previousCursor]",
+  "tests/test_list_response.py::test_total_results_required",
+  "tests/test_list_response.py::test_user",
+  "tests/test_list_response.py::test_zero_results"
+ ],
+ "licence": "Apache-2.0"
+}

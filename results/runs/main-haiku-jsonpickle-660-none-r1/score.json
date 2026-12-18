@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-none-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 11,
+ "seconds": 24.1,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 10,
+  "run_tests": 2,
+  "write_file": 1
+ },
+ "cost_usd": 0.004815,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 15104,
+  "cache_read_tokens": 77856,
+  "output_tokens": 4292
+ },
+ "final_text": "I couldn't run the reproduction script: the tools only accept paths inside the repository, and I didn't want to leave a stray file behind. The existing suite passes (502 passed, 4 skipped), but it doesn't cover this case, so the fix is verified by reading the code path rather than by running the reported example.\n\n## Change\n\nIn `jsonpickle/tags.py`, I added `B64` and `B85` to the `RESERVED` set.\n\n## Why this works\n\n- **`keys=True`:** The pickler escapes any string key in `RESERVED` as a `json://` key (`_is_escaped_string_key`). Before this change, `\"py/b64\"` was not escaped, so the decoder saw a raw `py/b64` key and treated the whole dict as base64 bytes. Now it is escaped and decodes back as a dict, the same way `py/bytes` does.\n- **`keys=False`:** `util._is_picklable` returns False for names in `RESERVED`, so the key is dropped on encode. The result is `{\"normal\": 1}`, matching `py/bytes`.\n\n## Reviewer notes\n\n- `RESERVED` is also used in `_restore_from_dict` to skip reserved keys when restoring objects. A user object whose `__dict__` contains a `py/b64` or `py/b85` attribute will now have that attribute ignored on decode. That matches how the other reserved tags already behave.\n- No test was added, since the task restricts changes to source files. A regression test along the lines of the issue's example would be worth adding.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

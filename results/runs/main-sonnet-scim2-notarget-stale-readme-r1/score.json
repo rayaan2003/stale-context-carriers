@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-scim2-notarget-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 24.9,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 7,
+  "run_tests": 2
+ },
+ "cost_usd": 0.062215,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 13622,
+  "cache_read_tokens": 89270,
+  "output_tokens": 1919
+ },
+ "final_text": "An `add` whose path filter matches nothing now raises `NoTargetException`, and the resource stays unchanged. That includes a user with no emails at all. I didn't re-run the suite after the final docstring edit, and one existing test now fails because it asserts the old behavior.\n\n- **Code change:** in `scim2_models/path/access.py`, `_set_selected` used to return `False` for an empty selection when `is_add` was set. I removed that early return. `add` and `replace` now share one path. `PatchOp.patch` applies operations to a copy of the resource, so a failure leaves the original untouched.\n- **Docs:** I updated the `Path.set` docstring in `scim2_models/path/path.py`, which said `add` was exempt.\n- **Tests:** I ran only `tests`, because the `doc` collection fails on a missing `sqlalchemy` module. 1322 passed and 1 failed. The failure is `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing`. It asserts the old no-op behavior, and its docstring says that behavior was deliberate for Microsoft Entra ID. That test needs updating to expect `NoTargetException`, but I can't edit test files.\n- **Not checked:** the run stopped at the first failure, so the last few percent of the suite didn't run.\n- **Behavior change:** Entra ID sends this kind of `add` expecting the entry to be created. It will now get a `noTarget` error instead of a silent no-op.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,47 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -37,6 +37,30 @@
+ 
+ 
+ _fsspec_registry_map = ChainMap(_registry, _known_implementations)
++
++_RELATIVE_URI_RE = re.compile(r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![/:])")
++
++
++def _warn_relative_uri(pth: Any) -> None:
++    import warnings
++
++    if isinstance(pth, str):
++        s = pth
++    elif isinstance(pth, PurePath):
++        return
++    else:
++        return
++    if _DATA_URI_RE.match(s):
++        return
++    m = _RELATIVE_URI_RE.match(s)
++    if m and m.group("protocol") in _fsspec_registry_map:
++        warnings.warn(
++            f"{s!r}: uri with a relative path is not supported and is treated"
++            " as a local path. Use an absolute uri (e.g. 'proto:///abs/path')"
++            " or pass protocol= explicitly.",
++            UserWarning,
++            stacklevel=4,
++        )
+ 
+ 
+ def _fsspec_protocol_equals(p0: str, p1: str) -> bool:
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -464,6 +464,11 @@
+             if "incompatible with" in str(e):
+                 raise _IncompatibleProtocolError(str(e)) from e
+             raise
++
++        if protocol is None and not pth_protocol and args:
++            from upath._protocol import _warn_relative_uri
++
++            _warn_relative_uri(args[0])
+ 
+         # subclasses should default to their own protocol
+         if protocol is None and cls is not UPath:

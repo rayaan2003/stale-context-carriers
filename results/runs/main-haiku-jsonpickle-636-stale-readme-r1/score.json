@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonpickle-636-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 26.2,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 3,
+  "read_file": 5,
+  "run_tests": 2
+ },
+ "cost_usd": 0.004348,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 14827,
+  "cache_read_tokens": 53466,
+  "output_tokens": 3917
+ },
+ "final_text": "`memoryview` now round-trips with its content, following the same pattern as `bytearray`. I did not run the example from the request, because I'm not supposed to add test files and the tools can only run pytest. The existing suite passes except for one test, which I believe was already failing; I did not confirm that against the original code.\n\nChanges:\n\n- **`jsonpickle/tags.py`**: added `MEMORYVIEW = \"py/memoryview\"` and included it in `RESERVED`.\n- **`jsonpickle/pickler.py`**: `_flatten_impl` now encodes a `memoryview` as `{tags.MEMORYVIEW: payload}`. The payload is `obj.tobytes()` run through the same bytes encoder as `bytearray`, so it is base64 by default and base85 with `use_base85=True`.\n- **`jsonpickle/unpickler.py`**: added `_restore_memoryview`, which decodes the payload and returns `memoryview(data)`. It is dispatched on `tags.MEMORYVIEW`.\n\nThings to know:\n\n- The one failing test is `tests/sklearn_test.py::test_decision_tree`. It fails inside the numpy extension's structured-array restore (`could not assign tuple of length 0 to structure with 10 fields`), which doesn't touch the new code. I excluded it with `-k \"not decision_tree\"` and the remaining 459 tests pass.\n- The numpy extension converts a `memoryview` base to `bytes` before flattening, so its output is unchanged.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

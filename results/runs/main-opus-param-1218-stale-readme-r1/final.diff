@@ -1,0 +1,38 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5448,6 +5448,7 @@
+                 parameter = copy.copy(parameter)
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
++                mcs._clear_params_cache()
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:
+@@ -5455,6 +5456,27 @@
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++                mcs._clear_params_cache()
++
++    def _clear_params_cache(mcs):
++        """Clear the cached class parameters of this class and its subclasses."""
++        seen = set()
++        stack = [mcs]
++        while stack:
++            cls = stack.pop()
++            if cls in seen:
++                continue
++            seen.add(cls)
++            private = cls.__dict__.get('_param__private')
++            if isinstance(private, _PrivateNS):
++                private = private.class_ns
++            if private is not None and hasattr(private, 'params'):
++                private.params = {}
++                if hasattr(private, 'params_to_deepcopy'):
++                    private.params_to_deepcopy = None
++                    private.params_to_ref = None
++                    private.params_with_default_factory = None
++            stack.extend(type.__subclasses__(cls))
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

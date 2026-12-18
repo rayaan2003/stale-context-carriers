@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-spc-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 29.3,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.024484,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 4480,
+  "cache_read_tokens": 32816,
+  "output_tokens": 997
+ },
+ "final_text": "`ListResponse` validation now picks up the service provider configuration from a `ScimProvider`. This works whether you pass the provider with `scim_provider=` or use it in a `with provider:` block. A cursor-only provider no longer requires `totalResults` on the last page.\n\nThe change is in `scim2_models/messages/list_response.py`. The `totalResults` check used to read only `scim_spc` from the validation context. It now calls `_spc(info)` from `scim2_models/provider.py`, as `AGENTS.md` says to. That function returns the `scim_spc=` value if you passed one, and otherwise the provider's `config`.\n\nI import `_spc` inside the validator rather than at the top of the file, to avoid a possible circular import. I didn't try the top-level import.\n\n`pytest tests` gives 2090 passed and 3 skipped. I didn't add a test for the two provider cases, and I didn't run your three snippets directly. A bare `run_tests` fails at collection because `doc/conftest.py` imports `sqlalchemy`, which isn't installed here, so I didn't run the doc tests.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

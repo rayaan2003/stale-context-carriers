@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-spc-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 21.3,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.025175,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 4798,
+  "cache_read_tokens": 27723,
+  "output_tokens": 1038
+ },
+ "final_text": "`ListResponse` validation now picks up the service provider configuration from a `ScimProvider`, whether you pass it as `scim_provider=` or enter it with `with provider:`. With a cursor-only provider, a last page without a cursor or `totalResults` should now validate in both cases. I didn't run your reproduction directly. The change is checked only by the existing `tests` directory (2090 passed, 3 skipped), which has no new test for this case.\n\nThe fix is in `scim2_models/messages/list_response.py`. The validator read only `scim_spc` from the validation context. It now calls the existing `_spc(info)` helper from `scim2_models/provider.py`. That helper still lets an explicit `scim_spc=` win over the provider's own config. I import it inside the validator rather than at the top of the module, to avoid a possible circular import. I didn't check whether a top-level import would actually cycle.\n\nThe validator's docstring already pointed to `_spc` in `scim2_models/context.py`, but the helper is in `provider.py`. I left that docstring as is.\n\nRunning plain `run_tests` with no target fails at collection because `sqlalchemy` isn't installed, which the `doc` tests need. That is unrelated to this change.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

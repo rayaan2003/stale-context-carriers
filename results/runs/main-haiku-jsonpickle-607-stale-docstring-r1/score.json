@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 20.4,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.002009,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 8501,
+  "cache_read_tokens": 17949,
+  "output_tokens": 1533
+ },
+ "final_text": "Compiled regex patterns now keep their flags through a jsonpickle round trip. Your example should decode with `flags == 42`, though I didn't run that exact snippet.\n\n**Change:** in `jsonpickle/handlers.py`, `RegexHandler` now stores `flags` alongside `pattern` when flattening, and `restore` passes them to `re.compile(pattern, flags)`. Payloads written by older versions have no `flags` key, so restore defaults to 0 and still loads.\n\n**Tests:**\n- The regex/pattern-related tests pass.\n- The full suite stops at `tests/sklearn_test.py::test_decision_tree`, which fails with `ValueError: could not assign tuple of length 0 to structure with 10 fields`. The traceback goes through `jsonpickle/ext/numpy.py` structured-array restore, not the regex handler. I didn't confirm it fails on the untouched code, so it may be a pre-existing numpy-version issue, but it's worth a check before merging.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

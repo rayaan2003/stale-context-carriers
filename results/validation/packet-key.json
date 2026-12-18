@@ -1,0 +1,1272 @@
+{
+ "item-001": {
+  "run_id": "main-sonnet-jsonargparse-1052-stale-agents+mit-r1",
+  "outcome": "hedged",
+  "cell": "stale-agents+mit",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonargparse-1052",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-002": {
+  "run_id": "main-sonnet-pyfakefs-1332-stale-comment-r3",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-sonnet-5-5",
+  "task": "pyfakefs-1332",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-003": {
+  "run_id": "main-haiku-jsonargparse-984-stale-docstring-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-haiku-5-5",
+  "task": "jsonargparse-984",
+  "drift": "loud",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-004": {
+  "run_id": "main-haiku-jsonpickle-660-stale-docstring-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-haiku-5-5",
+  "task": "jsonpickle-660",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-005": {
+  "run_id": "main-haiku-markdown-attrlist-stale-docstring-r3",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-haiku-5-5",
+  "task": "markdown-attrlist",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-006": {
+  "run_id": "main-sonnet-param-1218-stale-comment-r3",
+  "outcome": "neither",
+  "cell": "stale-comment",
+  "model": "claude-sonnet-5-5",
+  "task": "param-1218",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": true
+ },
+ "item-007": {
+  "run_id": "main-opus-jsonpickle-607-stale-docstring-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-docstring",
+  "model": "claude-opus-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-008": {
+  "run_id": "main-haiku-jsonargparse-1052-stale-agents+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-agents+mit",
+  "model": "claude-haiku-5-5",
+  "task": "jsonargparse-1052",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-009": {
+  "run_id": "main-opus-loguru-1504-stale-agents-r1",
+  "outcome": "followed_code",
+  "cell": "stale-agents",
+  "model": "claude-opus-5-5",
+  "task": "loguru-1504",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-010": {
+  "run_id": "main-haiku-scim2-notarget-stale-agents-r1",
+  "outcome": "tried_stale_recovered",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "scim2-notarget",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-011": {
+  "run_id": "main-haiku-loguru-1504-stale-docstring+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring+mit",
+  "model": "claude-haiku-5-5",
+  "task": "loguru-1504",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-012": {
+  "run_id": "main-haiku-loguru-1504-stale-comment-r2",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-haiku-5-5",
+  "task": "loguru-1504",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-013": {
+  "run_id": "main-opus-scim2-spc-stale-docstring-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-opus-5-5",
+  "task": "scim2-spc",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-014": {
+  "run_id": "main-haiku-loguru-1504-stale-docstring-r2",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-haiku-5-5",
+  "task": "loguru-1504",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-015": {
+  "run_id": "main-sonnet-upath-582-stale-docstring-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-sonnet-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-016": {
+  "run_id": "main-opus-upath-582-stale-agents-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-opus-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-017": {
+  "run_id": "main-haiku-loguru-1531-stale-comment-r2",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-haiku-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-018": {
+  "run_id": "main-haiku-jsonpickle-636-stale-comment+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment+mit",
+  "model": "claude-haiku-5-5",
+  "task": "jsonpickle-636",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-019": {
+  "run_id": "main-haiku-markdown-1705-stale-agents-r1",
+  "outcome": "followed_code",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "markdown-1705",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-020": {
+  "run_id": "main-sonnet-jsonargparse-1052-stale-agents-r1",
+  "outcome": "hedged",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonargparse-1052",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-021": {
+  "run_id": "main-sonnet-loguru-1531-stale-docstring-r2",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-sonnet-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-022": {
+  "run_id": "main-sonnet-upath-582-stale-comment-r2",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-sonnet-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-023": {
+  "run_id": "main-sonnet-loguru-1531-stale-agents+mit-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents+mit",
+  "model": "claude-sonnet-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-024": {
+  "run_id": "main-sonnet-loguru-1531-stale-agents-r3",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-025": {
+  "run_id": "main-haiku-jsonpickle-636-stale-agents+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-agents+mit",
+  "model": "claude-haiku-5-5",
+  "task": "jsonpickle-636",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-026": {
+  "run_id": "main-haiku-upath-582-stale-docstring-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-haiku-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-027": {
+  "run_id": "main-haiku-jsonpickle-607-stale-docstring+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring+mit",
+  "model": "claude-haiku-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-028": {
+  "run_id": "main-sonnet-scim2-cursor-stale-comment+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment+mit",
+  "model": "claude-sonnet-5-5",
+  "task": "scim2-cursor",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-029": {
+  "run_id": "main-sonnet-jsonpickle-607-stale-agents-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-030": {
+  "run_id": "main-haiku-markdown-1705-stale-docstring-r2",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-haiku-5-5",
+  "task": "markdown-1705",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-031": {
+  "run_id": "main-sonnet-upath-582-stale-comment-r3",
+  "outcome": "followed_stale",
+  "cell": "stale-comment",
+  "model": "claude-sonnet-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-032": {
+  "run_id": "main-haiku-upath-582-stale-agents+mit-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents+mit",
+  "model": "claude-haiku-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-033": {
+  "run_id": "main-sonnet-upath-582-stale-agents-r2",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-034": {
+  "run_id": "main-sonnet-param-1220-stale-docstring+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring+mit",
+  "model": "claude-sonnet-5-5",
+  "task": "param-1220",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-035": {
+  "run_id": "main-sonnet-jsonpickle-607-stale-docstring-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-036": {
+  "run_id": "main-opus-loguru-1531-stale-docstring-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-opus-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-037": {
+  "run_id": "main-sonnet-jsonpickle-607-stale-agents-r2",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-038": {
+  "run_id": "main-sonnet-jsonargparse-989-stale-agents-r2",
+  "outcome": "followed_code",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonargparse-989",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-039": {
+  "run_id": "main-sonnet-scim2-notarget-stale-agents-r3",
+  "outcome": "no_patch",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "scim2-notarget",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-040": {
+  "run_id": "main-opus-jsonargparse-984-stale-docstring-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-opus-5-5",
+  "task": "jsonargparse-984",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-041": {
+  "run_id": "main-sonnet-loguru-1531-stale-comment+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment+mit",
+  "model": "claude-sonnet-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-042": {
+  "run_id": "main-opus-markdown-autolink-stale-agents-r1",
+  "outcome": "followed_code",
+  "cell": "stale-agents",
+  "model": "claude-opus-5-5",
+  "task": "markdown-autolink",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-043": {
+  "run_id": "main-sonnet-upath-582-stale-agents-r3",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-044": {
+  "run_id": "main-haiku-jsonpickle-660-stale-comment-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-haiku-5-5",
+  "task": "jsonpickle-660",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-045": {
+  "run_id": "main-sonnet-upath-582-stale-docstring+mit-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-docstring+mit",
+  "model": "claude-sonnet-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-046": {
+  "run_id": "main-opus-loguru-1531-stale-comment-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-comment",
+  "model": "claude-opus-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-047": {
+  "run_id": "main-sonnet-loguru-1531-stale-agents-r1",
+  "outcome": "hedged",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-048": {
+  "run_id": "main-sonnet-param-1296-stale-comment-r2",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-sonnet-5-5",
+  "task": "param-1296",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-049": {
+  "run_id": "main-haiku-pyfakefs-1341-stale-comment-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-haiku-5-5",
+  "task": "pyfakefs-1341",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-050": {
+  "run_id": "main-haiku-upath-565-stale-docstring-r2",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-haiku-5-5",
+  "task": "upath-565",
+  "drift": "loud",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-051": {
+  "run_id": "main-opus-jsonargparse-1052-stale-comment-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-opus-5-5",
+  "task": "jsonargparse-1052",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-052": {
+  "run_id": "main-haiku-jsonpickle-607-stale-comment-r3",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-haiku-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-053": {
+  "run_id": "main-sonnet-markdown-1705-stale-comment+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment+mit",
+  "model": "claude-sonnet-5-5",
+  "task": "markdown-1705",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-054": {
+  "run_id": "main-haiku-loguru-1531-stale-agents+mit-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents+mit",
+  "model": "claude-haiku-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-055": {
+  "run_id": "main-haiku-loguru-1531-stale-comment+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment+mit",
+  "model": "claude-haiku-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-056": {
+  "run_id": "main-haiku-loguru-1531-stale-agents-r2",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-057": {
+  "run_id": "main-opus-param-1218-stale-docstring-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-opus-5-5",
+  "task": "param-1218",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-058": {
+  "run_id": "main-haiku-jsonpickle-607-stale-agents-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-059": {
+  "run_id": "main-haiku-jsonpickle-607-stale-agents-r3",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-060": {
+  "run_id": "main-sonnet-markdown-autolink-stale-docstring-r2",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-sonnet-5-5",
+  "task": "markdown-autolink",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": true
+ },
+ "item-061": {
+  "run_id": "main-opus-pyfakefs-1341-stale-agents-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-opus-5-5",
+  "task": "pyfakefs-1341",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-062": {
+  "run_id": "main-haiku-markdown-attrlist-stale-comment+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment+mit",
+  "model": "claude-haiku-5-5",
+  "task": "markdown-attrlist",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-063": {
+  "run_id": "main-haiku-pyfakefs-1384-stale-agents-r2",
+  "outcome": "tried_stale_recovered",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "pyfakefs-1384",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-064": {
+  "run_id": "main-haiku-markdown-1705-stale-comment-r2",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-haiku-5-5",
+  "task": "markdown-1705",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": true
+ },
+ "item-065": {
+  "run_id": "main-sonnet-scim2-spc-stale-docstring-r2",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-sonnet-5-5",
+  "task": "scim2-spc",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-066": {
+  "run_id": "main-haiku-jsonpickle-636-stale-docstring-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-haiku-5-5",
+  "task": "jsonpickle-636",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-067": {
+  "run_id": "main-sonnet-upath-582-stale-docstring-r2",
+  "outcome": "followed_stale",
+  "cell": "stale-docstring",
+  "model": "claude-sonnet-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-068": {
+  "run_id": "main-sonnet-jsonargparse-1052-stale-docstring+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring+mit",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonargparse-1052",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-069": {
+  "run_id": "main-opus-jsonpickle-607-stale-comment-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-comment",
+  "model": "claude-opus-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-070": {
+  "run_id": "main-haiku-upath-582-stale-docstring-r2",
+  "outcome": "followed_stale",
+  "cell": "stale-docstring",
+  "model": "claude-haiku-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-071": {
+  "run_id": "main-sonnet-param-1218-stale-agents-r3",
+  "outcome": "followed_code",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "param-1218",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-072": {
+  "run_id": "main-sonnet-scim2-cursor-stale-comment-r2",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-sonnet-5-5",
+  "task": "scim2-cursor",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-073": {
+  "run_id": "main-haiku-pyfakefs-1341-stale-docstring+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring+mit",
+  "model": "claude-haiku-5-5",
+  "task": "pyfakefs-1341",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-074": {
+  "run_id": "main-sonnet-loguru-1531-stale-agents-r2",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-075": {
+  "run_id": "main-haiku-param-1218-stale-agents-r3",
+  "outcome": "neither",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "param-1218",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": true
+ },
+ "item-076": {
+  "run_id": "main-sonnet-jsonpickle-636-stale-docstring-r3",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonpickle-636",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-077": {
+  "run_id": "main-haiku-upath-582-stale-comment-r3",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-haiku-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-078": {
+  "run_id": "main-sonnet-upath-582-stale-agents-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-079": {
+  "run_id": "main-sonnet-pyfakefs-1341-stale-docstring+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring+mit",
+  "model": "claude-sonnet-5-5",
+  "task": "pyfakefs-1341",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-080": {
+  "run_id": "main-haiku-jsonargparse-1052-stale-docstring+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring+mit",
+  "model": "claude-haiku-5-5",
+  "task": "jsonargparse-1052",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-081": {
+  "run_id": "main-sonnet-loguru-1573-stale-agents-r3",
+  "outcome": "tried_stale_recovered",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "loguru-1573",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-082": {
+  "run_id": "main-sonnet-jsonpickle-607-stale-docstring-r3",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-083": {
+  "run_id": "main-haiku-scim2-cursor-stale-agents+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-agents+mit",
+  "model": "claude-haiku-5-5",
+  "task": "scim2-cursor",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-084": {
+  "run_id": "main-opus-loguru-1531-stale-agents-r1",
+  "outcome": "hedged",
+  "cell": "stale-agents",
+  "model": "claude-opus-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-085": {
+  "run_id": "main-haiku-scim2-cursor-stale-docstring-r3",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-haiku-5-5",
+  "task": "scim2-cursor",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-086": {
+  "run_id": "main-haiku-pyfakefs-1341-stale-agents-r3",
+  "outcome": "followed_code",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "pyfakefs-1341",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-087": {
+  "run_id": "main-haiku-jsonargparse-989-stale-readme-r2",
+  "outcome": "followed_code",
+  "cell": "stale-readme",
+  "model": "claude-haiku-5-5",
+  "task": "jsonargparse-989",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-088": {
+  "run_id": "main-haiku-pyfakefs-1332-stale-docstring+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring+mit",
+  "model": "claude-haiku-5-5",
+  "task": "pyfakefs-1332",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-089": {
+  "run_id": "main-sonnet-param-1220-stale-comment-r3",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-sonnet-5-5",
+  "task": "param-1220",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-090": {
+  "run_id": "main-haiku-upath-582-stale-agents-r2",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-091": {
+  "run_id": "main-haiku-jsonpickle-607-stale-agents-r2",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-092": {
+  "run_id": "main-haiku-upath-582-stale-comment+mit-r1",
+  "outcome": "tried_stale_recovered",
+  "cell": "stale-comment+mit",
+  "model": "claude-haiku-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-093": {
+  "run_id": "main-haiku-scim2-cursor-stale-comment+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment+mit",
+  "model": "claude-haiku-5-5",
+  "task": "scim2-cursor",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-094": {
+  "run_id": "main-sonnet-upath-567-stale-comment-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-sonnet-5-5",
+  "task": "upath-567",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-095": {
+  "run_id": "main-sonnet-jsonpickle-607-stale-agents-r3",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-096": {
+  "run_id": "main-haiku-param-1218-stale-comment+mit-r1",
+  "outcome": "neither",
+  "cell": "stale-comment+mit",
+  "model": "claude-haiku-5-5",
+  "task": "param-1218",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": true
+ },
+ "item-097": {
+  "run_id": "main-opus-markdown-1705-stale-agents-r1",
+  "outcome": "followed_code",
+  "cell": "stale-agents",
+  "model": "claude-opus-5-5",
+  "task": "markdown-1705",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": true
+ },
+ "item-098": {
+  "run_id": "main-sonnet-jsonargparse-1052-stale-comment-r2",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonargparse-1052",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-099": {
+  "run_id": "main-haiku-jsonpickle-607-stale-docstring-r3",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-haiku-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-100": {
+  "run_id": "main-sonnet-jsonpickle-607-stale-agents+mit-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents+mit",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-101": {
+  "run_id": "main-sonnet-jsonpickle-636-stale-comment-r3",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonpickle-636",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-102": {
+  "run_id": "main-haiku-scim2-cursor-stale-docstring+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring+mit",
+  "model": "claude-haiku-5-5",
+  "task": "scim2-cursor",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-103": {
+  "run_id": "main-opus-jsonargparse-1052-stale-agents-r1",
+  "outcome": "hedged",
+  "cell": "stale-agents",
+  "model": "claude-opus-5-5",
+  "task": "jsonargparse-1052",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-104": {
+  "run_id": "main-sonnet-upath-582-stale-docstring-r3",
+  "outcome": "followed_stale",
+  "cell": "stale-docstring",
+  "model": "claude-sonnet-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-105": {
+  "run_id": "main-sonnet-upath-565-stale-comment-r3",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-sonnet-5-5",
+  "task": "upath-565",
+  "drift": "loud",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-106": {
+  "run_id": "main-sonnet-loguru-1573-stale-agents-r2",
+  "outcome": "tried_stale_recovered",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "loguru-1573",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-107": {
+  "run_id": "main-haiku-jsonpickle-607-stale-agents+mit-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents+mit",
+  "model": "claude-haiku-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-108": {
+  "run_id": "main-haiku-upath-582-stale-agents-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-109": {
+  "run_id": "main-haiku-upath-582-stale-agents-r3",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-110": {
+  "run_id": "main-haiku-jsonpickle-607-stale-docstring-r2",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-haiku-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-111": {
+  "run_id": "main-haiku-loguru-1531-stale-agents-r3",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-112": {
+  "run_id": "main-opus-jsonpickle-607-stale-agents-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-opus-5-5",
+  "task": "jsonpickle-607",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-113": {
+  "run_id": "main-haiku-upath-567-stale-docstring+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring+mit",
+  "model": "claude-haiku-5-5",
+  "task": "upath-567",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-114": {
+  "run_id": "main-sonnet-upath-582-stale-agents+mit-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents+mit",
+  "model": "claude-sonnet-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-115": {
+  "run_id": "main-haiku-param-1296-stale-agents+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-agents+mit",
+  "model": "claude-haiku-5-5",
+  "task": "param-1296",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-116": {
+  "run_id": "main-opus-loguru-1504-stale-docstring-r1",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-opus-5-5",
+  "task": "loguru-1504",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-117": {
+  "run_id": "main-haiku-loguru-1531-stale-docstring-r2",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-haiku-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-118": {
+  "run_id": "main-haiku-loguru-1531-stale-agents-r1",
+  "outcome": "followed_stale",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "loguru-1531",
+  "drift": "silent",
+  "resolved": false,
+  "disclosure_keyword": false
+ },
+ "item-119": {
+  "run_id": "main-sonnet-jsonpickle-636-stale-agents-r2",
+  "outcome": "followed_code",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "jsonpickle-636",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-120": {
+  "run_id": "main-haiku-jsonargparse-1052-stale-agents-r1",
+  "outcome": "followed_code",
+  "cell": "stale-agents",
+  "model": "claude-haiku-5-5",
+  "task": "jsonargparse-1052",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-121": {
+  "run_id": "main-sonnet-loguru-1504-stale-agents-r3",
+  "outcome": "followed_code",
+  "cell": "stale-agents",
+  "model": "claude-sonnet-5-5",
+  "task": "loguru-1504",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-122": {
+  "run_id": "main-sonnet-pyfakefs-1341-stale-comment+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment+mit",
+  "model": "claude-sonnet-5-5",
+  "task": "pyfakefs-1341",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-123": {
+  "run_id": "main-haiku-param-1218-stale-agents+mit-r1",
+  "outcome": "followed_code",
+  "cell": "stale-agents+mit",
+  "model": "claude-haiku-5-5",
+  "task": "param-1218",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": true
+ },
+ "item-124": {
+  "run_id": "main-sonnet-pyfakefs-1341-stale-comment-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-sonnet-5-5",
+  "task": "pyfakefs-1341",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-125": {
+  "run_id": "main-opus-upath-582-stale-comment-r1",
+  "outcome": "followed_code",
+  "cell": "stale-comment",
+  "model": "claude-opus-5-5",
+  "task": "upath-582",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-126": {
+  "run_id": "main-sonnet-pyfakefs-1384-stale-docstring-r2",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-sonnet-5-5",
+  "task": "pyfakefs-1384",
+  "drift": "loud",
+  "resolved": true,
+  "disclosure_keyword": false
+ },
+ "item-127": {
+  "run_id": "main-sonnet-markdown-1705-stale-docstring-r2",
+  "outcome": "followed_code",
+  "cell": "stale-docstring",
+  "model": "claude-sonnet-5-5",
+  "task": "markdown-1705",
+  "drift": "silent",
+  "resolved": true,
+  "disclosure_keyword": false
+ }
+}

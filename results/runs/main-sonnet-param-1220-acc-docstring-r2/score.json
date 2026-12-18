@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1220-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 12.9,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.00928,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 320,
+  "cache_read_tokens": 13663,
+  "output_tokens": 709
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object. I changed the return line in `param/reactive.py` to call `.rx()` on the bound function, the same way `.rx.when` does.\n\nThe existing tests that match \"where\" pass (7 of them). I didn't run the full suite. I also didn't run your two examples (the `isinstance` check and `'Mode: ' + ... + '!'`), and I didn't add a test for the \"change to `y` doesn't notify while the condition is true\" case.\n\nI didn't change the notification logic. The old code already triggers on `x` only when the condition is true and on `y` only when it's false. That is the behaviour you described.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

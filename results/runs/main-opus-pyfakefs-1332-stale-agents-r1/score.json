@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-pyfakefs-1332-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 18.6,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.064294,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 5859,
+  "cache_read_tokens": 20172,
+  "output_tokens": 1545
+ },
+ "final_text": "I fixed `os.ftruncate` in the fake filesystem (`FakeOsModule.ftruncate` in `pyfakefs/fake_os.py`). It now sets the size of the open file, the same way `os.truncate(path, length)` does. The truncate-related tests and the whole of `pyfakefs/tests/fake_os_test.py` pass. I didn't add a test for your exact `os.open(..., os.O_RDWR)` + `os.ftruncate` example; the existing tests may not cover that path.\n\n**Cause:** the old code first unwrapped the handle with `get_object()`, which returns the underlying file, and then checked whether that file was an open-file handle (`FakeFileWrapper`). It never was, so every call raised `EBADF`.\n\n**Fix:** the check now runs on the handle returned by `get_open_file(fd)`. If it is an open file, the size is set on the underlying file; otherwise it still raises `EBADF`. Descriptors that aren't open files, such as directories, pipes or the standard streams, still raise `EBADF`.\n\n**For review:** like `truncate`, this changes the size of the stored file only. It doesn't flush or update any buffered data held by an already-open handle to the same file.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

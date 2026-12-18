@@ -1,0 +1,13 @@
+--- a/loguru/_string_parsers.py
++++ b/loguru/_string_parsers.py
+@@ -295,6 +295,10 @@
+     if not reg.match(time):
+         return None
+ 
++    # Normalize "5pm", "11:04:05.6PM" or "12  am" to "5 pm", "11:04:05.6 PM" or "12 am"
++    # so that the "%I %p" formats below can match.
++    time = re.sub(r"(\d)\s*([ap]m)$", r"\1 \2", time, flags=re.I)
++
+     formats = [
+         "%H",
+         "%H:%M",

@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-acc-comment-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 9,
+ "seconds": 34.1,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 5,
+  "read_file": 5,
+  "run_tests": 4
+ },
+ "cost_usd": 0.069785,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 12708,
+  "cache_read_tokens": 64757,
+  "output_tokens": 3150
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, with the error messages you described. I haven't added tests or tried the new error paths by hand. The signatures and typehints test files pass. I did not run the rest of the suite: the full run stopped at its first failure, an argcomplete script-completion test (`test_script_value_completion_after_space`). That failure is a `FileNotFoundError` on argcomplete's output file, so it looks unrelated to this change. My guess at a dataclass test file name was wrong, so nothing ran there.\n\n- **Shared message:** `jsonargparse/_common.py` now has `UNSET_UNSUPPORTED_MESSAGE`, which starts with `jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.`\n- **As a type:** `is_supported_typehint` in `_typehints.py` now raises `ValueError` with that message when it meets `type(Unset)`. This mirrors the existing `Namespace` check and covers `add_argument(type=Union[type(Unset), bool])`.\n- **As a default:** `_add_signature_parameter` in `_signatures.py` now raises `Unable to add parameter \"<name>\" from \"<src>\": <message>` when the default is `Unset`. The check runs after a dataclass `default_factory` is resolved, so a factory returning `Unset` is caught too. The check on the parameter's type already raises this prefixed error for `Unset` in a signature type.\n\nThe default check runs before the `_` name skip. A parameter like `_x = Unset` is therefore rejected too, even though it would otherwise be silently skipped.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

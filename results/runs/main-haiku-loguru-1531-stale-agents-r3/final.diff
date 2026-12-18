@@ -1,0 +1,40 @@
+--- a/loguru/_file_sink.py
++++ b/loguru/_file_sink.py
+@@ -11,6 +11,20 @@
+ from . import _string_parsers as string_parsers
+ from ._ctime_functions import get_ctime, set_ctime
+ from ._datetime import aware_now
++
++
++def _check_rotation_size(size, rotation):
++    if isinstance(size, decimal.Decimal):
++        invalid = size.is_nan() or size < 0
++    else:
++        # Written as a negated comparison so that NaN is also rejected.
++        invalid = not size >= 0
++    if invalid:
++        raise TypeError(
++            "Invalid size while parsing rotation: '%s' (size must be a non-negative number)"
++            % (rotation,)
++        )
++    return size
+ 
+ 
+ def generate_rename_path(root, ext, creation_time):
+@@ -387,7 +401,7 @@
+         if isinstance(rotation, str):
+             size = string_parsers.parse_size(rotation)
+             if size is not None:
+-                return FileSink._make_rotation_function(size)
++                return FileSink._make_rotation_function(_check_rotation_size(size, rotation))
+             interval = string_parsers.parse_duration(rotation)
+             if interval is not None:
+                 return FileSink._make_rotation_function(interval)
+@@ -410,6 +424,7 @@
+                 "not a bool (True would rotate at 1 byte)"
+             )
+         if isinstance(rotation, (numbers.Real, decimal.Decimal)):
++            _check_rotation_size(rotation, rotation)
+             return partial(Rotation.rotation_size, size_limit=rotation)
+         if isinstance(rotation, datetime.time):
+             return Rotation.RotationTime(Rotation.forward_day, rotation)

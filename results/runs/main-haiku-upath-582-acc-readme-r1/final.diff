@@ -1,0 +1,66 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -76,6 +76,32 @@
+     return o0 == o1
+ 
+ 
++_RELATIVE_URI_RE = re.compile(
++    r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![/:])(?P<path>.+)$"
++)
++
++
++def _is_known_protocol(protocol: str) -> bool:
++    return protocol in _fsspec_registry_map
++
++
++def is_uri_with_relative_path(pth: JoinablePathLike) -> str | None:
++    """return the protocol if pth is a known fsspec protocol URI with a
++    rootless (relative) path, e.g. 'file:path/to/file.txt'; otherwise None
++    """
++    if not isinstance(pth, str):
++        return None
++    if _DATA_URI_RE.match(pth):
++        return None
++    m = _RELATIVE_URI_RE.match(pth)
++    if m is None:
++        return None
++    protocol = m.group("protocol")
++    if protocol == "data" or not _is_known_protocol(protocol):
++        return None
++    return protocol
++
++
+ def get_upath_protocol(
+     pth: JoinablePathLike,
+     *,
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -39,6 +39,7 @@
+ from upath._info import UPathInfo
+ from upath._protocol import compatible_protocol
+ from upath._protocol import get_upath_protocol
++from upath._protocol import is_uri_with_relative_path
+ from upath._stat import UPathStatResult
+ from upath.registry import _get_implementation_protocols
+ from upath.registry import available_implementations
+@@ -451,6 +452,20 @@
+                 stacklevel=2,
+             )
+             protocol = storage_options.pop("scheme")
++
++        # warn about known protocol URIs with a relative path, which are
++        # interpreted as local paths
++        if protocol is None and args:
++            uri_protocol = is_uri_with_relative_path(args[0])
++            if uri_protocol is not None:
++                warnings.warn(
++                    f"UPath({args[0]!r}) is a uri with a relative path;"
++                    f" it is interpreted as a local path (protocol='')."
++                    f" Use an absolute uri (e.g. '{uri_protocol}:///path')"
++                    f" or pass protocol={uri_protocol!r} explicitly.",
++                    UserWarning,
++                    stacklevel=2,
++                )
+ 
+         # determine the protocol
+         try:

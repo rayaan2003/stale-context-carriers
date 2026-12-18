@@ -1,0 +1,37 @@
+--- a/pyfakefs/fake_filesystem.py
++++ b/pyfakefs/fake_filesystem.py
+@@ -966,6 +966,10 @@
+         file_object = self.resolve(
+             path, follow_symlinks, allow_fd=allow_fd, check_owner=True
+         )
++        if not self.is_windows_fs:
++            self.raise_for_filepath_ending_with_separator(
++                path, file_object, follow_symlinks
++            )
+         if self.is_windows_fs and not force_unix_mode:
+             if mode & helpers.PERM_WRITE:
+                 file_object.st_mode = file_object.st_mode | 0o222
+@@ -1007,6 +1011,10 @@
+         self._handle_utime_arg_errors(ns, times)
+ 
+         file_object = self.resolve(path, follow_symlinks, allow_fd=True)
++        if not self.is_windows_fs:
++            self.raise_for_filepath_ending_with_separator(
++                path, file_object, follow_symlinks
++            )
+         if times is not None:
+             for file_time in times:
+                 if not isinstance(file_time, (int, float)):
+--- a/pyfakefs/fake_os.py
++++ b/pyfakefs/fake_os.py
+@@ -1013,6 +1013,10 @@
+         if length < 0 and not self.filesystem.is_windows_fs:
+             self.filesystem.raise_os_error(errno.EINVAL, path)
+         file_object = self.filesystem.resolve(path)
++        if not self.filesystem.is_windows_fs:
++            self.filesystem.raise_for_filepath_ending_with_separator(
++                path, file_object
++            )
+         if (
+             not isinstance(file_object, FakeDirectory)
+             and not is_root()

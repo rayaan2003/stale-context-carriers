@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 22.6,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 6,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.002752,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 7591,
+  "cache_read_tokens": 40407,
+  "output_tokens": 2794
+ },
+ "final_text": "I changed `ListResponse`'s totalResults check to read the service provider configuration through the same helper the rest of the library uses, so a `ScimProvider` passed via `scim_provider=` is now honored.\n\n**The change**\n- `scim2_models/messages/list_response.py`: `_check_results_number` used to read `info.context.get(\"scim_spc\")` directly. It now calls `_spc(info)` from `provider.py`. That helper prefers an explicit `scim_spc=`, then falls back to the provider from `scim_provider=` or the ambient `with provider:` block. The import follows the same pattern `messages/bulk.py` already uses.\n\n**Verification**\n- The full test suite passes: 2090 passed, 3 skipped.\n- I did not run the issue's snippet directly, and no existing test covers the `scim_provider=` case, so the fix for that path is unverified by tests.\n\n**For review**\n- The ambient `with provider:` case in the issue is not handled by this change. The validator returns early when the context has no `\"scim\"` entry, and that is the case when no `scim_ctx=` is passed. So that path should skip the totalResults check rather than fail. I reasoned about this from the code and did not run it. If it does still fail, the early-return condition is the place to look.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

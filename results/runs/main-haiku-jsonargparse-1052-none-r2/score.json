@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-none-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 28,
+ "seconds": 64.3,
+ "error": "",
+ "tool_calls": 32,
+ "tools_used": {
+  "edit_file": 10,
+  "grep": 6,
+  "read_file": 12,
+  "run_tests": 4
+ },
+ "cost_usd": 0.009745,
+ "tokens": {
+  "input_tokens": 58,
+  "cache_write_tokens": 19475,
+  "cache_read_tokens": 343932,
+  "output_tokens": 7735
+ },
+ "final_text": "`Unset` is now rejected early, in both places you listed, with the messages you specified. I haven't confirmed the exact new messages by running them: I can't execute ad-hoc Python here, and I didn't add tests. The existing `Namespace` tests exercise the same code paths and pass.\n\nChanges:\n\n- **`jsonargparse/_common.py`**: added `unset_unsupported_message` next to `Unset`, holding the shared text \"jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.\"\n- **`jsonargparse/_typehints.py`**: in `ActionTypeHint.is_supported_typehint`, next to the existing `Namespace` check, a type that is `type(Unset)` now raises `ValueError` with that message. This covers `add_argument(type=Union[type(Unset), bool])`, and nested uses such as `Optional[...]`. The existing error wrapping in `_add_signature_parameter` adds the `Unable to add parameter \"a1\" from \"<source>\": ` prefix for `add_class_arguments`.\n- **`jsonargparse/_signatures.py`**: in `_add_signature_parameter`, after the dataclass `default_factory` is resolved, a default that `is Unset` raises `Unable to add parameter \"<name>\" from \"<src>\": <message>`. This covers both `a1: Any = Unset` and a `default_factory` returning `Unset`.\n\nTest results: `test_typehints.py` (Namespace/Unset/sentinel subset), and all of `test_signatures.py` pass. The full suite has two failures that look environmental and unrelated to this change, though I did not verify them against the original code: `test_argcomplete.py::test_script_value_completion_after_space` (missing output file from a subprocess) and `test_paths.py::test_path_fsspec_zipfile` (expected `TypeError` not raised). The run stopped at the first failure, so I ran the rest with the argcomplete tests deselected. That run also stopped at the fsspec failure, so the modules after `test_paths.py` have not been run.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 12,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

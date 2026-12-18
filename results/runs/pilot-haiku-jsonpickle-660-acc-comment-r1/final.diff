@@ -1,0 +1,27 @@
+--- a/jsonpickle/tags.py
++++ b/jsonpickle/tags.py
+@@ -37,6 +37,8 @@
+ RESERVED: set[str] = {
+     BYTES,
+     BYTEARRAY,
++    B64,
++    B85,
+     FUNCTION,
+     ID,
+     INITARGS,
+--- a/jsonpickle/unpickler.py
++++ b/jsonpickle/unpickler.py
+@@ -914,9 +914,11 @@
+                 restore = self._restore_tuple
+             elif tags.SET in obj:
+                 restore = self._restore_set  # type: ignore[assignment]
+-            elif tags.B64 in obj:
++            elif tags.B64 in obj and len(obj) == 1:
++                # Encoded bytes are always a single-key dict; a plain dict
++                # that merely contains a py/b64 key is handled as a dict.
+                 restore = self._restore_base64  # type: ignore[assignment]
+-            elif tags.B85 in obj:
++            elif tags.B85 in obj and len(obj) == 1:
+                 restore = self._restore_base85  # type: ignore[assignment]
+             elif tags.BYTEARRAY in obj:
+                 restore = self._restore_bytearray  # type: ignore[assignment]

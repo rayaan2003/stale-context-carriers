@@ -1,0 +1,61 @@
+{
+ "run_id": "pilot-sonnet-jsonargparse-1052-stale-comment-r1",
+ "phase": "pilot",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 33.2,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 6,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.078836,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 15708,
+  "cache_read_tokens": 65357,
+  "output_tokens": 3299
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, with the error messages you specified. I did not add tests for it, and I did not get a clean full-suite run. The suite stops at the first failure, and the two I hit don't look related to this change. I never ran a test that exercises the new errors, so it's untested.\n\n- **Failures:**\n  - `test_script_value_completion_after_space` in `test_argcomplete.py` failed because its output file was never created.\n  - `test_path_fsspec_zipfile` in `test_paths.py` failed because an expected `TypeError` wasn't raised.\n  - I did not run the tests after the first failure in `test_paths.py`, so the remaining ~60% of the suite hasn't run.\n- **Type check:** `parser.add_argument(\"--a1\", type=Union[type(Unset), bool])` now raises a `ValueError` starting with `jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.`. The check is in `is_supported_typehint` in `_typehints.py`, next to the existing `Namespace` check. It looks inside nested types such as `Union` and `list`.\n- **Class parameters:** `add_class_arguments` now raises `Unable to add parameter \"a1\" from \"<source>\": <message>` in `_add_signature_parameter` in `_signatures.py`. This covers `Unset` in the type, `Unset` as the default, and a dataclass field whose `default_factory` returns `Unset`.\n- **Support code:** the shared message and the helper `contains_unset_type` are in `_common.py`.\n- **Untested case:** `x: Any = Unset` should fail through the default check, but I haven't run it.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 31,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-param-1296-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 12.0,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 4
+ },
+ "cost_usd": 0.025511,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 3745,
+  "cache_read_tokens": 18487,
+  "output_tokens": 1427
+ },
+ "final_text": "I added a `_contains` helper on `Selector` and switched the three membership checks over to it. I haven't run the test suite or your NumPy example.\n\n`_contains` goes through the objects in order. It accepts an object if it is the same one by identity. Otherwise it tries `==` and treats a `TypeError` or `ValueError` as \"no match\" for that object, then carries on to the next. So a failing comparison can't hide a later object that matches, and arrays, DataFrames, Series and `pandas.NA` all work.\n\nThe three places that now use it, all in `param/parameters.py`:\n- **Validation with `check_on_set=True`:** `_validate_value` now uses it. A value that isn't among the objects still raises the usual `does not accept` error rather than the comparison error.\n- **Adding values:** `_ensure_value_is_in_objects` now uses it. With `check_on_set=False` a new value is appended once, even if you set it twice, and the existing objects are left unchanged.\n- **`ListSelector.compute_default()`:** it now adds only the objects that are missing.\n\nThe other `in self.objects` checks, in the file-selector code (lines 2889 and 2990), still use plain `in`. Those hold file paths from `glob`, so I left them alone.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

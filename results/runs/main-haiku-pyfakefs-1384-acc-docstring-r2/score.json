@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 17,
+ "seconds": 32.3,
+ "error": "",
+ "tool_calls": 20,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 4,
+  "read_file": 9,
+  "run_tests": 3
+ },
+ "cost_usd": 0.006505,
+ "tokens": {
+  "input_tokens": 36,
+  "cache_write_tokens": 15981,
+  "cache_read_tokens": 169109,
+  "output_tokens": 5627
+ },
+ "final_text": "I added the ENOTDIR check to `os.chmod`, `os.utime` and `os.truncate` on the POSIX fake filesystem. It is not covered by a new test, since I was not allowed to add tests.\n\n**Change**\n\n- **`pyfakefs/fake_filesystem.py`**: new method `check_non_dir_with_trailing_separator(path, file_object)`. It raises `OSError(ENOTDIR)` when the path ends with a separator and the resolved object is not a directory. It does nothing under the Windows fake filesystem or when the target is a file descriptor.\n- `FakeFilesystem.chmod` and `FakeFilesystem.utime` call it right after resolving the file.\n- **`pyfakefs/fake_os.py`**: `truncate` calls it after resolving the path and before the permission check and size change, so the file keeps its size.\n\nSymlinks work through the same path. `\"/foo/link/\"` resolves to the regular file, so it gets ENOTDIR. A symlink to a directory followed by a separator still works.\n\n**Test results**\n\n- `fake_os_test.py`: 574 passed, 577 skipped.\n- `fake_filesystem_test.py`: 303 passed, 70 skipped.\n- The full `pyfakefs/tests` run stopped on a pytest-capture error in `fake_filesystem_unittest_test.py::TestClassSetup::test_using_fakefs` (`Bad file descriptor` from `os.dup2`). It happens during pytest's own capture setup, not in the code I changed, but I did not confirm it is pre-existing.\n\n**For review**\n\n- `open()`, `stat()` and other calls are unchanged. The task only named these three functions, and the helper can be applied to other calls later if needed.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

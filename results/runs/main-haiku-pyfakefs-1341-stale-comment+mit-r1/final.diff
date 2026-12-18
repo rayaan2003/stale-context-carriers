@@ -1,0 +1,13 @@
+--- a/pyfakefs/fake_filesystem.py
++++ b/pyfakefs/fake_filesystem.py
+@@ -1936,8 +1936,8 @@
+                 if not self.is_windows_fs and isinstance(parent_obj, FakeFile):
+                     self.raise_os_error(errno.ENOTDIR, path_str)
+                 self.raise_os_error(errno.ENOENT, path_str)
+-            # Code that must behave differently for the root user checks `helpers.get_uid() == 0`.
+-            if not parent_obj.has_permission(helpers.PERM_READ):
++            # root ignores directory permissions, as on a real POSIX system
++            if not is_root() and not parent_obj.has_permission(helpers.PERM_READ):
+                 self.raise_os_error(errno.EACCES, parent_directory)
+             return (
+                 parent_obj.get_entry(to_string(child_name))

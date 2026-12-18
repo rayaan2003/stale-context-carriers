@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-param-1296-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 4,
+ "seconds": 12.4,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 1,
+  "read_file": 2
+ },
+ "cost_usd": 0.027451,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 4325,
+  "cache_read_tokens": 10780,
+  "output_tokens": 1554
+ },
+ "final_text": "I added a helper, `_safe_contains(objects, value)`, in `param/parameters.py`, and used it in place of the `in` / `not in` checks on `objects`. I haven't run the tests or your NumPy example.\n\nFor each object, the helper first checks identity. If that fails, it tries `==` and converts the result with `bool()`. If that raises `TypeError` or `ValueError`, it skips that object and moves on. A failing comparison therefore can't hide a later object that matches, by identity or by equality.\n\nIt is used in three places:\n- **`Selector._validate_value`:** with `check_on_set=True`, a value that isn't among the objects still raises the usual `does not accept` `ValueError`, not the comparison error.\n- **`Selector._ensure_value_is_in_objects`:** with `check_on_set=False`, a new value is appended once, and setting it twice doesn't add it again. A value that is already one of the objects, by identity, leaves the list unchanged.\n- **`ListSelector.compute_default`:** it adds only the objects that are missing.\n\n`ObjectSelector` and `ListSelector` pick this up through `Selector`. I left the `in` check in `MultiFileSelector`, which compares file path strings, so it isn't affected.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

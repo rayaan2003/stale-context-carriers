@@ -1,0 +1,64 @@
+{
+ "run_id": "main-sonnet-jsonpickle-607-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 4,
+ "seconds": 10.2,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.011603,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 1236,
+  "cache_read_tokens": 6928,
+  "output_tokens": 780
+ },
+ "final_text": "Compiled regex flags now survive an encode/decode round trip. I didn't run your exact snippet, but the existing regex test passes (it was the only one that matched the \"regex\" filter), and I did not run the full suite. I also didn't add a test for flags, since I'm not meant to edit test files.\n\nThe change is in `RegexHandler` in `jsonpickle/handlers.py`. `flatten` now stores `obj.flags` under a new `py/flags` key, following the `py/` prefix convention in `AGENTS.md`. `restore` passes that value to `re.compile`. The existing `pattern` key is unchanged.\n\nJSON encoded before this change has no `py/flags` key. It still decodes, with flags defaulting to 0, as before.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 3,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

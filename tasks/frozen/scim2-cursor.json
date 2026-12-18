@@ -1,0 +1,47 @@
+{
+ "base_commit": "8b4e7d74cfb55f9508b3f34d8d8cce0dce9688f3",
+ "fix_commit": "c6986e1bacce4efc4b89759432c7a256cb3940a7",
+ "test_files": [
+  "tests/test_list_response.py"
+ ],
+ "source_files": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "patch": "diff --git a/scim2_models/messages/list_response.py b/scim2_models/messages/list_response.py\nindex 6b722a5..9f3294e 100644\n--- a/scim2_models/messages/list_response.py\n+++ b/scim2_models/messages/list_response.py\n@@ -67,8 +67,11 @@ class ListResponse(\n     @field_validator(\"next_cursor\", \"previous_cursor\")\n     @classmethod\n     def validate_cursor_chars(cls, value: str | None) -> str | None:\n-        \"\"\"According to :rfc:`RFC9865 \u00a72 <9865#section-2>`, cursor values may only contain unreserved characters as defined in :rfc:`RFC3986 \u00a72.3 <3986#section-2.3>`.\"\"\"\n-        if value is not None and not re.fullmatch(r\"[A-Za-z0-9\\-._~]*\", value):\n+        \"\"\"According to :rfc:`RFC9865 \u00a72 <9865#section-2>`, cursor values may only contain unreserved characters as defined in :rfc:`RFC3986 \u00a72.3 <3986#section-2.3>`.\n+\n+        An empty cursor requests the first page, so a response cannot carry one.\n+        \"\"\"\n+        if value is not None and not re.fullmatch(r\"[A-Za-z0-9\\-._~]+\", value):\n             raise InvalidCursorException().as_pydantic_error()\n         return value\n \n",
+ "test_patch": "diff --git a/tests/test_list_response.py b/tests/test_list_response.py\nindex 01bb6a4..afdb411 100644\n--- a/tests/test_list_response.py\n+++ b/tests/test_list_response.py\n@@ -465,6 +465,27 @@ def test_invalid_cursor_exception():\n     assert error[\"ctx\"][\"status\"] == InvalidCursorException.status\n \n \n+@pytest.mark.parametrize(\"cursor_field\", [\"nextCursor\", \"previousCursor\"])\n+def test_empty_cursor_in_response_is_rejected(cursor_field):\n+    \"\"\"An empty cursor requests the first page, so a client following it would loop forever.\"\"\"\n+    payload = {\n+        \"totalResults\": 1,\n+        \"schemas\": [\"urn:ietf:params:scim:api:messages:2.0:ListResponse\"],\n+        cursor_field: \"\",\n+        \"Resources\": [\n+            {\n+                \"schemas\": [\"urn:ietf:params:scim:schemas:core:2.0:User\"],\n+                \"id\": \"user-1\",\n+                \"userName\": \"bjensen\",\n+            }\n+        ],\n+    }\n+    with pytest.raises(ValidationError) as exc_info:\n+        ListResponse[User].model_validate(payload)\n+\n+    assert exc_info.value.errors()[0][\"type\"] == \"scim_invalidCursor\"\n+\n+\n def test_cursor_absent_when_none():\n     response = ListResponse[User](\n         total_results=1,\n",
+ "FAIL_TO_PASS": [
+  "tests/test_list_response.py::test_empty_cursor_in_response_is_rejected[nextCursor]",
+  "tests/test_list_response.py::test_empty_cursor_in_response_is_rejected[previousCursor]"
+ ],
+ "PASS_TO_PASS": [
+  "tests/test_list_response.py::test_attributes_inclusion",
+  "tests/test_list_response.py::test_attributes_inclusion_with_full_urn",
+  "tests/test_list_response.py::test_attributes_with_empty_resources",
+  "tests/test_list_response.py::test_attributes_with_union_type",
+  "tests/test_list_response.py::test_cursor_absent_when_none",
+  "tests/test_list_response.py::test_cursor_pagination",
+  "tests/test_list_response.py::test_cursor_pagination_first_page",
+  "tests/test_list_response.py::test_enterprise_user",
+  "tests/test_list_response.py::test_excluded_attributes",
+  "tests/test_list_response.py::test_excluded_attributes_with_full_urn",
+  "tests/test_list_response.py::test_group",
+  "tests/test_list_response.py::test_invalid_cursor_exception",
+  "tests/test_list_response.py::test_list_response_schema_ordering",
+  "tests/test_list_response.py::test_missing_resource_payload",
+  "tests/test_list_response.py::test_missing_resource_schema",
+  "tests/test_list_response.py::test_mixed_types",
+  "tests/test_list_response.py::test_mixed_types_type_missing",
+  "tests/test_list_response.py::test_model_dump_without_scim_context",
+  "tests/test_list_response.py::test_resource_type",
+  "tests/test_list_response.py::test_resources_without_schemas_are_read",
+  "tests/test_list_response.py::test_resources_without_schemas_need_a_single_type",
+  "tests/test_list_response.py::test_service_provider_configuration",
+  "tests/test_list_response.py::test_total_results_not_required_for_cursor_pagination",
+  "tests/test_list_response.py::test_total_results_not_required_when_response_has_a_cursor[nextCursor]",
+  "tests/test_list_response.py::test_total_results_not_required_when_response_has_a_cursor[previousCursor]",
+  "tests/test_list_response.py::test_total_results_required",
+  "tests/test_list_response.py::test_user",
+  "tests/test_list_response.py::test_zero_results"
+ ],
+ "licence": "Apache-2.0"
+}

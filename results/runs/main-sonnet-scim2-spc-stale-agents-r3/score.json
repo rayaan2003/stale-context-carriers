@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-spc-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 30.8,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.017807,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 1343,
+  "cache_read_tokens": 45153,
+  "output_tokens": 991
+ },
+ "final_text": "`ListResponse` validation now picks up the service provider configuration from a `ScimProvider`, so a cursor-only provider no longer requires `totalResults` on the last page. This holds when the provider is passed with `scim_provider=` and when it is active in a `with provider:` block. The `tests` directory passes (2090 passed, 3 skipped). I did not run your three examples directly, and I didn't add a test for the provider paths. The existing test only covers `scim_spc=`.\n\nIn `scim2_models/messages/list_response.py`, `_check_results_number` now reads the configuration with `_spc(info)` instead of `info.context.get(\"scim_spc\")`, as AGENTS.md specifies. `_spc` uses `scim_spc` if given, then the configuration of the provider from `scim_provider` or the active `with` block.\n\n`_spc` is imported inside the validator rather than at the top of the file. I assumed a top-level import would be circular and did not test that.\n\nRunning plain `pytest` fails at collection because `doc/conftest.py` imports `sqlalchemy`, which isn't installed here. That is unrelated to this change, so I ran only `tests`.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

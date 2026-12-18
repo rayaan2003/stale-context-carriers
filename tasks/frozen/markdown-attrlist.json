@@ -1,0 +1,46 @@
+{
+ "base_commit": "0d578e01b77edad08010bf35c08dde0a30e98c7b",
+ "fix_commit": "53f5516b43ac576ccbc2b8c1788d83d0c680111b",
+ "test_files": [
+  "tests/test_syntax/extensions/test_attr_list.py"
+ ],
+ "source_files": [
+  "markdown/extensions/attr_list.py"
+ ],
+ "patch": "diff --git a/markdown/extensions/attr_list.py b/markdown/extensions/attr_list.py\nindex 060e476..f12cb9d 100644\n--- a/markdown/extensions/attr_list.py\n+++ b/markdown/extensions/attr_list.py\n@@ -113,7 +113,7 @@ def sanitize_name(name: str) -> str:\n \n class AttrListTreeprocessor(Treeprocessor):\n \n-    BASE_RE = r'\\{\\:?[ ]*([^\\}\\n ][^\\n]*)\\}'\n+    BASE_RE = r'\\{\\:?[ ]*([^\\:\\}\\n ][^\\n]*)\\}'\n     HEADER_RE = re.compile(r'[ ]+{}[ ]*$'.format(BASE_RE))\n     BLOCK_RE = re.compile(r'\\n[ ]*{}[ ]*$'.format(BASE_RE))\n     INLINE_RE = re.compile(r'^{}'.format(BASE_RE))\n",
+ "test_patch": "diff --git a/tests/test_syntax/extensions/test_attr_list.py b/tests/test_syntax/extensions/test_attr_list.py\nindex 73c7796..f804044 100644\n--- a/tests/test_syntax/extensions/test_attr_list.py\n+++ b/tests/test_syntax/extensions/test_attr_list.py\n@@ -301,3 +301,15 @@ class TestAttrListValuelessAttributes(TestCase):\n             'Key without *value*{ foo= }',\n             '<p>Key without <em foo>value</em></p>'\n         )\n+\n+    def test_empty_list_with_colon(self):\n+        self.assertMarkdownRenders(\n+            '# Heading {: }\\n\\n*text*{:}',\n+            '<h1>Heading {: }</h1>\\n<p><em>text</em>{:}</p>'\n+        )\n+\n+    def test_colon_cannot_start_an_attribute_name(self):\n+        self.assertMarkdownRenders(\n+            '# Heading {: :}\\n\\n*text*{: : }\\n\\n*more*{::}',\n+            '<h1>Heading {: :}</h1>\\n<p><em>text</em>{: : }</p>\\n<p><em>more</em>{::}</p>'\n+        )\n",
+ "FAIL_TO_PASS": [
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_colon_cannot_start_an_attribute_name",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_empty_list_with_colon"
+ ],
+ "PASS_TO_PASS": [
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrList::test_backslash_escape_value",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrList::test_curly_after_block",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrList::test_curly_after_inline",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrList::test_curly_in_double_quote",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrList::test_curly_in_single_quote",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrList::test_empty_attr_list",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrList::test_extra_eq_gets_ignored_inside_curly_inline",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrList::test_table_td",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrList::test_unclosed_curly_with_long_run_of_spaces",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrList::test_unclosed_quote_ignored",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_bad_syntax_header_with_valueless_attribute",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_explicit_value_equal_to_name_preserved",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_fenced_code_valueless_word",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_generic_valueless_attribute",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_get_attrs_and_remainder_marks_valueless_as_none",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_html_only_boolean_attribute",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_key_without_value",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_known_boolean_attribute_html",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_known_boolean_attribute_xhtml",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_serializer_preserves_explicit_value_equal_to_name",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_serializer_renders_none_value_as_bare_name",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_valueless_attribute_among_valued_attributes",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_valueless_attribute_on_block_element",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_valueless_non_boolean_consistent_across_formats",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_valueless_non_boolean_preserved_html",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_valueless_non_boolean_preserved_xhtml",
+  "tests/test_syntax/extensions/test_attr_list.py::TestAttrListValuelessAttributes::test_xhtml_only_boolean_attribute"
+ ],
+ "licence": "BSD-3-Clause"
+}

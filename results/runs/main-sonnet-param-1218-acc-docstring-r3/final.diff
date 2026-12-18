@@ -1,0 +1,26 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5450,6 +5450,23 @@
+                 parameter = copy.copy(parameter)
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
++                # Cached parameter dicts of this class and its subclasses
++                # may still reference the inherited Parameter object.
++                stack = [mcs]
++                seen = set()
++                while stack:
++                    k = stack.pop()
++                    if k in seen:
++                        continue
++                    seen.add(k)
++                    ns = k.__dict__.get('_param__private')
++                    priv = getattr(ns, 'class_ns', None)
++                    if priv is not None:
++                        priv.params.clear()
++                        priv.params_to_deepcopy = None
++                        priv.params_to_ref = None
++                        priv.params_with_default_factory = None
++                    stack.extend(type.__subclasses__(k))
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:

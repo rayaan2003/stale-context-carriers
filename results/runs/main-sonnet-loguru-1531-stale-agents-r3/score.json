@@ -1,0 +1,63 @@
+{
+ "run_id": "main-sonnet-loguru-1531-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 20.8,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 4,
+  "read_file": 1
+ },
+ "cost_usd": 0.025427,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 2147,
+  "cache_read_tokens": 24884,
+  "output_tokens": 1754
+ },
+ "final_text": "Negative and NaN sizes are now rejected when the sink is added. I haven't run the tests or your four examples.\n\nThe check is in `_make_rotation_function` in `loguru/_file_sink.py`, in the numeric branch. A size is rejected if it is NaN or less than 0. The error message is `Invalid size while parsing rotation: '<value>'`. A size of 0 or more still works.\n\n- **Strings:** the `\"-1 MB\"` case goes through `parse_size`, which gives `-125000.0`. It then reaches the same numeric check, so strings get the same error.\n- **Error type:** I raise `TypeError`, following the `AGENTS.md` rule that an unusable value of an accepted type is rejected with `TypeError`. Other bad rotation strings, such as an unparseable one, still raise `ValueError`. If you'd rather have `ValueError` here, it's a one-word change.\n- **Decimal NaN:** the check tests `rotation != rotation` before `>= 0`. This is because `Decimal(\"NaN\") >= 0` raises `InvalidOperation` instead of returning `False`.\n\nI also left a small comment in the string branch pointing to the numeric check. It adds nothing functionally, so you can drop it.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 4,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

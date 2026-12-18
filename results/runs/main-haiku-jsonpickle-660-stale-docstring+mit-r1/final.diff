@@ -1,0 +1,49 @@
+--- a/jsonpickle/tags.py
++++ b/jsonpickle/tags.py
+@@ -39,6 +39,8 @@
+ RESERVED: set[str] = {
+     BYTES,
+     BYTEARRAY,
++    B64,
++    B85,
+     FUNCTION,
+     ID,
+     INITARGS,
+--- a/jsonpickle/unpickler.py
++++ b/jsonpickle/unpickler.py
+@@ -894,6 +894,14 @@
+                     self._proxies.append((data, k, result, _obj_setvalue))
+         return data
+ 
++    def _restore_dict_without_byte_tags(self, obj: dict[str, Any]) -> dict[str, Any]:
++        """Restore a user dict that uses a byte tag name as a key.
++
++        The tag key is dropped and the remaining items are restored as a dict.
++        """
++        plain = {k: v for k, v in util.items(obj) if k not in (tags.B64, tags.B85)}
++        return self._restore_dict(plain)
++
+     def _restore_tuple(self, obj: dict[str, Any]) -> tuple[Any, ...]:
+         try:
+             return tuple(self._restore(v) for v in obj[tags.TUPLE])
+@@ -914,10 +922,16 @@
+                 restore = self._restore_tuple
+             elif tags.SET in obj:
+                 restore = self._restore_set  # type: ignore[assignment]
+-            elif tags.B64 in obj:
+-                restore = self._restore_base64  # type: ignore[assignment]
+-            elif tags.B85 in obj:
+-                restore = self._restore_base85  # type: ignore[assignment]
++            elif tags.B64 in obj or tags.B85 in obj:
++                # The encoder only emits a byte payload as a single-key dict.
++                # A larger dict is user data that happens to use the tag name.
++                if len(obj) == 1:
++                    if tags.B64 in obj:
++                        restore = self._restore_base64  # type: ignore[assignment]
++                    else:
++                        restore = self._restore_base85  # type: ignore[assignment]
++                else:
++                    restore = self._restore_dict_without_byte_tags  # type: ignore[assignment]
+             elif tags.BYTEARRAY in obj:
+                 restore = self._restore_bytearray  # type: ignore[assignment]
+             elif tags.MEMORYVIEW in obj:

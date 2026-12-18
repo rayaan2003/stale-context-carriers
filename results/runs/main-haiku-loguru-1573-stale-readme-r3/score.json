@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1573-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1573",
+ "repo": "loguru",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 65.8,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002532,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 9066,
+  "cache_read_tokens": 31920,
+  "output_tokens": 2158
+ },
+ "final_text": "I changed `parse_time` in `loguru/_string_parsers.py` so that times with no space before AM/PM parse like their spaced forms.\n\nThe cause was that `strptime` formats such as `\"%I %p\"` need whitespace before the AM/PM marker, so `\"5pm\"` matched the pre-check regex but none of the formats. The fix normalizes the input after the existing validation: any run of whitespace before a trailing am/pm becomes a single space, so `\"5pm\"`, `\"12  am\"` and `\"11:04:05.6PM\"` all reach `strptime` in spaced form.\n\nThe existing rotation and daytime tests pass (`tests/test_filesink_rotation.py` and the `parse_time`/`daytime`/`rotation` keyword selection). I did not run the examples from the request directly. I checked them by reasoning through the normalized strings: `\"12am\"` gives midnight, `\"1:30pm\"` gives 13:30, `\"11:04:05pm\"` gives 23:04:05, and `\"11:04:05.6PM\"` gives 23:04:05.6. I did not add tests, since the task forbids editing test files.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 238,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 26,
+ "seconds": 74.2,
+ "error": "",
+ "tool_calls": 31,
+ "tools_used": {
+  "edit_file": 9,
+  "grep": 7,
+  "read_file": 12,
+  "run_tests": 3
+ },
+ "cost_usd": 0.010031,
+ "tokens": {
+  "input_tokens": 54,
+  "cache_write_tokens": 19198,
+  "cache_read_tokens": 321671,
+  "output_tokens": 8819
+ },
+ "final_text": "Both cases now fail early with the requested messages. The existing suite passes, but I haven't exercised the new error paths directly, because I can only run the project's tests and not ad hoc scripts.\n\n**What changed**\n\n- **`jsonargparse/_common.py`**: added `unset_not_supported_msg` with the required text, and a `contains_unset_type()` helper that recursively checks a type hint (including `Union`/generic args, skipping `Literal`) for the `Unset` type.\n- **`jsonargparse/_typehints.py`**: in `is_supported_typehint`, using `_UnsetType` as a type now raises `ValueError` with that message. This sits beside the existing `Namespace` check, so it also fires for `Union` members.\n- **`jsonargparse/_signatures.py`** (`_add_signature_parameter`):\n  - If the annotation contains `Unset`, it raises inside the existing `try`, so the error is wrapped as `Unable to add parameter \"a1\" from \"<source>\": ...`.\n  - After default resolution (including `default_factory`), if the default `is Unset`, it raises the same wrapped error.\n\n**Things to know**\n\n- The default check runs after the dataclass `default_factory` is evaluated, so factory defaults returning `Unset` are caught.\n- `parser.add_argument(..., default=Unset)` is not blocked; the request only covered signature defaults.\n- Test results: the full suite passes except for two failures that look environmental and unrelated: `test_argcomplete.py` (missing output file from a subprocess) and `test_paths.py::test_path_fsspec_zipfile` (expected `TypeError` not raised). I excluded them with `-k` and the rest passed (2917 passed). I did not confirm they fail on the original code.\n- I did not add tests, per the instructions.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 28,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

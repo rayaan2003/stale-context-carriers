@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-984-none-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 19.8,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 4,
+  "run_tests": 1
+ },
+ "cost_usd": 0.038919,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 7513,
+  "cache_read_tokens": 35072,
+  "output_tokens": 1660
+ },
+ "final_text": "I changed `--print_config` so it no longer fails when a required subcommand is missing. I didn't run your example. The existing print_config and subcommand tests pass (104 passed), and I added no new test for the missing-subcommand case.\n\nThe fix is in `ArgumentParser._parse_common` in `jsonargparse/_core.py`. When `--print_config` has been requested, it now turns off the \"subcommand required\" check. This is the existing `fail_no_subcommand` option, which stays on otherwise. Your example should then print `p: null` and exit. If a subcommand is given but its own nested required subcommand isn't, the output stops at the level that was given.\n\nI didn't change the validation that runs after parsing. It isn't reached in these cases, because printing exits first.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 7,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

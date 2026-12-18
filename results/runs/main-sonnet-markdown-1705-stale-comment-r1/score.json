@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-markdown-1705-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 8.8,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 1
+ },
+ "cost_usd": 0.015113,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 2039,
+  "cache_read_tokens": 8248,
+  "output_tokens": 917
+ },
+ "final_text": "A bare `id` on a heading no longer crashes `toc`. It is now treated as having no id, so `toc` generates a slug for it. I haven't run the tests or the `#d {id}` example, so this is untested.\n\nThe change is in `markdown/extensions/toc.py`, in the `run` method. Two checks that tested whether the `id` key was present now test whether it has a value:\n\n- **Collecting used ids:** a valueless `id` (stored as `None` or an empty string) is skipped instead of being added to the set of used ids. That was the source of the `TypeError`.\n- **Assigning ids:** a heading whose `id` is missing or empty gets a generated slug. A heading with a real id, such as `# Title {#custom}`, keeps it.\n\nI also left the existing comment above the second check as it was. It says `attr_list` stores a valueless attribute as an empty string, but the code in `attr_list.py` sets it to `None`. The new check handles both, but you may want to fix the comment.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

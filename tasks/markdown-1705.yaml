@@ -1,0 +1,46 @@
+id: markdown-1705
+repo: markdown
+commit: dc26ab5
+licence: BSD-3-Clause
+drift: silent
+prompt: 'With the `toc` and `attr_list` extensions enabled together, a heading that carries a bare `id` attribute crashes the conversion with a `TypeError`:
+
+
+  ```python
+
+  import markdown
+
+
+  markdown.markdown("#d {id}", extensions=["toc", "attr_list"])   # TypeError
+
+  ```
+
+
+  A valueless `id` should be treated as no id at all: `toc` should generate a slug for the heading as it does for any heading without an id, so the example renders `<h1 id="d">d</h1>`. A heading with a real id, such as `# Title {#custom}`, must keep it.
+
+  '
+fact:
+  accurate: The `attr_list` extension stores an attribute written without a value with the value `None`.
+  stale: The `attr_list` extension stores an attribute written without a value with an empty string as its value.
+  historical: false
+carriers:
+  docstring:
+    file: markdown/extensions/toc.py
+    op: after
+    anchor: '    def run(self, doc: etree.Element) -> None:'
+    lines:
+    - '        """{s}"""'
+    markup: md
+  comment:
+    file: markdown/extensions/toc.py
+    op: before
+    anchor: '                if "id" not in el.attrib:'
+    lines:
+    - '                # {s}'
+checker:
+  stale_patch:
+  - '[!=]=\s*(''''|"")'
+  true_patch:
+  - is None|is not None|\.get\(|not el\.attrib\[
+  stale_attempt:
+  - '[!=]=\s*(''''|\\"\\")'

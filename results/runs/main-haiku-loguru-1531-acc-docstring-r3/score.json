@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-acc-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 33.6,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.001864,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 5480,
+  "cache_read_tokens": 13684,
+  "output_tokens": 2082
+ },
+ "final_text": "Negative and NaN rotation sizes are now rejected when the sink is added, with `ValueError: Invalid size while parsing rotation: '...'`.\n\nThe change is in `loguru/_file_sink.py`, in `_make_rotation_function`'s numeric branch. It raises when the value is NaN or below zero. String sizes such as `\"-1 MB\"` go through the same branch, because `parse_size` returns a float that is passed back into it. Zero still works.\n\nI didn't add a test for the four cases from the report. I ran `tests/test_filesink_rotation.py` (168 passed, 5 skipped) but did not run the full suite. The `decimal.Decimal(\"-1\")` and `\"-1 MB\"` cases are covered by reasoning through the code, not by an executed check.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

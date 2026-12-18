@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-none-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 12,
+ "seconds": 25.6,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 9,
+  "run_tests": 2
+ },
+ "cost_usd": 0.072564,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 17042,
+  "cache_read_tokens": 86669,
+  "output_tokens": 2124
+ },
+ "final_text": "Root can now rename a file inside a directory owned by another user with mode `0o700`. Non-root users still get `EACCES`.\n\nThe fix is a root bypass in `pyfakefs/fake_filesystem.py`. The lookup that finds the entry's parent directory checked read permission on that directory without exempting root. That check runs as part of the rename, so root was being rejected before the rename started. `add_entry` and `remove_entry` already exempted root.\n\nI ran `pyfakefs/tests/fake_os_test.py`: 544 passed, 547 skipped. I did not run your root-rename scenario directly, and I added no test for it. The full test run crashed in the pytest hook setup (an internal error from the `pytest_tests/hook_test` conftest), so only that one file was checked.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

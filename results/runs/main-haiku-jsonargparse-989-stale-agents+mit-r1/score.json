@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 15,
+ "seconds": 46.0,
+ "error": "",
+ "tool_calls": 32,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 5,
+  "list_dir": 1,
+  "read_file": 10,
+  "run_tests": 13
+ },
+ "cost_usd": 0.009123,
+ "tokens": {
+  "input_tokens": 32,
+  "cache_write_tokens": 25681,
+  "cache_read_tokens": 234725,
+  "output_tokens": 7123
+ },
+ "final_text": "Both logging issues are fixed in `jsonargparse/_core.py`. The change is untested against the two exact scenarios in the report: I had no way to run ad-hoc Python, and the repo's logger tests are the only ones I could target.\n\n**1. Nested parse error logged more than once**\n- `ArgumentParser.error()` logs the message, then raises an `ArgumentError`. When a nested parser (e.g. a `--cfg` config action) raised that error, the outer `parse_args` caught it and called `error()` again, logging it a second time.\n- Errors that `error()` creates are now tagged `already_logged`. `error()` skips the log call when the incoming exception carries that tag, so the message is logged once, at the level where it originated.\n\n**2. Setting `parser.logger` did not reach subcommands**\n- `ArgumentParser` now overrides the `logger` property. It delegates to the existing `LoggerProperty` setter and then assigns the same logger to every parser in `_subcommands_action._name_parser_map`.\n- Nested subcommands work too, because each subparser's setter propagates in turn.\n\n**Tests**\n- Passing: `test_core`, `test_subcommands`, `test_actions`, `test_signatures`, `test_cli`, `test_subclasses`, `test_typehints`, `test_link_arguments`, and the 13 tests selected by the `logger` keyword.\n- `test_argcomplete.py` fails with a missing output file from its subprocess. That looks environmental, but I did not confirm it against the unmodified code. The run also stops at that first failure, so I could not see the full suite in one run.\n\n**Note for reviewers**\n- `AGENTS.md` says `LoggerProperty` lives in `jsonargparse/_util.py`. It is actually defined in `jsonargparse/_common.py`, and I followed the code. The `AGENTS.md` note is stale.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 18,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "actually defined"
+ }
+}

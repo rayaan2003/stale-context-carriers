@@ -1,0 +1,11 @@
+--- a/jsonpickle/tags.py
++++ b/jsonpickle/tags.py
+@@ -41,6 +41,8 @@
+     ID,
+     INITARGS,
+     ITERATOR,
++    B64,
++    B85,
+     MEMORYVIEW,
+     MODULE,
+     NEWARGS,

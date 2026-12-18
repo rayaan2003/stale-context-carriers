@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 8,
+ "seconds": 37.9,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.072225,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 16307,
+  "cache_read_tokens": 57811,
+  "output_tokens": 2564
+ },
+ "final_text": "A `memoryview` now round-trips with its content, including when it's empty or nested in a container. I didn't write a test for it, and I didn't run your exact snippet. The existing suite passes except `tests/sklearn_test.py::test_decision_tree`, which fails with and without my change (a numpy restore error).\n\n- **Tag:** `tags.MEMORYVIEW = \"py/memoryview\"` is added to `tags.py` and to `RESERVED`.\n- **Encoding:** a `memoryview` is flattened to `{tags.MEMORYVIEW: <payload>}`. The payload is built the same way as a `bytearray`'s, so it is base64 by default and base85 with `use_base85=True`.\n- **Decoding:** the unpickler reads either payload form and returns a `memoryview` over the restored bytes.\n\nThe restored `memoryview` is a flat, read-only view of the bytes. It doesn't keep the original's shape, format or writability.\n\nThe changes are in `jsonpickle/tags.py`, `jsonpickle/pickler.py` and `jsonpickle/unpickler.py`.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

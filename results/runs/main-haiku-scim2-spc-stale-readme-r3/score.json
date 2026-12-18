@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 8,
+ "seconds": 19.6,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 5,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001908,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 4820,
+  "cache_read_tokens": 39736,
+  "output_tokens": 1812
+ },
+ "final_text": "`ListResponse` validation now honours the provider's service provider configuration, not just a `scim_spc=` passed at the call. The `tests/` suite passes (2090 passed, 3 skipped). I did not run your reproduction script itself.\n\n**Change:** In `scim2_models/messages/list_response.py`, the response validator read `info.context.get(\"scim_spc\")` directly. It now calls `_spc(info)` from `scim2_models/provider.py`, the same helper the rest of the provider machinery uses. That helper checks the call-site `scim_spc` first, then the provider given via `scim_provider=` or an open `with provider:` block, and only then falls back to nothing. This keeps the existing precedence rule: an explicit `scim_spc` still wins over the provider's config.\n\nI added the import `from ..provider import _spc`. `bulk.py` already imports from `..provider`, so this doesn't add a new cycle.\n\n**Note:** Running the full `pytest` command fails at collection in `doc/conftest.py` because `sqlalchemy` isn't installed in this environment. That failure is unrelated to this change, so I ran `tests/` directly.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

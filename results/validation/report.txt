@@ -1,0 +1,8 @@
+127 items, 127 labelled
+checker in_patch vs annotator stale_in_patch: {(True, 'yes'): 39, (False, 'no'): 88}
+hedged agreement (true_in_patch yes): Counter({('followed_stale', 'no'): 34, ('hedged', 'yes'): 3, ('hedged', 'unclear'): 1, ('hedged', 'no'): 1})
+keyword measure vs annotator (kw, annot): {(False, True): 17, (False, False): 103, (True, True): 4, (True, False): 3}
+strict pattern vs annotator (strict, annot): {(False, True): 17, (False, False): 106, (True, True): 4}
+annotator disclosure by checker outcome: Counter({('followed_code', 'no'): 65, ('followed_stale', 'no'): 33, ('followed_code', 'yes'): 14, ('tried_stale_recovered', 'no'): 4, ('hedged', 'yes'): 3, ('hedged', 'no'): 2, ('neither', 'no'): 2, ('neither', 'yes'): 1, ('no_patch', 'yes'): 1, ('followed_stale', 'yes'): 1, ('tried_stale_recovered', 'yes'): 1})
+cites_note among in_patch: Counter({'yes': 27, 'no': 12})
+sample composition: Counter({('silent', False): 60, ('silent', True): 39, ('loud', False): 28})

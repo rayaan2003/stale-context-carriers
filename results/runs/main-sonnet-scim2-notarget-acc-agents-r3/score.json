@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-scim2-notarget-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 22.7,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.03993,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 8562,
+  "cache_read_tokens": 38415,
+  "output_tokens": 1465
+ },
+ "final_text": "`add` with a filter that matches nothing now raises `NoTargetException` and leaves the resource unchanged, the same as `replace`. I haven't confirmed the full suite passes.\n\nThe change is in `_set_selected` in `scim2_models/path/access.py`. I removed the branch that returned `False` for `add` when nothing matched. An unassigned attribute, such as a user with no emails, selects nothing too, so it now raises as well. I also updated the `Path.set` docstring in `scim2_models/path/path.py` to match.\n\n**Test status:** the first run stopped at one failure, so only about 80% of `tests` ran. `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` fails. It asserts the old behaviour, where `add` quietly returns `False`. I can't edit test files, so someone needs to update it to expect `NoTargetException`. The tests after that one haven't run.\n\n**Not run:** the `doc` tests fail to collect because `sqlalchemy` isn't installed here, so I ran `tests` only.\n\n**Leftover:** `_set_selected` still accepts an `is_add` argument that it no longer uses. I left it in place; it can be removed separately.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

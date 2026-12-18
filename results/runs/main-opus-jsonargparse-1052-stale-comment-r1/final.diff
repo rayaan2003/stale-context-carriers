@@ -1,0 +1,66 @@
+--- a/jsonargparse/_common.py
++++ b/jsonargparse/_common.py
+@@ -66,6 +66,11 @@
+ 
+ 
+ Unset = _UnsetType()
++
++unset_not_supported_message = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default."
++)
+ 
+ 
+ parent_parser: ContextVar[ArgumentParser | None] = ContextVar("parent_parser", default=None)
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -10,6 +10,8 @@
+ 
+ from ._actions import _ActionConfigLoad
+ from ._common import (
++    Unset,
++    unset_not_supported_message,
+     LoggerProperty,
+     get_generic_origin,
+     get_unaliased_type,
+@@ -497,6 +499,11 @@
+             return
+         if is_factory_class(default):
+             default = param.parent.__dataclass_fields__[name].default_factory()
++        if default is Unset:
++            raise ValueError(
++                f'Unable to add parameter "{name}" from "{src}": {unset_not_supported_message} '
++                "Use a different default, e.g. None."
++            )
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -59,6 +59,8 @@
+ )
+ from ._common import (
+     ImportDenied,
++    _UnsetType,
++    unset_not_supported_message,
+     check_import_path,
+     command_line_source,
+     config_schema_key,
+@@ -477,6 +479,8 @@
+         if is_subclass(typehint, Namespace):
+             # Unsupported types and defaults in signatures are rejected by raising `TypeError`.
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++        if typehint is _UnsetType:
++            raise ValueError(unset_not_supported_message)
+ 
+         supported = (
+             typehint in root_types
+@@ -1206,6 +1210,8 @@
+             unvalidated.append(unvalidatable)
+         return unvalidatable
+ 
++    if typehint is _UnsetType:
++        raise ValueError(unset_not_supported_message)
+     if isinstance(typehint, (str, ForwardRef)):
+         return replaced(typehint, unresolved_reason)
+     typehint_origin = get_typehint_origin(typehint)

@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1504-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 4,
+ "seconds": 9.4,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1
+ },
+ "cost_usd": 0.015862,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 2325,
+  "cache_read_tokens": 7896,
+  "output_tokens": 924
+ },
+ "final_text": "`parse_duration` in `loguru/_string_parsers.py` now catches the `OverflowError` from `timedelta` and raises `ValueError(\"Duration out of range while parsing duration: '<duration>'\")` instead. I haven't run the tests or the failing examples, and I didn't add a test.\n\n- **Both options:** `rotation` and `retention` both call `parse_duration`, so both get the new error. `\"1e14s\"`, `\"1e20s\"` and `\"1e309s\"` should all hit it. I didn't open the callers in `loguru/_file_sink.py`, so I haven't confirmed they let the `ValueError` through unchanged.\n- **Error type:** I used `ValueError` because the other bad-duration errors in that function (invalid float, invalid unit) are `ValueError`.\n- **Message text:** `<duration>` is the whole string after stripping surrounding whitespace, not just the one component that overflowed. For a multi-part string like `\"1h 1e20s\"` it shows all of it.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

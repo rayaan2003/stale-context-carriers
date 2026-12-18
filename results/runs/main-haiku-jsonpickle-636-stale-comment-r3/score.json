@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonpickle-636-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 8,
+ "seconds": 22.8,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 4
+ },
+ "cost_usd": 0.003875,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 12703,
+  "cache_read_tokens": 60113,
+  "output_tokens": 3367
+ },
+ "final_text": "`memoryview` now round-trips with its content. The `jsonpickle` tests pass (206) and the numpy tests pass (29). I could not run the issue's snippet directly, since my tools only run pytest, so the memoryview path is checked by reading the code, not by execution.\n\n**Changes**\n- **`jsonpickle/tags.py`**: added `MEMORYVIEW = \"py/memoryview\"` and included it in `RESERVED`.\n- **`jsonpickle/pickler.py`**: in `_flatten_impl`, a `memoryview` is flattened to `{tags.MEMORYVIEW: <payload>}`, using `obj.tobytes()` with the same `_flatten_bytestring` path as `bytearray`. That gives base64 by default and base85 with `use_base85=True`.\n- **`jsonpickle/unpickler.py`**: added `_restore_memoryview`, which decodes the base64 or base85 payload and returns `memoryview(data)`. It is dispatched from `_restore` when `py/memoryview` is present.\n\n**For review**\n- The sklearn `test_decision_tree` failure appeared in the full run. It fails in the numpy structured-array restore path (`ValueError: could not assign tuple of length 0 to structure with 10 fields`). The new branch only matches `py/memoryview` keys, so I believe the failure predates this change, but I did not confirm that against the original code.\n- The restored value is always a plain byte-format (`'B'`) memoryview of the raw bytes. A memoryview with another format or shape, such as one from `cast()`, comes back as its byte content only.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

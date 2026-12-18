@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 51.7,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.002504,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 7666,
+  "cache_read_tokens": 32138,
+  "output_tokens": 2446
+ },
+ "final_text": "`.rx.where(x, y)` now returns a real `rx` object, so it supports operators and `.rx.value`.\n\n**The change:** in `param/reactive.py`, `where` built its result with `bind(...)`, which returns a plain function. I added `.rx()` to that call, matching what `when` already does.\n\n**Watcher behaviour:** the existing trigger logic already handles this. A change to `x` only notifies while the condition is true, and a change to `y` only while it is false. So with `condition` true, changing `y` doesn't fire watchers. I didn't modify that logic.\n\n**Testing:** all 537 tests in `tests/testreactive.py` pass, including the existing `where` tests and the one that checks watcher notifications on the selected branch. I did not run the literal snippet from the issue, but the `isinstance` and operator behaviour follow from the return type change.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

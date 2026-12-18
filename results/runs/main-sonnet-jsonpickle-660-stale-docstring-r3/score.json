@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonpickle-660-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 18.6,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.018931,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 3621,
+  "cache_read_tokens": 14541,
+  "output_tokens": 840
+ },
+ "final_text": "I added `py/b64` and `py/b85` to the `RESERVED` tag set in `jsonpickle/tags.py`. Plain dicts that use either as a key should now be handled like `py/bytes`.\n\nI didn't run your example directly, so the round trip with `keys=True` and the `{\"normal\": 1}` result with `keys=False` are untested. The existing suite passes (502 passed, 4 skipped), and I didn't add a test for this case.\n\nThe pickler escapes any key in `RESERVED` when `keys=True`, and the unpickler drops reserved keys when `keys=False`. Before this change, `py/b64` and `py/b85` weren't in the set, so neither path covered them.\n\nI also checked the other places that read `RESERVED` (`unpickler._restore_tags` and `util.py`). The change doesn't alter their behaviour in any case I could see.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-none-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 43.4,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001917,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 4591,
+  "cache_read_tokens": 18597,
+  "output_tokens": 2311
+ },
+ "final_text": "I added a check so that negative and NaN rotation sizes are rejected when the sink is added. The rotation-related tests pass (223 passed, 5 skipped). I couldn't run the four example calls from the report directly, since I only have pytest available, so that part is verified by reasoning, not execution.\n\n**Change:** in `loguru/_file_sink.py`, in `FileSink._make_rotation_function`, the numeric branch now raises `ValueError(\"Invalid size while parsing rotation: '...'\")` when the size is NaN or below zero. Zero and positive sizes are unchanged.\n\n**Notes for review:**\n- `\"-1 MB\"` is a string, but `parse_size` accepts the leading minus and returns `-1000000.0`. That number then reaches the numeric branch and is rejected there, so the string case needed no separate change.\n- The NaN test is `rotation != rotation`, not `math.isnan`, because `Decimal('NaN') < 0` raises `InvalidOperation` instead of returning a value. The ordering check runs only after the NaN check has passed.\n- Rejection happens inside `_make_rotation_function`, so it also applies to sizes inside a list or tuple of rotation conditions.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

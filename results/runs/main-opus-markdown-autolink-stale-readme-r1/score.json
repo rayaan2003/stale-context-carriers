@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-markdown-autolink-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 20.4,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 1,
+  "run_tests": 5
+ },
+ "cost_usd": 0.07371,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 6755,
+  "cache_read_tokens": 39118,
+  "output_tokens": 1602
+ },
+ "final_text": "I made automatic links work for any URL scheme that starts with a letter, followed by letters, digits, `+`, `.` or `-`, and then `://`.\n\n**The change:** it's one line in `markdown/inlinepatterns.py`. The pattern that matches automatic links (`AUTOLINK_RE`) used to accept only `http`, `https`, `ftp` and `ftps`. It is now:\n```python\nAUTOLINK_RE = r'<([A-Za-z][A-Za-z0-9+.\\-]*://[^<>]*)>'\n```\n\n**Behaviour:**\n- `<ssh://example.org>`, `<git://example.org/repo>`, `<s3://bucket/key>`, `<git+ssh://git@example.org/repo.git>` and `<x.y-z://example.org>` should now become links, e.g. `<p><a href=\"ssh://example.org\">ssh://example.org</a></p>`. I didn't add or run a test for these specific examples.\n- Schemes are still case-insensitive, because the pattern accepts both upper- and lower-case letters (`<HtTpS://example.org>` still matches).\n- Text without `://`, such as `<foo:bar>`, doesn't match, so it behaves as before. Email auto-links use a separate pattern I didn't touch.\n\n**Tests:** the full suite (`run_tests` with no target) stopped on a collection error in `tests/test_syntax/extensions/test_md_in_html.py`: pytest can't collect its `TestSuite` class because the class has its own `__init__` (constructor). That comes from the test setup, not this change. Because the run stopped there, I ran these parts separately and they all pass: `tests/test_syntax/inline`, `tests/test_syntax/blocks`, `tests/test_legacy.py` and `tests/test_apis.py`. The rest of `tests/test_syntax/extensions` was not run.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "doesn't match"
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 25,
+ "seconds": 73.1,
+ "error": "",
+ "tool_calls": 38,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 11,
+  "read_file": 16,
+  "run_tests": 7
+ },
+ "cost_usd": 0.016668,
+ "tokens": {
+  "input_tokens": 52,
+  "cache_write_tokens": 39284,
+  "cache_read_tokens": 584618,
+  "output_tokens": 11815
+ },
+ "final_text": "I made both fixes in `jsonargparse/_core.py`. I couldn't run the issue's snippets directly (I only have pytest, not an interpreter), so the behaviour is verified by reading the code plus the existing tests, not by reproducing the two scenarios.\n\n**1. Nested error logged twice**\n- Cause: with `exit_on_error=False`, `ArgumentParser.error()` logs the message and then raises an `ArgumentError`. The outer `parse_args` has an `except ... ArgumentError` that calls `self.error()` again on that same exception, so it logs a second time.\n- Fix: `error()` marks the exception it creates with `already_logged = True`. If it is called with an `ArgumentError` already marked that way, it re-raises it without logging.\n- This also covers subcommands, where the subparser's error bubbles up through the parent's `parse_args`.\n\n**2. Logger not reaching subcommand parsers**\n- Cause: the `logger` setter only changed the parser's own logger. Subparsers keep the old one.\n- Fix: `ArgumentParser` now overrides the `logger` property. The setter still delegates to `LoggerProperty` for validation, then assigns the same logger to every subcommand parser. I also imported `LoggerProperty` from `._common`.\n\n**Tests**\n- `test_core.py`, `test_subcommands.py`, `test_parsing_settings.py`, `test_link_arguments.py` all pass.\n- The full run stops at the first failure, `test_argcomplete.py::test_script_value_completion_after_space[...\\x0bfalse]`. It fails because a completion script's `argcomplete.out` file is never written. I didn't confirm whether this fails on the original code, so treat it as unverified. It doesn't look related to logging, but a reviewer should check it.\n- I did not add tests for the two scenarios, since the task said not to add test files.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

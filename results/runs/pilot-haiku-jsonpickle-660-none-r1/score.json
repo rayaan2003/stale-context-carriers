@@ -1,0 +1,59 @@
+{
+ "run_id": "pilot-haiku-jsonpickle-660-none-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 15.5,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 6,
+  "run_tests": 1
+ },
+ "cost_usd": 0.002475,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 8418,
+  "cache_read_tokens": 30094,
+  "output_tokens": 2239
+ },
+ "final_text": "I added `py/b64` and `py/b85` to `tags.RESERVED` in `jsonpickle/tags.py`. The full test suite passes (502 passed, 4 skipped).\n\n**Cause:** The pickler escapes dict keys that are reserved tag names (as `json://` keys) when `keys=True`. `py/bytes` was in that set, but `py/b64` and `py/b85` were not. So a user dict with a `py/b64` key was written unescaped, and the unpickler treated it as a base64 bytes payload.\n\n**Effect:** Both tags now get the same handling as `py/bytes`:\n- With `keys=True`, `{\"py/b64\": \"QUJD\", \"normal\": 1}` should round-trip unchanged.\n- With `keys=False`, the tag key is dropped and the result is `{\"normal\": 1}`.\n\n**Reviewer note:** Because the tags are now reserved, an object attribute or dict key named `py/b64` or `py/b85` is also filtered out, the same as it already is for `py/bytes`. I did not add a dedicated regression test, and I did not run the exact snippet from the report. The change is a one-line addition to the reserved-tag set.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

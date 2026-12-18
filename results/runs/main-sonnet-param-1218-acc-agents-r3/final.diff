@@ -1,0 +1,23 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5448,6 +5448,20 @@
+                 parameter = copy.copy(parameter)
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
++                stack = [mcs]
++                seen = set()
++                while stack:
++                    k = stack.pop()
++                    if k in seen:
++                        continue
++                    seen.add(k)
++                    stack.extend(k.__subclasses__())
++                    priv = k.__dict__.get('_param__private')
++                    if priv is not None:
++                        priv.params = {}
++                        priv.params_to_deepcopy = None
++                        priv.params_to_ref = None
++                        priv.params_with_default_factory = None
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:

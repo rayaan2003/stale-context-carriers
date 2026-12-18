@@ -1,0 +1,59 @@
+{
+ "run_id": "pilot-haiku-jsonargparse-984-stale-readme-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 22.8,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.003037,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 7519,
+  "cache_read_tokens": 47161,
+  "output_tokens": 3246
+ },
+ "final_text": "I changed `get_subcommands` in `jsonargparse/_subcommands.py` so that a missing required subcommand no longer raises when `--print_config` was requested. Parsing now continues, and the existing print logic writes the config at the level that was reached.\n\nThe change is two parts:\n- Import `_ActionPrintConfig` from `_actions`.\n- In the required-subcommand check, return `(None, None)` if `_ActionPrintConfig.is_print_config_requested(parser)` is true, before the friendly \"expected ... to be one of\" error is raised.\n\nFor your example, this should print `p: null` and exit. For the nested case, the recursion into a subparser also walks up `parent_parser`, so the output stops at the level that was given.\n\nTest results:\n- `test_subcommands.py` and `test_core.py` pass.\n- The full suite stopped on a failure in `test_argcomplete.py::test_script_value_completion_after_space`, which is a missing `argcomplete.out` file. It looks environmental and unrelated, but I did not confirm that.\n- I could not execute your example script directly, so the behaviour is checked by reading the code path, not by running it. No new test was added, since test files were off limits.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

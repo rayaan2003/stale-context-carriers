@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-upath-582-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 12.5,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 2
+ },
+ "cost_usd": 0.040301,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 9164,
+  "cache_read_tokens": 21471,
+  "output_tokens": 1522
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` and similar URIs (`memory:a/b`, `s3:bucket/key`) now emit a `UserWarning` and are still treated as local paths. I haven't run the tests or tried the examples, so none of this is checked yet.\n\nThe warning text contains `uri with a relative path`. It says the path is interpreted as a local path, and it suggests an absolute URI (`file:///...`) or passing `protocol=` explicitly.\n\nThe check is at the start of `UPath.__new__` in `upath/core.py`. It only fires when:\n- `protocol` is not passed,\n- the first argument is a string, and\n- the string starts with a protocol name that is in fsspec's registry, followed by `:` and then neither `/` nor `:`.\n\nThat is why none of these warn:\n- `unknownprotocol:abc.txt`: not a known protocol.\n- `data:text/plain,abc`: skipped explicitly.\n- `file:///abs/path`: the colon is followed by `/`.\n- `simplecache::memory://a/b`: the first colon is followed by `:`.\n- `UPath(\"file:path/to/file.txt\", protocol=\"\")`: `protocol` was passed.\n\nThe check only looks at a plain `str` first argument. A `PathLike` object whose string form looks like `file:path` won't warn. I also added `import re` to `core.py`.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

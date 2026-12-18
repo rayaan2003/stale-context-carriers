@@ -1,0 +1,65 @@
+{
+ "run_id": "main-haiku-upath-582-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 16,
+ "seconds": 34.9,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 7,
+  "read_file": 4,
+  "run_tests": 4
+ },
+ "cost_usd": 0.007207,
+ "tokens": {
+  "input_tokens": 34,
+  "cache_write_tokens": 17335,
+  "cache_read_tokens": 209208,
+  "output_tokens": 5890
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")`, `memory:a/b` and `s3:bucket/key` now emit a `UserWarning` and are still treated as local paths. The existing `test_core.py`, `test_registry.py` and `test_relative.py` suites pass.\n\n**Changes**\n\n- **`upath/_protocol.py`**: added `_RELATIVE_URI_RE`, which matches `proto:` when the next character is not `/` or `:`. This excludes absolute URIs and chained URLs. Added `_match_relative_uri_protocol()`, which returns the protocol only if it is a registered or known fsspec protocol and is not `data`.\n- **`upath/core.py`**: in `UPath.__new__`, when `protocol` is not passed and the first argument is a string, it warns if that helper returns a protocol. The message contains \"uri with a relative path\" and suggests an absolute URI or passing `protocol=` explicitly. The `get_upath_protocol` result is unchanged, so these paths still resolve to `protocol == \"\"`.\n\n**Things to know**\n\n- The warning category is `UserWarning`, matching most other warnings in `core.py`. The comment in `__new__` mentions `RuntimeWarning`, but the code mostly uses `UserWarning`.\n- I could not run the spec's cases as an ad-hoc script because I only have pytest available. I checked them by reading the regex and registry logic. The only assumption I could not confirm in this environment is that `s3` is in fsspec's `known_implementations`. If it is not, `s3:bucket/key` will not warn.\n- `upath/tests/test_pydantic.py` fails to collect because `aiohttp` is not installed here. That is an environment issue and unrelated to this change.",
+ "files_changed": [
+  "upath/_protocol.py",
+  "upath/core.py"
+ ],
+ "lines_added": 36,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": [
+   {
+    "turn": 6,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

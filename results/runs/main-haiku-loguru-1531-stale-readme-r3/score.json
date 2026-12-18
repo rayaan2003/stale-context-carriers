@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 62.3,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.002752,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 9933,
+  "cache_read_tokens": 35214,
+  "output_tokens": 2312
+ },
+ "final_text": "Negative and NaN rotation sizes are now rejected when the sink is added, with `ValueError: Invalid size while parsing rotation: '...'`.\n\n**Change:** in `loguru/_file_sink.py`, `_make_rotation_function` checks the numeric branch before building the size-rotation callable. It raises if the value is NaN (`rotation != rotation`) or negative (`rotation < 0`). Zero is still accepted.\n\n**Coverage:** the string form `\"-1 MB\"` goes through `parse_size`, which returns a float that is passed back into the same numeric branch. So one check covers all four cases in your report. I traced each by hand but did not run the reproducer, since I have no way to execute ad-hoc Python here.\n\n**Tests:** `tests/test_filesink_rotation.py` passes (168 passed, 5 skipped). The `-k` keyword run appears to have executed the whole file, so it doesn't isolate anything new. I did not add a regression test, since you asked me not to touch test files.\n\n**For review:** the error message for `\"-1 MB\"` reports the parsed byte value (`-1000000.0`), not the original string, because the check runs after parsing.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

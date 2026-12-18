@@ -1,0 +1,32 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5451,12 +5451,29 @@
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
+             mcs.__dict__[attribute_name].__set__(None,value)
++            mcs.__invalidate_subclass_param_caches()
+ 
+         else:
+             type.__setattr__(mcs,attribute_name,value)
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++                mcs.__invalidate_subclass_param_caches()
++
++    def __invalidate_subclass_param_caches(mcs):
++        """
++        Clear the cached class parameter lookups of this class and all of
++        its subclasses, so that a change made on a superclass is seen by
++        subclasses whose caches were populated before the change.
++        """
++        private = mcs._param__private
++        private.params = {}
++        private.params_to_deepcopy = None
++        private.params_to_ref = None
++        private.params_with_default_factory = None
++        for subclass in type.__subclasses__(mcs):
++            if isinstance(subclass, ParameterizedMetaclass):
++                subclass.__invalidate_subclass_param_caches()
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1504-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 4,
+ "seconds": 10.8,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2
+ },
+ "cost_usd": 0.018426,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 3303,
+  "cache_read_tokens": 7794,
+  "output_tokens": 937
+ },
+ "final_text": "`parse_duration` in `loguru/_string_parsers.py` now turns the `OverflowError` into a `ValueError`. The message is `Duration out of range while parsing duration: '<the duration string>'`. I haven't run the tests or your two examples.\n\nThe error came from `datetime.timedelta(...)` at the end of the function. `\"1e14s\"` is bigger than a `timedelta` can hold. `\"1e309s\"` parses as infinity, which `timedelta` also rejects. I wrapped that call and re-raised.\n\n`rotation` and `retention` both go through `parse_duration`, so they get the same message with no changes to `_file_sink.py`. If the string has several parts, the message quotes the whole stripped duration string.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

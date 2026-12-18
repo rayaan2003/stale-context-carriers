@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 15.4,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002094,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 6549,
+  "cache_read_tokens": 41568,
+  "output_tokens": 1719
+ },
+ "final_text": "`ListResponse` validation now reads the service provider configuration through the same helper the rest of the library uses, so a cursor-only `ScimProvider` is honoured whether it is passed as `scim_provider=` or entered as a `with provider:` block.\n\n**The change** (`scim2_models/messages/list_response.py`):\n- The validator used `info.context.get(\"scim_spc\")`, which only saw a configuration passed directly at the call.\n- It now calls `_spc(info)` from `scim2_models/provider.py`. That helper checks `scim_spc` first and falls back to the provider's `config`, which is also the precedence the docs describe.\n- I added the matching `from ..provider import _spc` import. `bulk.py` already imports a private helper from `..provider` the same way, so this adds no new import pattern.\n\n**Verification:** the `tests/` suite passes (2090 passed, 3 skipped). I did not run your reproduction script directly.\n\n**Reviewer note:** running pytest with no target fails during collection of `doc/conftest.py`, because `sqlalchemy` is not installed in this environment. That failure is unrelated to this change. I ran `tests/` on its own instead.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

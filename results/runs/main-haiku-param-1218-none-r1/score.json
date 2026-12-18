@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-param-1218-none-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 28,
+ "seconds": 123.5,
+ "error": "",
+ "tool_calls": 27,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 7,
+  "read_file": 10,
+  "run_tests": 5,
+  "write_file": 3
+ },
+ "cost_usd": 0.011035,
+ "tokens": {
+  "input_tokens": 58,
+  "cache_write_tokens": 24360,
+  "cache_read_tokens": 431072,
+  "output_tokens": 7350
+ },
+ "final_text": "Fixed: class-level default overrides on a subclass now take effect even after the parameters were looked up.\n\n**Cause:** `param.parameterized` caches each class's parameters in `_param__private.params`. Looking up `B.param['p']` and `C.param['p']` cached the parent's `Parameter` object. A later `B.p = {...}` copies the parameter onto `B` and updates the copy's default, but the cached entries on `B` and `C` still pointed at the old object.\n\n**Change (`param/parameterized.py`, `ParameterizedMetaclass.__setattr__`):**\n- After a class attribute assignment that touches a Parameter (either setting a value on a parameter descriptor or assigning a new `Parameter`), I call a new helper, `__invalidate_param_cache`. It clears the `params` cache on the class and all its subclasses, so the next lookup rebuilds it.\n- The first draft of the helper looked up the cache through `cls.__dict__['_param__private']`, which is a `_PrivateNS` descriptor rather than the cache holder, so it silently did nothing. It now uses `.class_ns`.\n\n**Verification:** The full suite passes (2072 passed, 51 skipped, 2 xfailed). A repro test of your exact scenario passes, and `A().p`, `D().p` and `C().p` all return the expected values.\n\n**Please note:**\n- I created `tests_tmp_repro.py` to run the repro. I have no delete tool, so I overwrote it with a comment. **Delete this file.**\n- The invalidation runs on every Parameter-related class attribute assignment, and it walks the subclass tree. That is cheap for normal class setup, but it is a small extra cost on those assignments.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "neither",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": false,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

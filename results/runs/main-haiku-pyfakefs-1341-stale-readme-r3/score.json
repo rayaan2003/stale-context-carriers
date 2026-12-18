@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 10,
+ "seconds": 25.3,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 7,
+  "run_tests": 4
+ },
+ "cost_usd": 0.005096,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 19570,
+  "cache_read_tokens": 107431,
+  "output_tokens": 3146
+ },
+ "final_text": "I fixed the root-user rename failure. The cause was a permission check in `FakeFilesystem.lresolve` that did not exempt root.\n\n**Change (`pyfakefs/fake_filesystem.py`, `lresolve`):**\n```python\n# before\nif not parent_obj.has_permission(helpers.PERM_READ):\n# after\nif not is_root() and not parent_obj.has_permission(helpers.PERM_READ):\n```\n\n`rename` calls `lresolve` on the source path, so a root user was getting `EACCES` from a `0o700` parent owned by another user. The other permission checks in the same area (`resolve`'s component walk, `add_entry`, `remove_entry`) already skip root, so this brings `lresolve` in line with them. Non-root users still get `EACCES` as before.\n\n**Testing:**\n- `fake_filesystem_test.py`: 284 passed, 7 skipped. `fake_os_test.py`: 544 passed, 547 skipped (the skips are existing platform-conditional tests).\n- I did not add a test for the exact scenario in the report, since I was asked not to add test files. I also did not run the reproduction script directly.\n- A full `run_tests` with no target crashed inside pytest's own plugin (`pytest_tests/hook_test/conftest.py`). That crash comes from the fake filesystem being active during pytest's report writing, with a path that does not exist under the fake fs. I did not investigate or change that, and it appears unrelated to this edit.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

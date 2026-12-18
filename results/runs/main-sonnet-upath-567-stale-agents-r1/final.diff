@@ -1,0 +1,30 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -254,7 +254,7 @@
+                 next_path_overwrite = None
+             segments.append(ChainSegment(path_bit, proto, extra_so))
+ 
+-        root_so = segments[0].storage_options
++        seg_protocols = {s.protocol for s in segments}
+         for segment, proto_fo_so in zip_longest(
+             segments,
+             _iter_fileobject_protocol_options(
+@@ -277,8 +277,16 @@
+                         f"protocol {proto!r} collides with target_protocol {t_proto!r}"
+                     )
+                 # update the storage_options
+-                segment.storage_options.update(root_so.pop(proto, {}))
+-                segment.storage_options.update(t_so)
++                nested = storage_options.get(proto)
++                if isinstance(nested, dict):
++                    segment.storage_options.update(nested)
++                segment.storage_options.update(
++                    {
++                        k: v
++                        for k, v in t_so.items()
++                        if not (k in seg_protocols and isinstance(v, dict))
++                    }
++                )
+ 
+         return segments
+ 

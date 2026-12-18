@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-none-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 8,
+ "seconds": 34.1,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 2,
+  "read_file": 5,
+  "run_tests": 3
+ },
+ "cost_usd": 0.073962,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 16371,
+  "cache_read_tokens": 59591,
+  "output_tokens": 2704
+ },
+ "final_text": "A `memoryview` now encodes with its content and decodes back to a `memoryview`. I didn't run your example or add a test for it, so the round-trip, the empty case, nesting and `use_base85=True` are untested.\n\n- **Tag:** `tags.MEMORYVIEW = \"py/memoryview\"` is added to `jsonpickle/tags.py` and to `RESERVED`.\n- **Encoding:** in `jsonpickle/pickler.py`, a `memoryview` is flattened to `{tags.MEMORYVIEW: <payload>}`. The payload is built the same way as the `bytearray` one, so it is base64 by default and base85 with `use_base85=True`.\n- **Decoding:** in `jsonpickle/unpickler.py`, a new `_restore_memoryview` reads that payload and returns `memoryview(data)`. The decoded view wraps a fresh `bytes` object, so it is read-only.\n\nThe rest of the suite passes (459 passed, 4 skipped), except `tests/sklearn_test.py::test_decision_tree`. That test also fails with the memoryview change disabled, so it isn't caused by this change. I deselected it for the full run.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

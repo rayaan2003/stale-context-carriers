@@ -1,0 +1,12 @@
+--- a/loguru/_string_parsers.py
++++ b/loguru/_string_parsers.py
+@@ -295,6 +295,9 @@
+     if not reg.match(time):
+         return None
+ 
++    # Normalize the AM/PM suffix so that "5pm", "5 pm" and "5  PM" are handled alike.
++    time = re.sub(r"\s*([ap]m)$", r" \1", time, flags=re.I)
++
+     formats = [
+         "%H",
+         "%H:%M",

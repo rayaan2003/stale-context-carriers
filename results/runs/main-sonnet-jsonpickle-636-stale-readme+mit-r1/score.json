@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 30.1,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 1,
+  "read_file": 5,
+  "run_tests": 2
+ },
+ "cost_usd": 0.069312,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 15485,
+  "cache_read_tokens": 53752,
+  "output_tokens": 2519
+ },
+ "final_text": "`memoryview` objects now round-trip with their content, including empty ones. I didn't run your example or any memoryview-specific test, and I didn't try base85, empty or nested cases. The full suite stopped at its first failure, `tests/sklearn_test.py::test_decision_tree`, so the tests after it haven't run.\n\nThat failure isn't caused by this change. I temporarily switched off the new encoding path and it failed the same way, with a numpy structured-array `ValueError`.\n\n- **Tag:** I added `MEMORYVIEW = \"py/memoryview\"` to `tags.py` and to `RESERVED`.\n- **Encoding:** the pickler now writes `{tags.MEMORYVIEW: <payload>}` for a memoryview. The payload is the same one a `bytearray` gets, so it is base64 by default and base85 with `use_base85=True`.\n- **Decoding:** the unpickler has a new `_restore_memoryview` that reads either payload form and returns `memoryview(bytes)`.\n\nThe restored memoryview is a view over a fresh read-only `bytes` object. The original may have been writable or have had a different format or shape, and none of that is kept.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-upath-582-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 27.3,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 6
+ },
+ "cost_usd": 0.004907,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 13857,
+  "cache_read_tokens": 89590,
+  "output_tokens": 4557
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` and the same form for `memory:` and `s3:` now emit a warning, and still resolve to a local path with `protocol == \"\"`. The existing `test_core.py` suite passes (406 passed, 3 skipped, 1 xfailed).\n\nI haven't run the spec's negative cases as a test. I checked them by reading the logic: unknown protocols, `data:` URIs, absolute `file:///` URIs, chained `simplecache::memory://`, and calls passing `protocol=` explicitly all skip the warning.\n\nWhat changed:\n- **`upath/_protocol.py`**: new `_looks_like_protocol_with_relative_path()`. It returns the protocol only when the string is `<protocol>:` followed by something other than `/` or `:`, the protocol is in fsspec's registry, and it is not a `data:` URI.\n- **`upath/core.py`**: `UPath.__new__` calls this helper when `protocol` is not passed and the first argument is a string. It emits a `UserWarning` whose message contains \"uri with a relative path\" and suggests an absolute URI (e.g. `file:///path/to/file.txt`) or passing `protocol=` explicitly. Protocol detection itself is unchanged.\n\nReviewer notes:\n- `upath/tests/test_pydantic.py` fails at collection because `aiohttp` isn't installed here. That's an environment issue, not from this change, so the full suite wasn't run.\n- The check only applies to string arguments; `PurePath` or `__fspath__` objects are not checked.",
+ "files_changed": [
+  "upath/_protocol.py",
+  "upath/core.py"
+ ],
+ "lines_added": 37,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

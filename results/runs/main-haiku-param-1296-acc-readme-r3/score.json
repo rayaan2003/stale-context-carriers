@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 16,
+ "seconds": 1027.1,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 5,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.006677,
+ "tokens": {
+  "input_tokens": 34,
+  "cache_write_tokens": 24217,
+  "cache_read_tokens": 151451,
+  "output_tokens": 4257
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept values whose `==` raises or returns an array, such as NumPy arrays and `pandas.NA`. The full test suite passes (2479 passed, 57 skipped, 2 xfailed), but I did not run the example from the issue. I have no way to execute ad-hoc Python here, so the new behaviour is untested beyond the existing tests.\n\nThe change is in `param/parameters.py`:\n\n- **New helper `_is_in_objects(value, objects)`**: checks identity across all objects first, so an identical object is always found. It then falls back to `==`, catching `TypeError` and `ValueError` per item and continuing, so a raising comparison doesn't hide a later match.\n- **`Selector._validate_value`**: uses the helper for the membership check. With `check_on_set=True`, a value that isn't among the objects still raises the usual `does not accept` `ValueError`.\n- **`Selector._ensure_value_is_in_objects`**: uses the helper, so with `check_on_set=False` a value is appended once even if set twice.\n- **`ListSelector.compute_default`**: uses the helper to add only the missing objects. It still calls `self.objects.append`, not the private list, so `objects` watchers still fire and the named-objects warning still applies.\n\nReviewer notes:\n- `FileSelector` and `MultiFileSelector` still use plain `in` checks on `self.objects` in `update()`. Those hold file path strings, so I left them alone.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 24,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

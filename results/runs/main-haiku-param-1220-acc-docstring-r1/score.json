@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 43.1,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.003048,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 10782,
+  "cache_read_tokens": 51535,
+  "output_tokens": 2365
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so it supports operators and `.rx.value` like other reactive expressions. The change is one line in `param/reactive.py`: the `bind(...)` result in `where` is now wrapped with `.rx()`, matching how `when` does it.\n\nThe existing selection logic already gave the required notification behaviour. The `y` trigger only fires when the condition is false, so with the condition true a change to `y` does not notify watchers.\n\n`tests/testreactive.py` passes in full (537 tests), including the `where` tests. I did not add a test for the issue's exact examples (`isinstance(..., rx)` and `'Mode: ' + ... + '!'`), and I only checked that `__radd__` exists, so those two cases are unverified.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

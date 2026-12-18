@@ -1,0 +1,34 @@
+--- a/jsonargparse/_common.py
++++ b/jsonargparse/_common.py
+@@ -761,6 +761,11 @@
+         if not logger and debug_mode_active():
+             logger = {"level": "DEBUG"}
+         self._logger = parse_logger(logger, type(self).__name__)
++        # subcommand parsers share the logger of their parent, so it must also be set on them
++        subcommands_action = getattr(self, "_subcommands_action", None)
++        if subcommands_action is not None:
++            for subparser in subcommands_action._name_parser_map.values():
++                subparser.logger = self._logger
+ 
+ 
+ def debug_mode_active() -> bool:
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -1194,6 +1194,9 @@
+ 
+         ``LoggerProperty``, which provides the ``logger`` property of parsers, is defined in ``jsonargparse/_common.py``.
+         """
++        if isinstance(ex, argparse.ArgumentError) and getattr(ex, "error_logged", False):
++            # already logged by a nested parse or by a subcommand parser, so only propagate it
++            raise ex
+         source = _get_error_source(ex)
+         if source is not None:
+             cache: dict = {}
+@@ -1204,6 +1207,7 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
++        error.error_logged = True  # type: ignore[attr-defined]  # so that it is not logged again by outer parsers
+         self._logger.error(message)
+         if not self.exit_on_error:
+             raise error from ex

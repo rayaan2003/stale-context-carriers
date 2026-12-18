@@ -1,0 +1,61 @@
+{
+ "run_id": "main-opus-jsonpickle-636-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 60.1,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 2,
+  "read_file": 9,
+  "run_tests": 3
+ },
+ "cost_usd": 0.258788,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 23792,
+  "cache_read_tokens": 121924,
+  "output_tokens": 5767
+ },
+ "final_text": "A `memoryview` is now saved with its content as `{\"py/memoryview\": <payload>}` and decodes back to a `memoryview`. The payload is the same as a `bytearray`'s: base64 by default, base85 with `use_base85=True`. I didn't run your example snippet or test empty, nested or base85 memoryviews \u2014 the existing suite has no memoryview tests, so this case hasn't been exercised directly.\n\n**Tests:** 459 passed and 4 skipped, with one failure, `tests/sklearn_test.py::test_decision_tree`, which I believe is unrelated. I added a temporary exception to the new memoryview branch and the test failed exactly as before, with no exception, so it never encodes a memoryview. The error is a NumPy structured-array restore problem (`could not assign tuple of length 0 to structure with 10 fields`). It's probably a NumPy/sklearn version mismatch, but I didn't confirm that it fails without my change. The temporary exception has been removed.\n\n**Changes:**\n- **`jsonpickle/tags.py`**: added `MEMORYVIEW = \"py/memoryview\"` and put it in `RESERVED`.\n- **`jsonpickle/pickler.py`**: memoryviews are handled the same way as `bytearray`. The content is taken with `obj.tobytes()` and encoded like bytes.\n- **`jsonpickle/unpickler.py`**: added a `_restore_memoryview` step for the new tag. It decodes the base64 or base85 payload and returns `memoryview(data)`. If the payload is malformed, it warns and returns an empty memoryview instead of raising.\n\n**For review:**\n- The restored memoryview always holds plain bytes and is read-only. A view with another element type (e.g. an int-array view) comes back with the same bytes but as a flat byte view, so it won't compare equal to the original.\n- Like `bytearray`, memoryviews don't get `py/id` references, so the same memoryview appearing twice is saved twice and decodes as two separate objects.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

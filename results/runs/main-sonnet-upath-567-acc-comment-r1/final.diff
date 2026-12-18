@@ -1,0 +1,29 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -254,7 +254,7 @@
+                 next_path_overwrite = None
+             segments.append(ChainSegment(path_bit, proto, extra_so))
+ 
+-        root_so = segments[0].storage_options
++        protos = {s.protocol for s in segments}
+         for segment, proto_fo_so in zip_longest(
+             segments,
+             # Chained urlpaths and their storage options are parsed by `FSSpecChainParser.unchain` in `upath/_chain.py`.
+@@ -278,8 +278,15 @@
+                         f"protocol {proto!r} collides with target_protocol {t_proto!r}"
+                     )
+                 # update the storage_options
+-                segment.storage_options.update(root_so.pop(proto, {}))
+-                segment.storage_options.update(t_so)
++                nested = storage_options.get(proto)
++                if isinstance(nested, dict):
++                    segment.storage_options.update(nested)
++                flat = {
++                    k: v
++                    for k, v in t_so.items()
++                    if not (k in protos and isinstance(v, dict))
++                }
++                segment.storage_options.update(flat)
+ 
+         return segments
+ 

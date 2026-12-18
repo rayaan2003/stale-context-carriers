@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1531-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 12.0,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2
+ },
+ "cost_usd": 0.017005,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 2344,
+  "cache_read_tokens": 11108,
+  "output_tokens": 1001
+ },
+ "final_text": "Negative and NaN sizes are now rejected when the sink is added. I haven't run the tests or your four examples.\n\nThe check is in `FileSink._make_rotation_function` in `loguru/_file_sink.py`, in the branch that handles numeric rotations. It raises `ValueError(\"Invalid size while parsing rotation: '<value>'\")` for any NaN or negative value. A size of zero or more still works as before.\n\n- **Covered cases:** `-0.5`, `float(\"nan\")` and `Decimal(\"-1\")` go straight through that branch. `\"-1 MB\"` is parsed to a negative number and passed back into the same function, so it hits the same check.\n- **`Decimal(\"NaN\")`:** I didn't test it. The NaN test is `rotation != rotation`, which I expect to work for it without raising, but I haven't confirmed that.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

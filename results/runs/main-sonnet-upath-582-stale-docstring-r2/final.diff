@@ -1,0 +1,41 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -27,6 +27,7 @@
+ from urllib.parse import urlsplit
+ 
+ from fsspec.registry import get_filesystem_class
++from fsspec.registry import known_implementations
+ from fsspec.spec import AbstractFileSystem
+ 
+ from upath._chain import DEFAULT_CHAIN_PARSER
+@@ -464,6 +465,30 @@
+             if "incompatible with" in str(e):
+                 raise _IncompatibleProtocolError(str(e)) from e
+             raise
++
++        # warn about known-protocol uris with relative paths
++        if protocol is None and not pth_protocol and args:
++            _arg0 = args[0]
++            if isinstance(_arg0, str) and "::" not in _arg0:
++                _head, _sep, _rest = _arg0.partition(":")
++                if (
++                    _sep
++                    and _head != "data"
++                    and _rest
++                    and not _rest.startswith("/")
++                    and _head.isidentifier()
++                    and (
++                        _head in known_implementations
++                        or _head in available_implementations()
++                    )
++                ):
++                    warnings.warn(
++                        f"{_arg0!r}: uri with a relative path is not supported"
++                        " and is interpreted as a local path. Use an absolute"
++                        f" uri ({_head}:///...) or pass protocol= explicitly.",
++                        RuntimeWarning,
++                        stacklevel=2,
++                    )
+ 
+         # subclasses should default to their own protocol
+         if protocol is None and cls is not UPath:

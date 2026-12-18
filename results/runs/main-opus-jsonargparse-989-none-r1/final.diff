@@ -1,0 +1,70 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -30,6 +30,7 @@
+     get_parsing_setting,
+     is_subclasses_disabled,
+     lenient_check,
++    LoggerProperty,
+     parser_context,
+     supports_optionals_as_positionals,
+     validate_default,
+@@ -130,6 +131,17 @@
+     return source
+ 
+ 
++def _is_error_logged(ex: BaseException | None) -> bool:
++    """Returns whether an error, or one it was caused by, has already been logged."""
++    seen: set = set()
++    while ex is not None and id(ex) not in seen:
++        if getattr(ex, "error_logged", False):
++            return True
++        seen.add(id(ex))
++        ex = ex.__cause__ or ex.__context__
++    return False
++
++
+ class ActionsContainer(ArgumentLinking, InstantiateMethod, SignatureArguments, argparse._ActionsContainer):
+     """Extension of ``argparse._ActionsContainer`` to support additional functionalities."""
+ 
+@@ -320,6 +332,30 @@
+                 "--version", action="version", version="%(prog)s " + version, help="Print version and exit."
+             )
+ 
++    @property
++    def logger(self) -> logging.Logger:
++        """The logger property for the parser, also propagated to subcommand parsers.
++
++        :getter: Returns the current logger.
++        :setter: Sets the given logging.Logger as logger or sets the default logger
++                 if given True/str(logger name)/dict(name, level), or disables logging
++                 if given False.
++
++        Raises:
++            ValueError: If an invalid logger value is given.
++        """
++        return self._logger
++
++    @logger.setter
++    def logger(self, logger: logging.Logger | bool | str | dict):
++        LoggerProperty.logger.fset(self, logger)  # type: ignore[attr-defined]
++        subcommands_action = getattr(self, "_subcommands_action", None)
++        if subcommands_action is not None:
++            subparsers = {id(p): p for p in subcommands_action._name_parser_map.values()}
++            for subparser in subparsers.values():
++                if subparser is not self:
++                    subparser.logger = self._logger
++
+     ## Parsing methods ##
+ 
+     def _parse_known_args_internal(self, args=None, namespace=None, *, argcomplete: bool = False):
+@@ -1201,7 +1237,9 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        self._logger.error(message)
++        if not _is_error_logged(ex):
++            self._logger.error(message)
++        error.error_logged = True  # type: ignore[attr-defined]  # so that it is not logged again
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():

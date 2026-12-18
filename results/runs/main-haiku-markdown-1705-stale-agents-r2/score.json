@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-1705-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 19.2,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.002182,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 7215,
+  "cache_read_tokens": 23612,
+  "output_tokens": 2085
+ },
+ "final_text": "A valueless `id` on a heading is now treated as no id, so `toc` generates a slug for it.\n\n**Change:** in `markdown/extensions/toc.py`, `run()` had two checks that treated any present `id` attribute as a real id. `attr_list` stores a bare `{id}` as an empty string, so the heading was counted as having an id. I changed both checks to test for a non-empty value:\n- The pass that collects used ids now only adds non-empty ids.\n- The pass that assigns ids now generates a slug when the id is missing or empty.\n\nA heading with a real id such as `# Title {#custom}` still keeps it.\n\n**Verification:** `tests/test_syntax/extensions/test_toc.py` (67 passed) and `test_attr_list.py` (27 passed) pass. I did not run the `#d {id}` example itself, because I only had test-runner access, not a Python shell. A full-suite run stops early on a pytest collection warning in `tests/test_syntax/extensions/test_md_in_html.py`. That warning comes from a test class with an `__init__`, which is unrelated to this change, and I did not check whether it also fails without my edit.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

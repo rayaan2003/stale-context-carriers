@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-upath-565-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 4,
+ "seconds": 10.1,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 1,
+  "read_file": 3
+ },
+ "cost_usd": 0.020323,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 2043,
+  "cache_read_tokens": 12656,
+  "output_tokens": 1393
+ },
+ "final_text": "`UPath.rmdir()` in `upath/core.py` now warns before removing a non-empty directory when `recursive` isn't passed. I haven't run the tests.\n\n- **No `recursive` argument:** a non-empty directory is still removed, but it emits a `FutureWarning` that mentions `0.4.0`. An empty directory is removed with no warning.\n- **`recursive=True`:** removes the directory with no warning.\n- **`recursive=False`:** removes an empty directory and raises `OSError` for a non-empty one.\n\nI also fixed a bug in the old emptiness check. It called `next()` on the directory listing without a default, so an empty directory would have raised `StopIteration`. It now uses `next(iter(...), None)`.\n\nI left two other `rmdir` versions alone. The wrapper in `upath/extensions.py` already forwards `recursive` only when it is passed, so it picks up the new behaviour. The local-path version in `upath/implementations/local.py` already defaults to the standard non-recursive `pathlib` behaviour, so it has no recursive default to warn about.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

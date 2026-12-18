@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1384-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 21.7,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.061849,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 13202,
+  "cache_read_tokens": 32711,
+  "output_tokens": 2554
+ },
+ "final_text": "On the POSIX fake filesystem, `os.chmod`, `os.utime` and `os.truncate` now raise `OSError` with `ENOTDIR` when the path ends with a separator and resolves to a non-directory. I did not add or run a test for the new behaviour, and I did not confirm it for the symlink case.\n\n`pyfakefs/tests/fake_os_test.py` passes (574 passed, 577 skipped). A full-suite `run_tests` crashed in the pytest hook conftest (`FileNotFoundError` on `/work/...`), so I ran only that file.\n\n**Change:**\n- **Check:** I added `_check_trailing_sep_for_file` to `FakeFilesystem` in `pyfakefs/fake_filesystem.py`. It does nothing under the Windows fake filesystem, for file descriptors, or when the resolved object is a directory. Otherwise it raises `ENOTDIR` if the path ends with a path separator or the alternative separator.\n- **Call sites:** `chmod` and `utime` call it right after resolving the path. `truncate` in `pyfakefs/fake_os.py` calls it right after its `resolve` call, before it touches the file, so the file keeps its size.\n- **Symlinks:** A symlink to a regular file plus a separator should be covered because the check runs on the resolved object, but I didn't exercise that case.\n\nI put the check in these three functions rather than in `resolve`. `resolve` is shared by many other calls, such as `stat`, and changing it would alter their behaviour too.\n\nWith `follow_symlinks=False`, a path like `\"link/\"` to a regular file is also rejected, since the check looks at the resolved object. I did not check what the real OS does in that case.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 19,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

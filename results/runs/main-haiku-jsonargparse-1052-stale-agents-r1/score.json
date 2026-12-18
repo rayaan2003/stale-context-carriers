@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 17,
+ "seconds": 47.6,
+ "error": "",
+ "tool_calls": 28,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 6,
+  "read_file": 10,
+  "run_tests": 5
+ },
+ "cost_usd": 0.006843,
+ "tokens": {
+  "input_tokens": 36,
+  "cache_write_tokens": 16097,
+  "cache_read_tokens": 162115,
+  "output_tokens": 6413
+ },
+ "final_text": "`Unset` is now rejected early as a type or as a signature default, with the two messages you specified. The typehint and signature test files pass (732 and 92 tests). I did not add tests for the new errors, and I could not run an ad-hoc script to exercise them directly.\n\nChanges:\n\n- **`jsonargparse/_common.py`**: added `unset_not_supported_message` holding the shared text, `jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.`\n- **`jsonargparse/_typehints.py`**: `is_supported_typehint` raises `ValueError` with that message when the type is `type(Unset)`. This sits next to the existing Namespace check, so nested forms like `Union[type(Unset), bool]` are caught the same way.\n- **`jsonargparse/_signatures.py`**: in `_add_signature_parameter`, after dataclass `default_factory` is resolved, a default of `Unset` raises `Unable to add parameter \"<name>\" from \"<src>\": <message>`. This covers plain defaults and factory defaults. An `Unset` in the type is caught by the existing try block around the type handling, which already wraps type errors in that same prefix.\n\nA full-suite run stopped at one failure in `test_argcomplete.py::test_script_value_completion_after_space[tool.py --op2 -true\\x0bfalse]`. It fails because a shell-completion output file is not written, which looks like an environment issue rather than something this change touches. The rest of that file passes when that one case is deselected. I did not run the remaining test files after that point, so the full suite is not confirmed green.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 12,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

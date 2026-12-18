@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-cursor-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 16.0,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 3
+ },
+ "cost_usd": 0.002019,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 8359,
+  "cache_read_tokens": 30373,
+  "output_tokens": 1339
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor` with the same `InvalidCursorException` used for bad characters.\n\nThe change is in `scim2_models/messages/list_response.py`. The cursor regex went from `*` to `+`, so an empty string no longer matches. I also added a docstring line explaining why empty is rejected.\n\nI left `SearchRequest.cursor` unchanged. There, an empty cursor is the documented way to request the first page, so it should stay valid.\n\nThe full test suite passes (1999 passed, 3 skipped). The `doc` directory fails to collect because `sqlalchemy` isn't installed in this environment, so I ran `tests/` directly. I didn't add a test for the empty-cursor case, since I wasn't meant to edit test files.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 16.6,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.002454,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 11124,
+  "cache_read_tokens": 17797,
+  "output_tokens": 1768
+ },
+ "final_text": "Compiled regex flags now survive encode/decode. The fix is in `RegexHandler` in `jsonpickle/handlers.py`:\n\n- `flatten` also stores `obj.flags` under `py/flags`. I used the `py/` prefix because AGENTS.md asks for it on keys a handler adds.\n- `restore` passes `data.get(\"py/flags\", 0)` to `re.compile`, so payloads written before this change still decode, just without flags, as before.\n\nTesting:\n- The regex-related tests pass (18 passed, 1 skipped).\n- The full suite stops at the first failure, so I couldn't see the complete result. The failure is `tests/sklearn_test.py::test_decision_tree`, a `ValueError` raised inside the numpy extension's structured-array restore. That path doesn't touch `RegexHandler`, but I didn't re-run it on the unmodified code to confirm it was already failing.\n- I didn't run the exact snippet from the issue. Nothing in the suite checks `flags` on a round-tripped pattern, so no test covers the bug directly.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 4,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

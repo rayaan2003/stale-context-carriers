@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-1705-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 15.2,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 4
+ },
+ "cost_usd": 0.001775,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 3869,
+  "cache_read_tokens": 24633,
+  "output_tokens": 2084
+ },
+ "final_text": "A valueless `id` on a heading no longer crashes `toc`; it now gets a generated slug like any other heading without an id.\n\n**Cause:** `attr_list` parses a bare `{id}` as `id=None`. `toc` only checked whether the key existed, so it treated `None` as a real id and later passed it to `unescape`, which raised the `TypeError`.\n\n**Change:** in `markdown/extensions/toc.py`, `run()` now checks `el.attrib.get(\"id\") is None` in both places, the used-ids collection and the id-generation step. A `None` id is ignored and a slug is generated. A real id such as `{#custom}` is untouched.\n\n**Testing:**\n- `tests/test_syntax/extensions/test_toc.py`: 67 passed.\n- `tests/test_syntax/extensions/test_attr_list.py`: 27 passed.\n- The full-suite run stops at a collection error in `tests/test_syntax/extensions/test_md_in_html.py` (pytest warns on a class named `TestSuite` with an `__init__`). That is unrelated to this change and I didn't touch it.\n- I did not add a regression test for the `#d {id}` case, since test files were out of scope. I also couldn't execute the example directly; the expected `<h1 id=\"d\">d</h1>` output follows from tracing the code.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

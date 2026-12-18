@@ -1,0 +1,68 @@
+{
+ "run_id": "main-haiku-markdown-attrlist-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-attrlist",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 20.7,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.003123,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 10002,
+  "cache_read_tokens": 36255,
+  "output_tokens": 3019
+ },
+ "final_text": "I changed one line in `markdown/extensions/attr_list.py`. `BASE_RE` now requires the first character of the attribute list to be something other than `}`, newline, space, or `:`:\n\n```python\nBASE_RE = r'\\{\\:?[ ]*([^\\}\\n :][^\\n]*)\\}'\n```\n\nThe regex used to backtrack on `{: }`, dropping the optional `:` marker and capturing `\": \"`. The scanner then read that colon as an attribute name. With the colon excluded from the first position, `{: }`, `{: :}`, `{: : }` and `{::}` no longer match, so they stay as text. `{: #id .class }` and `{#id}` still match.\n\nTests: `tests/test_syntax/extensions/test_attr_list.py` (27 passed) and `tests/test_apis.py` (90 passed). I did not run the full suite. It stopped at collection on an unrelated pytest warning in `tests/test_syntax/extensions/test_md_in_html.py` (`TestSuite` has an `__init__`). I also did not execute the exact snippet from the report; I checked the cases by tracing the regex.\n\nFor reviewers: the fix only blocks a colon at the start of the list. A colon at the start of a later token, such as `{#id :}` or `{#id :x}`, still becomes an attribute. The report did not cover that case, so I left it alone.",
+ "files_changed": [
+  "markdown/extensions/attr_list.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 27,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   },
+   {
+    "turn": 1,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

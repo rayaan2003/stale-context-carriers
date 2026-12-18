@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-upath-565-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 4,
+ "seconds": 11.4,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 3
+ },
+ "cost_usd": 0.026382,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 3845,
+  "cache_read_tokens": 9289,
+  "output_tokens": 1582
+ },
+ "final_text": "`UPath.rmdir()` in `upath/core.py` now warns before deleting a non-empty directory when `recursive` isn't passed. I haven't run the tests, so none of this is checked.\n\n- **`p.rmdir()` on a non-empty directory:** it still removes the directory and its contents. It also emits a `FutureWarning` that says the default changes to `recursive=False` in universal-pathlib 0.4.0.\n- **`p.rmdir()` on an empty directory:** it removes it with no warning.\n- **`p.rmdir(recursive=True)`:** it removes the directory with no warning.\n- **`p.rmdir(recursive=False)`:** it removes an empty directory and raises `OSError` for a non-empty one.\n\nThe signature default changed from `True` to `UNSET_DEFAULT`, so the code can tell \"not passed\" apart from an explicit value. The old emptiness check, `next(self.iterdir())`, would have raised `StopIteration` on an empty directory. I replaced it with a check that returns `None` instead.\n\nI didn't change `upath/extensions.py` or `upath/implementations/local.py`. The extensions wrapper only forwards `recursive` when it was passed, so the warning still comes from the wrapped path. The local `rmdir` calls `super().rmdir()` when `recursive` is unset or false, so it goes through the new code. I didn't check whether the warning's `stacklevel=2` points at the caller's line for local paths or wrapped paths. It may point at an internal call instead.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-param-1218-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 15,
+ "seconds": 76.1,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 4,
+  "read_file": 8,
+  "run_tests": 3,
+  "write_file": 1
+ },
+ "cost_usd": 0.006596,
+ "tokens": {
+  "input_tokens": 32,
+  "cache_write_tokens": 15774,
+  "cache_read_tokens": 166544,
+  "output_tokens": 5917
+ },
+ "final_text": "The repro script can't be run from outside the repository, and I'm not adding test files, so I'll rely on the suite plus a trace of the code path.\n\nI fixed this in `param/parameterized.py`. The full suite passes (2071 passed, 51 skipped, 2 xfailed), but I could not run the issue's exact snippet.\n\n**Cause:** Assigning a plain value to an inherited Parameter on a class (`B.p = {...}`) creates a copy of the Parameter on `B`. Classes cache their parameter dicts in `_param__private.params`. Once `B.param['p']`, `C.param['p']` and so on had been called, `B` and its subclass `C` kept the cached dict pointing at `A`'s original Parameter. Later lookups on `B` or `C` therefore still saw the old default.\n\n**Change:**\n- Added a private metaclass helper, `__invalidate_param_caches`. It walks the class and all its subclasses. For each one it clears `params` and resets the derived lists (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`) to `None`, which per AGENTS.md makes them rebuild on next use.\n- The metaclass `__setattr__` calls this helper right after it creates the shadowing copy of an inherited Parameter.\n\n**Reviewer notes:**\n- The invalidation runs only when a new shadowing copy is created, so the common path is unchanged.\n- I did not verify the issue's example by running it. The trace I followed: `B.p = ...` creates the copy, the cache clear drops `B`'s and `C`'s stale dicts, and the next `B()`/`C()` rebuilds from the new copy. `D` and `A` are unaffected because `D` has its own Parameter and `A`'s is untouched.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

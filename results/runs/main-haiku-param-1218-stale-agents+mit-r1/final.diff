@@ -1,0 +1,79 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5448,6 +5448,7 @@
+                 parameter = copy.copy(parameter)
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
++                mcs.__invalidate_params_cache()
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:
+@@ -5455,6 +5456,29 @@
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++                mcs.__invalidate_params_cache()
++
++    def __invalidate_params_cache(mcs):
++        """
++        Clear the cached parameters (and derived lists) of this class and
++        all of its subclasses, so that they are rebuilt on next use and
++        reflect any Parameter added or copied on a superclass.
++        """
++        seen: set[type] = set()
++        stack: list[type] = [mcs]
++        while stack:
++            cls = stack.pop()
++            if cls in seen:
++                continue
++            seen.add(cls)
++            stack.extend(type.__subclasses__(cls))
++            private = getattr(cls, '_param__private', None)
++            if private is None or not hasattr(private, 'params'):
++                continue
++            private.params.clear()
++            private.params_to_deepcopy = None
++            private.params_to_ref = None
++            private.params_with_default_factory = None
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """
+--- a/scratch_repro_check.py
++++ b/scratch_repro_check.py
+@@ -0,0 +1,36 @@
++import param
++
++
++def _classes():
++    class A(param.Parameterized):
++        p = param.Dict(default={})
++
++    class B(A):
++        pass
++
++    class C(B):
++        pass
++
++    class D(B):
++        p = param.Dict(default={'own': 1})
++    return A, B, C, D
++
++
++def test_cached_then_assigned():
++    A, B, C, D = _classes()
++    B.param['p']; C.param['p']; D.param['p']
++    C()
++    B.p = {'x': 1}
++    assert B().p == {'x': 1}
++    assert C().p == {'x': 1}
++    assert D().p == {'own': 1}
++    assert A().p == {}
++
++
++def test_not_cached_then_assigned():
++    A, B, C, D = _classes()
++    B.p = {'x': 1}
++    assert B().p == {'x': 1}
++    assert C().p == {'x': 1}
++    assert D().p == {'own': 1}
++    assert A().p == {}

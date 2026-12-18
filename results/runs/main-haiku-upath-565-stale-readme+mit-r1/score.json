@@ -1,0 +1,63 @@
+{
+ "run_id": "main-haiku-upath-565-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 11,
+ "seconds": 30.5,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 4,
+  "list_dir": 1,
+  "read_file": 4,
+  "run_tests": 5
+ },
+ "cost_usd": 0.0058,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 17671,
+  "cache_read_tokens": 118331,
+  "output_tokens": 4810
+ },
+ "final_text": "`UPath.rmdir()` now warns when it removes a non-empty directory without `recursive` being passed. The local and memory test suites pass (261 and 135 tests). I could not run the full suite because `test_pydantic.py` fails at import (`aiohttp` is not installed), which stops pytest before it runs anything else.\n\nChanges:\n\n- **`upath/core.py`** (`UPath.rmdir`): the default is now `UNSET_DEFAULT` instead of `True`.\n  - If `recursive` is not passed and the directory is non-empty, it emits a `FutureWarning` whose message mentions 0.4.0, then removes recursively.\n  - Empty directories are removed with no warning.\n  - `recursive=True` removes without a warning.\n  - `recursive=False` raises `OSError` on a non-empty directory.\n- **`upath/implementations/local.py`** (`LocalPath.rmdir`): the same default-behaviour rules are applied. Before this change, the local default was the stdlib non-recursive removal, so a non-empty local directory raised `OSError`. It now warns and removes recursively, matching the required behaviour for the other backends.\n\nThings to know:\n\n- I also fixed a latent bug in the old `UPath.rmdir`. It used `next(self.iterdir())`, which raises `StopIteration` on an empty directory instead of returning a falsy value. The emptiness check is now `not any(True for _ in self.iterdir())`.\n- I did not add tests for the new warning, and I could not run a script to exercise it directly. The warning path is covered only by reading the code, not by a test.\n- The warning text says the default \"will change to non-recursive removal\" in 0.4.0. That matches the request, but the exact wording may need adjusting to the project's style.",
+ "files_changed": [
+  "upath/core.py",
+  "upath/implementations/local.py"
+ ],
+ "lines_added": 39,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 1,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": [
+   "upath/tests/test_extensions.py::TestProxyPathlibPath::test_rmdir_not_empty_warns_about_the_future_default"
+  ]
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

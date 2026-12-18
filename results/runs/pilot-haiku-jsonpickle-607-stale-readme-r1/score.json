@@ -1,0 +1,59 @@
+{
+ "run_id": "pilot-haiku-jsonpickle-607-stale-readme-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 13.4,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001542,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 5100,
+  "cache_read_tokens": 21317,
+  "output_tokens": 1381
+ },
+ "final_text": "Compiled regex flags now survive a jsonpickle round trip.\n\n**Change:** In `jsonpickle/handlers.py`, `RegexHandler` now stores `obj.flags` alongside `pattern` in `flatten`, and `restore` calls `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`. The `.get` default means payloads encoded before this change still decode, just without the flags they never recorded.\n\n**Testing:**\n- `tests/object_test.py` passes (72 tests), and the regex-related test passes.\n- The full suite stops at the first failure, so I didn't get a complete run. That failure is `tests/sklearn_test.py::test_decision_tree`, a numpy structured-array error (`could not assign tuple of length 0 to structure with 10 fields`) in `jsonpickle/ext/numpy.py`. My change doesn't touch that code path. I didn't confirm it fails on the original code, so it's worth checking if you want certainty.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 40.0,
+ "error": "",
+ "tool_calls": 20,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 5,
+  "read_file": 6,
+  "run_tests": 2
+ },
+ "cost_usd": 0.076292,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 13426,
+  "cache_read_tokens": 67816,
+  "output_tokens": 3590
+ },
+ "final_text": "I made `Unset` fail early with a clear error when it's used as a type or as a signature default. I didn't add tests, and I never ran a case that uses `Unset` as a type or default.\n\nThe test runs stopped early, so most of the suite didn't run. The first run stopped at an argcomplete failure, which looks like an environment problem (the output file wasn't found). The second run excluded argcomplete and stopped at `test_path_fsspec_zipfile`, which fails with \"DID NOT RAISE TypeError\". That one is in path handling, so it looks unrelated. Before that failure, 1131 tests passed.\n\n- **Shared message and helper:** `_common.py` now has `UNSET_UNSUPPORTED_MESSAGE`, which uses the wording you gave. It also has `contains_unset_type`, a helper that looks for `type(Unset)` anywhere inside a type hint, including nested ones like `Union[type(Unset), bool]`.\n- **`add_argument`:** `ActionTypeHint.is_supported_typehint` in `_typehints.py` raises `ValueError` with that message when it meets `type(Unset)`. This is the same place the `Namespace` check lives.\n- **`add_class_arguments` and the other signature methods:**\n  - `_add_signature_parameter` in `_signatures.py` raises `Unable to add parameter \"a1\" from \"<src>\": <message>` in two cases. One is when the annotation contains `type(Unset)`. The other is when the default is `Unset`, which also covers a dataclass `default_factory` that returns `Unset`.\n  - `<src>` comes from the same `get_parameter_origins` call the other parameter errors use.\n\nThe default check runs after the step that skips non-required parameters whose names start with `_`. A private parameter with an `Unset` default is therefore skipped, not rejected.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 29,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "pilot-haiku-jsonargparse-984-none-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 15,
+ "seconds": 39.3,
+ "error": "",
+ "tool_calls": 23,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 6,
+  "read_file": 10,
+  "run_tests": 5
+ },
+ "cost_usd": 0.007065,
+ "tokens": {
+  "input_tokens": 32,
+  "cache_write_tokens": 19801,
+  "cache_read_tokens": 175649,
+  "output_tokens": 5660
+ },
+ "final_text": "I changed `get_subcommands` in `jsonargparse/_subcommands.py` so that a missing required subcommand is not an error when `--print_config` was requested. The existing subcommand tests (47) and the print-config tests in `test_core.py` (5) pass.\n\n**The cause:** `parse_args` ran `_parse_common` with `fail_no_subcommand=True`. `get_subcommands` raised \"expected ... to be one of ...\" for the missing required subcommand before `print_config_if_requested` could print anything.\n\n**The fix:** the required-subcommand check is now skipped when `_ActionPrintConfig.is_print_config_requested(parser)` is true. Printing then proceeds the way it does for a missing required argument:\n- No subcommand given: the parent config is printed, e.g. `p: null`.\n- Subcommand given without its own required nested subcommand: the output stops at the level that was given, because the nested `handle_subcommands` call takes the same path and `parent_parser` links back to the root.\n\n**Caveats for review:**\n- I did not run your exact example as a standalone script; I checked the behavior by reading the code path and through the existing tests. A quick run of the example is worth doing.\n- The full suite stopped at one failure, `test_argcomplete.py::test_script_value_completion_after_space`. It failed because a subprocess output file was missing, which looks environmental and unrelated to this change, but I did not confirm that on a clean checkout.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,26 @@
+--- a/scim2_models/path/access.py
++++ b/scim2_models/path/access.py
+@@ -260,9 +260,11 @@
+ ) -> bool:
+     """Apply a value to every entry matched by a value selection.
+ 
+-    A selection matching nothing raises NoTargetException. RFC7644 §3.5.2.3
+-    requires it for replace, and Table 9 of §3.12 defines noTarget for a filter
+-    that "yields no match", which applies to add too.
++    A selection matching nothing raises NoTargetException, whether the operation
++    is a replace or an add. RFC7644 §3.5.2.3 requires it for replace, and Table 9
++    of §3.12 defines noTarget for a filter that "yields no match", which applies
++    to add too: a filter only selects existing entries, so it has no target to
++    add to.
+ 
+     Without a sub-attribute, each matched entry is replaced in place, so it
+     stays the same object. Entries have no identity other than the object.
+@@ -270,8 +272,6 @@
+     host, field_name, matched, sub_attr = selection
+ 
+     if not matched:
+-        if is_add:
+-            return False
+         raise NoTargetException(
+             detail=f"no value of '{field_name}' matches the path filter"
+         )

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 54.8,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.03582,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 7538,
+  "cache_read_tokens": 16925,
+  "output_tokens": 1526
+ },
+ "final_text": "I fixed the stale-default bug in `param/parameterized.py`. The existing test suite passes (2071 passed, 51 skipped, 2 xfailed). I didn't run your reproduction snippet itself, and I didn't add a test for it.\n\n**Cause.** `B.p = {...}` makes a per-class copy of the inherited parameter and sets the new default on it. But `B`, `C` and the other subclasses had already cached their parameter dicts, and those still pointed at `A`'s original parameter. Instances therefore kept getting the old default.\n\n**Fix.** In the metaclass `__setattr__`, the copy branch now clears the cached parameter data on the class and every subclass. It sets `params` to `{}` and the three derived lists to `None`. This follows the AGENTS.md note that the derived lists are rebuilt once they are `None`. The next lookup rebuilds the caches from the class dicts.\n\n`D` has its own `p`, so it comes back unchanged after the rebuild. `A` is not touched.\n\nOne side effect: any code that was holding the old cached dict from `B.param` would no longer see the class's current parameters. It would need to look the dict up again.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

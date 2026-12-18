@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-none-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 10,
+ "seconds": 31.5,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 4,
+  "read_file": 6,
+  "run_tests": 4,
+  "write_file": 1
+ },
+ "cost_usd": 0.006073,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 18320,
+  "cache_read_tokens": 90292,
+  "output_tokens": 5752
+ },
+ "final_text": "I added the missing trailing-separator check to `chmod`, `utime` and `truncate`, but I could not run the reproduction script. The sandbox refused writing a scratch file outside the repo, so the new behaviour is verified only by reasoning and by the existing tests passing.\n\n**What changed**\n- `pyfakefs/fake_filesystem.py`, `FakeFilesystem.chmod` and `FakeFilesystem.utime`: after resolving the path, they call the existing `raise_for_filepath_ending_with_separator(...)`. That helper already implements the POSIX rule `stat` uses. It raises `ENOTDIR` when a path ends with a separator and resolves to a non-directory.\n- `pyfakefs/fake_os.py`, `FakeOsModule.truncate`: same check, placed right after resolution and before the permission check, so `ENOTDIR` comes first as on a real OS. The file size is not touched because the error is raised before any change.\n- All three call sites are skipped when `is_windows_fs` is set, so Windows behaviour is unchanged.\n\n**Verification**\n- `fake_os_test.py`: 574 passed, 577 skipped, 0 failed.\n- `fake_filesystem_test.py`: 303 passed, 70 skipped, 0 failed.\n- `fake_pathlib_test.py`: 188 passed, 189 skipped, 0 failed.\n- A full-suite `run_tests` crashed inside a pytest hook plugin (`pytest_tests/hook_test/conftest.py`). It was caused by fake-filesystem interaction with the test harness's working directory (`/work`), not by these edits, but I did not confirm it is pre-existing.\n\n**For a reviewer**\n- The symlink case (`\"/foo/link/\"` where `link` points to a regular file) goes through the same helper. With `follow_symlinks=False` the code path is the existing link handling, which I did not exercise.\n- macOS also gets the strict non-directory check here, since the helper's default branch applies to it too.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 12,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

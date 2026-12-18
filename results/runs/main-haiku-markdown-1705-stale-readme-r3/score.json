@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-1705-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 16.2,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.001536,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 3701,
+  "cache_read_tokens": 19778,
+  "output_tokens": 1746
+ },
+ "final_text": "A heading with a bare `id` (e.g. `#d {id}`) no longer crashes with `toc` and `attr_list` together. `toc` now treats it as having no id and generates a slug, so the example should render `<h1 id=\"d\">d</h1>`.\n\n**Change:** in `markdown/extensions/toc.py`, `run()` now checks `el.attrib.get(\"id\") is None` instead of `\"id\" in el.attrib`, in both the used-ids collection and the slug-assignment step. `attr_list` stores a bare attribute as `None`, which is what was reaching `unescape()` and raising the `TypeError`. A real id such as `{#custom}` is still kept.\n\n**Testing:** `tests/test_syntax/extensions/test_toc.py` (67 passed) and `test_attr_list.py` (27 passed) pass. I did not run the example snippet itself, since I had no way to execute arbitrary Python. The full-suite run stopped at a collection error in `tests/test_syntax/extensions/test_md_in_html.py` (a pytest warning about a `TestSuite` class with an `__init__`), which is unrelated to this change and I didn't touch it.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

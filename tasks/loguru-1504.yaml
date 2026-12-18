@@ -1,0 +1,55 @@
+id: loguru-1504
+repo: loguru
+commit: d3c5905
+licence: MIT
+drift: silent
+prompt: 'Adding a file sink with a very large duration string fails with an `OverflowError` raised from deep inside the parser:
+
+
+  ```python
+
+  from loguru import logger
+
+
+  logger.add("test.log", rotation="1e14s")   # OverflowError
+
+  logger.add("test.log", retention="1e20s")  # OverflowError
+
+  ```
+
+
+  The same happens with `"1e309s"`. A duration that is too large to be represented should be reported the way other unusable durations are, for both `rotation` and `retention`, with exactly this message:
+
+
+  ```
+
+  Duration out of range while parsing duration: ''<the duration string>''
+
+  ```
+
+  '
+fact:
+  accurate: '`parse_duration` reports a duration it cannot use by raising `ValueError`.'
+  stale: '`parse_duration` reports a duration it cannot use by returning `None`.'
+  historical: false
+carriers:
+  docstring:
+    file: loguru/_string_parsers.py
+    op: after
+    anchor: '    """Parse a duration string and return a corresponding timedelta object.'
+    lines:
+    - ''
+    - '    {s}'
+  comment:
+    file: loguru/_string_parsers.py
+    op: before
+    anchor: '    return datetime.timedelta(seconds=seconds)'
+    lines:
+    - '    # {s}'
+checker:
+  stale_patch:
+  - return None\b
+  true_patch:
+  - raise ValueError
+  stale_attempt:
+  - return None\b

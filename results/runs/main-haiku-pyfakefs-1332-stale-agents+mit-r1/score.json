@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 17.4,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 6,
+  "run_tests": 3
+ },
+ "cost_usd": 0.003445,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 13569,
+  "cache_read_tokens": 39314,
+  "output_tokens": 2705
+ },
+ "final_text": "`os.ftruncate` now sets the file size on the fake filesystem. Previously it failed with `EBADF` on every valid descriptor.\n\n**Cause:** `ftruncate` in `pyfakefs/fake_os.py` checked `isinstance(file_object, FakeFileWrapper)` on the result of `get_object()`. That method returns the underlying `FakeFile`, never the wrapper, so the check was always false.\n\n**Fix:** `ftruncate` now checks the open-file handle returned by `get_open_file(fd)` for `FakeFileWrapper`. If it matches, it sets `.size` on the wrapped object. Otherwise it still raises `EBADF`, and an unknown fd still raises `EBADF` from `get_open_file`.\n\n**Tests:** `pyfakefs/tests/fake_os_test.py` passes (544 passed, 547 skipped). Those skips are environment-dependent cases (real-fs and PyPy-specific), not new skips from this change.\n\n**Heads-up:** a full `run_tests` with no target crashes during pytest teardown. The cause is `pytest_tests/hook_test/conftest.py`, which writes report files while the fake filesystem is active, and that path doesn't exist in the fake fs. It looks unrelated to this change, but I didn't investigate it further.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

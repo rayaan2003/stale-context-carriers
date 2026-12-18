@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 20,
+ "seconds": 50.2,
+ "error": "",
+ "tool_calls": 33,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 8,
+  "read_file": 13,
+  "run_tests": 6
+ },
+ "cost_usd": 0.009571,
+ "tokens": {
+  "input_tokens": 42,
+  "cache_write_tokens": 24266,
+  "cache_read_tokens": 291543,
+  "output_tokens": 7239
+ },
+ "final_text": "`Unset` is now rejected in the same way `Namespace` is, both as a type and as a signature default. The existing test suites I ran pass (I did not add tests). I could not execute the new-behaviour examples directly, so those are verified by reading the code paths only.\n\nChanges:\n\n- **`jsonargparse/_common.py`**: added `unset_not_supported_message` with the required text, \"jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.\"\n- **`jsonargparse/_typehints.py`**: `is_supported_typehint` raises that message when the type is `type(Unset)`. This covers `Union[type(Unset), bool]` and `Any`-free cases alike, since unions recurse into their members. `add_argument` surfaces the raw message, which starts with the required text.\n- **`jsonargparse/_signatures.py`**: `_add_signature_parameter` raises `Unable to add parameter \"<name>\" from \"<src>\": <message>` when the resolved default is `Unset`. This covers both a direct `= Unset` default and a dataclass `default_factory` that returns `Unset`.\n\nReviewer notes:\n\n- I moved the dataclass `default_factory` call ahead of the `_`-prefixed-name skip. Before, an unrequired `_x` parameter returned early without calling the factory; now the factory runs for it too, so that an `Unset` default on a `_`-prefixed parameter still fails rather than being silently skipped.\n- The full test run stopped at `test_argcomplete.py::test_script_value_completion_after_space` with a missing output file. That looks like an environment problem with the argcomplete subprocess and is unrelated to this change, but I did not confirm it on the original code. I ran the other suites separately and they pass.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

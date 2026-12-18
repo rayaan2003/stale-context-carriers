@@ -1,0 +1,16 @@
+--- a/jsonpickle/handlers.py
++++ b/jsonpickle/handlers.py
+@@ -242,10 +242,12 @@
+ 
+     def flatten(self, obj: re.Pattern[str], data: dict[str, Any]) -> HandlerReturn:
+         data["pattern"] = obj.pattern
++        data["py/flags"] = obj.flags
+         return data
+ 
+     def restore(self, data: dict[str, Any]) -> re.Pattern[str]:
+-        return re.compile(data["pattern"])
++        flags = data.get("py/flags", 0)
++        return re.compile(data["pattern"], flags)
+ 
+ 
+ RegexHandler.handles(type(re.compile("")))

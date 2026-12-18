@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 20,
+ "seconds": 61.4,
+ "error": "",
+ "tool_calls": 37,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 7,
+  "read_file": 13,
+  "run_tests": 10
+ },
+ "cost_usd": 0.008907,
+ "tokens": {
+  "input_tokens": 42,
+  "cache_write_tokens": 20652,
+  "cache_read_tokens": 245685,
+  "output_tokens": 7731
+ },
+ "final_text": "`Unset` is now rejected as a type or signature default, the same way `Namespace` is. I could not run a direct repro script because I may only use the project's tests, so the new behaviour is unverified by a test of its own. The existing signature, typehint, core, dataclass and final-class tests pass.\n\nChanges:\n\n- **`jsonargparse/_common.py`**: added a shared `unset_not_supported_message` string with the required wording.\n- **`jsonargparse/_typehints.py`**: `ActionTypeHint.is_supported_typehint` raises `ValueError` with that message when the type is `type(Unset)`. This covers `Union[type(Unset), bool]` and `Any`-free cases through the same recursion that already rejects `Namespace` inside `Optional`.\n- **`jsonargparse/_signatures.py`**: `_add_signature_parameter` raises `Unable to add parameter \"<name>\" from \"<src>\": <message>` when the resolved default is `Unset`. This covers a plain `= Unset` default and a dataclass `default_factory` that returns `Unset`. The check sits after the `_`-prefix skip, so an ignored `_name` parameter is still silently skipped.\n\nThings to know:\n\n- The type-side error only gets the \"Unable to add parameter\" prefix when it surfaces through the class-arguments path, as the `Optional[Namespace]` test does. Through `add_argument` it is the bare message, which matches the spec.\n- `add_argument(..., default=Unset)` is not guarded. The spec only asked for signature defaults.\n- The full suite stops at the first failure, which is in `test_argcomplete.py` (a missing output file from a shell completion run). It looks environmental and I did not investigate it further.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

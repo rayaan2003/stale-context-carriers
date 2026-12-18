@@ -1,0 +1,72 @@
+--- a/scim2_models/messages/patch_op.py
++++ b/scim2_models/messages/patch_op.py
+@@ -634,6 +634,15 @@
+             value = _targeted_attributes(value)
+ 
+         path = operation.path if operation.path is not None else Path("")
++        # A filter only selects existing entries, so an add through a selection
++        # matching none has no target. It is refused before anything is written.
++        if operation.op == PatchOperation.Op.add and path._selects_nothing(
++            resource  # type: ignore[arg-type]
++        ):
++            raise NoTargetException(
++                detail=f"no value of '{path}' matches the path filter",
++                path=str(path),
++            )
+         modified = path.set(
+             resource,  # type: ignore[arg-type]
+             value,
+--- a/scim2_models/path/access.py
++++ b/scim2_models/path/access.py
+@@ -255,6 +255,16 @@
+     return values if target.multivalued else values[0]
+ 
+ 
++def _selects_nothing(path: "Path[Any]", resource: BaseModel) -> bool:
++    """Whether a value-selecting path matches no entry of the resource.
++
++    An unassigned attribute matches nothing, as does an attribute whose entries
++    fail the filter. A path that selects no value answers False.
++    """
++    selection = _select(path, resource)
++    return selection is not None and not selection.matched
++
++
+ def _set_selected(
+     path: "Path[Any]", selection: "_Selection", value: Any, *, is_add: bool = False
+ ) -> bool:
+@@ -262,7 +272,8 @@
+ 
+     A selection matching nothing raises NoTargetException. RFC7644 §3.5.2.3
+     requires it for replace, and Table 9 of §3.12 defines noTarget for a filter
+-    that "yields no match", which applies to add too.
++    that "yields no match", which applies to add too. Adding through such a
++    selection is a no-op here, and PatchOp is where it is refused.
+ 
+     Without a sub-attribute, each matched entry is replaced in place, so it
+     stays the same object. Entries have no identity other than the object.
+--- a/scim2_models/path/path.py
++++ b/scim2_models/path/path.py
+@@ -12,6 +12,7 @@
+ from ..urn import URN
+ from .access import _delete_value
+ from .access import _get_value
++from .access import _selects_nothing
+ from .access import _set_value
+ from .binding import _BoundToModels
+ 
+@@ -427,6 +428,14 @@
+                 raise
+             return False
+ 
++    def _selects_nothing(self, resource: ResourceT) -> bool:
++        """Whether a value selection in this path matches no entry of the resource.
++
++        An unassigned attribute matches nothing. A path that selects no value
++        answers False.
++        """
++        return _selects_nothing(self, resource)
++
+     @classmethod
+     def iter_paths(
+         cls,

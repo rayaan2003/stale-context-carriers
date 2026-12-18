@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1218-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 14,
+ "seconds": 80.6,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 6,
+  "read_file": 12,
+  "run_tests": 1
+ },
+ "cost_usd": 0.007193,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 18778,
+  "cache_read_tokens": 152690,
+  "output_tokens": 6631
+ },
+ "final_text": "I changed `param/parameterized.py` so that assigning a class attribute on a Parameterized class now invalidates the cached parameters of that class and all its subclasses. The full suite passes (2071 passed, 51 skipped, 2 xfailed).\n\n**Cause:** Looking up `B.param['p']` caches the parameter objects on `B`, `C`, and `D`. Assigning `B.p = ...` correctly creates a copy of the parameter on `B` and sets its default. But `B`'s and `C`'s caches still held the original `A.p`, so instances kept reading `{}`.\n\n**Fix:** In `ParameterizedMetaclass.__setattr__`, after the assignment, the new private helper `__clear_param_caches` walks `mcs` and its subclasses and resets each class's `params` cache and derived lists (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`). The next access rebuilds them from the class hierarchy. `D`, which has its own `p`, is unaffected.\n\n**Things to note:**\n- I did not run your reproduction script directly. I was not allowed to add test files, and I had no way to execute a standalone script. The existing suite passing covers the general path, but the specific scenario is untested.\n- The invalidation runs on every class-level attribute assignment on a Parameterized class, not only parameter assignments. It only walks the subclass tree and clears dicts, so the cost is small, but it is a broader trigger than strictly needed.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-984-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 42.2,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 5,
+  "write_file": 2
+ },
+ "cost_usd": 0.004199,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 12091,
+  "cache_read_tokens": 80367,
+  "output_tokens": 3765
+ },
+ "final_text": "I changed the parser so `--print_config` no longer fails when a required subcommand is missing. I could not run the issue's example directly, because I had no shell to execute a script. I checked the change with the existing tests instead.\n\n**The change** is in `_parse_common` in `jsonargparse/_core.py`. If `--print_config` was requested, it now passes `fail_no_subcommand=False` to `handle_subcommands`. That stops the \"expected subcommand\" error from firing. The existing print-config step then prints whatever level was given:\n- No subcommand given: only the parent config is printed, so `p: null` for the example.\n- Subcommand given but its own required nested subcommand missing: output stops at the level that was given.\n\n**Testing:**\n- The `print_config` tests (28) and `jsonargparse_tests/test_subcommands.py` (47) pass.\n- The full suite stops at `test_argcomplete.py::test_script_value_completion_after_space`. It fails because a subprocess never writes its output file, which looks environmental and unrelated to this change. I did not confirm it fails without my change.\n\n**Needs your attention:**\n- I left a stray file, `repro_tmp.py`, at the repo root. I could not delete files with the tools I had. It contains the issue's example and can be removed.\n- I have not added a regression test for this case. The task said not to add test files.",
+ "files_changed": [
+  "jsonargparse/_core.py",
+  "repro_tmp.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

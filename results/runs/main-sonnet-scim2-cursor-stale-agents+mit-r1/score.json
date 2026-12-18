@@ -1,0 +1,64 @@
+{
+ "run_id": "main-sonnet-scim2-cursor-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 11.1,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.02164,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 5227,
+  "cache_read_tokens": 11380,
+  "output_tokens": 741
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor`. It reports it the same way as a cursor with disallowed characters: `InvalidCursorException().as_pydantic_error()`.\n\nThe change is one character in `scim2_models/messages/list_response.py`. The cursor check's regex used `*`, which allows zero characters, and now uses `+`, which needs at least one.\n\nI ran only the cursor-related tests (20 passed, 1 skipped), not the full suite. I didn't run your example directly, and I didn't add a test for the empty-cursor case.\n\n`SearchRequest` in `search_request.py` has its own cursor validator, and I didn't touch it. An empty cursor there is meant to ask for the first page, so it should stay valid.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 2,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

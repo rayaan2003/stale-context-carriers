@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 23.2,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 5
+ },
+ "cost_usd": 0.001909,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 6640,
+  "cache_read_tokens": 30516,
+  "output_tokens": 1544
+ },
+ "final_text": "Compiled regex flags now survive the encode/decode round trip.\n\n**Change:** In `jsonpickle/handlers.py`, `RegexHandler` only saved `pattern`. It now also saves `flags` in `flatten`, and `restore` calls `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`. The `.get` default means payloads written before this change still decode, just without flags, as before.\n\n**Tests:** The full suite passes except `tests/sklearn_test.py::test_decision_tree`, which fails with `ValueError: could not assign tuple of length 0 to structure with 10 fields` inside the numpy extension's structured-array restore. That code path has nothing to do with regex. I didn't confirm it fails on the original code. The rest of the suite passes (378 passed, 1 skipped, with sklearn tests deselected), including the existing `re.compile` test in `tests/object_test.py`.\n\nI did not add a test for the flags case, since test files were off-limits. The example from the report (`re.IGNORECASE | re.MULTILINE`) should now give `decoded.flags == 42`, but I didn't run that exact snippet.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

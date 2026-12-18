@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 23.4,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 6,
+  "run_tests": 5
+ },
+ "cost_usd": 0.00452,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 17868,
+  "cache_read_tokens": 94273,
+  "output_tokens": 2684
+ },
+ "final_text": "The root-user rename now succeeds in a `0o700` directory owned by another user. Non-root users still get `EACCES`.\n\n**Cause:** `FakeFilesystem.lresolve` in `pyfakefs/fake_filesystem.py` checked `PERM_READ` on the parent directory with no root exemption. `rename` calls `lresolve(old_path)`, so root was rejected there. `resolve` already exempts root in its equivalent check.\n\n**Fix:** I added `not is_root()` to that check, matching the existing pattern in `resolve`. It is a one-line change in `lresolve`.\n\n**Tests:** `fake_os_test.py`, `fake_filesystem_test.py`, `fake_open_test.py` and `fake_pathlib_test.py` all pass with no failures.\n\n**For review:** a full `run_tests` with no target crashes early. The cause is `pytest_tests/hook_test/conftest.py`, which writes reports through the fake filesystem and fails because `/work/pyfakefs/pytest_tests/hook_test` doesn't exist in the fake fs. That is unrelated to this change, but I could not run the whole suite in one pass.\n\nI did not add a regression test for the root-rename case, since I was asked not to add or edit test files.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

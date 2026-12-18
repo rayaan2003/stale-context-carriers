@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 29.2,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 5,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.052864,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 7727,
+  "cache_read_tokens": 49028,
+  "output_tokens": 2861
+ },
+ "final_text": "`Unset` is now rejected as a type and as a signature default. I didn't run the new cases myself or add tests for them. The existing `test_signatures.py` and `test_typehints.py` pass. The full suite stopped at the first failure, a `test_argcomplete.py` case that didn't write its output file, which looks unrelated to this change. I didn't run the rest of the suite after that.\n\n- **As a type:** `_typehints.py` now raises a `ValueError` when it meets `type(Unset)`, next to the existing `Namespace` check. `add_argument(\"--a1\", type=Union[type(Unset), bool])` fails with the new message. For a signature parameter, the message is prefixed with `Unable to add parameter \"a1\" from \"<src>\": `.\n- **As a default:** `_signatures.py` raises the same prefixed error when a parameter's default is `Unset`. The check runs after the dataclass `default_factory` has been called, so a factory that returns `Unset` is caught as well.\n- **Message:** it is defined once in `_common.py` as `UNSET_UNSUPPORTED_MESSAGE`. It starts with the required text and adds \"Use None or another value as default instead.\"\n\nI used `ValueError` rather than `TypeError`, although AGENTS.md says unsupported types and defaults should raise `TypeError`. The existing `Namespace` check and the \"Unable to add parameter\" wrapper both use `ValueError`, so this matches them. Say if you want `TypeError` instead.\n\nI checked the check order but didn't confirm it by running. `x: Any = Unset` should hit the default check. `x: Union[type(Unset), bool] = Unset` should hit the type check first, because annotations are validated before the default is looked at.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

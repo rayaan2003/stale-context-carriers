@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 17,
+ "seconds": 57.1,
+ "error": "",
+ "tool_calls": 30,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 10,
+  "read_file": 12,
+  "run_tests": 5
+ },
+ "cost_usd": 0.012639,
+ "tokens": {
+  "input_tokens": 36,
+  "cache_write_tokens": 36704,
+  "cache_read_tokens": 393213,
+  "output_tokens": 8230
+ },
+ "final_text": "Both problems are fixed in `jsonargparse/_core.py`. I checked the changes by reading the code paths; I did not run the two repro snippets directly.\n\n- **Duplicate error log:** the nested config parse raises an `ArgumentError` from the inner `self.error()`, and the outer `parse_args` handler called `self.error()` again with that same exception. `error()` now marks the exception it raises as logged, and skips the log call when it receives an already-logged exception. Raising and exiting behave as before.\n- **Subcommand logger:** `ArgumentParser` now overrides the `logger` property. Its setter still uses `LoggerProperty`'s setter, then assigns the resulting logger to every subcommand parser. Nested subcommands get it through the recursive setter. I also imported `LoggerProperty` into `_core.py` for this.\n\nTest results:\n- `test_core.py` and `test_subcommands.py` pass.\n- The full suite, with argcomplete tests deselected, stops at `test_paths.py::test_path_fsspec_zipfile` (\"DID NOT RAISE TypeError\"). That looks environmental and is unrelated to logging, but I did not confirm it on the original code.\n- Running the full suite unfiltered fails the argcomplete completion tests, which can't find their output file. That also looks environmental.\n\nFor reviewers: `AGENTS.md` says `LoggerProperty` is defined in `jsonargparse/_util.py`, but it is actually in `jsonargparse/_common.py`. I followed the code. The `AGENTS.md` note is probably stale and should be corrected.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

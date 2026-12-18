@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1384-none-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 21.1,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.048451,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 9373,
+  "cache_read_tokens": 35996,
+  "output_tokens": 2139
+ },
+ "final_text": "On the POSIX fake filesystem, `os.chmod`, `os.utime` and `os.truncate` now raise `ENOTDIR` when the path ends with a separator and resolves to a regular file. A symlink to a regular file followed by a separator is covered too, because the check runs on the resolved object. The Windows fake filesystem is untouched. I ran `pyfakefs/tests/fake_os_test.py`: 574 passed and 577 skipped. I didn't add tests for the new behaviour or run the rest of the suite.\n\nI added a helper, `check_regular_file_trailing_sep`, in `pyfakefs/fake_filesystem.py`. It does nothing on Windows or for integer file descriptors. `chmod` and `utime` call it right after resolving the path. `truncate` (in `pyfakefs/fake_os.py`) does the same. In `truncate` the check runs before any change to the file, so the file keeps its size when the error is raised.\n\nI didn't check what happens when the path ends with a separator and resolves to a directory. That case should still work, since the check only fires for regular files.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

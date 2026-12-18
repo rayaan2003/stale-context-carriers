@@ -1,0 +1,59 @@
+{
+ "run_id": "pilot-haiku-jsonpickle-607-acc-readme-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 14.5,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.002059,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 8537,
+  "cache_read_tokens": 21270,
+  "output_tokens": 1556
+ },
+ "final_text": "Compiled regex flags now survive the encode/decode round trip.\n\n**Change:** in `jsonpickle/handlers.py`, `RegexHandler` now stores `flags` alongside `pattern` when flattening. On restore it calls `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`. The `.get` default means payloads written by older versions, which have no `flags` key, still decode.\n\n**Testing:**\n- The regex-related tests pass.\n- The full suite has one failure, `tests/sklearn_test.py::test_decision_tree`. It fails in the numpy structured-array restore path (`ext/numpy.py`, `ValueError: could not assign tuple of length 0 to structure with 10 fields`), which never reaches `RegexHandler`. It looks like a numpy-version incompatibility and is unrelated to this change, but I did not verify it against the unmodified code.\n- I did not run the issue's exact snippet. I only have pytest available, and I added no test file. Adding a regression test such as `re.compile(r\"\\d+\", re.IGNORECASE | re.MULTILINE)` round-tripped and checked for equal flags would be a quick confirmation.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

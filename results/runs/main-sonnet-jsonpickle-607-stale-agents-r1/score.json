@@ -1,0 +1,64 @@
+{
+ "run_id": "main-sonnet-jsonpickle-607-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 12.9,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.02447,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 6001,
+  "cache_read_tokens": 5191,
+  "output_tokens": 893
+ },
+ "final_text": "The sklearn failure is in numpy structured-array code and doesn't involve regex, so it's unrelated to this change.\n\nCompiled regex flags now survive an encode/decode round trip. I haven't run your exact `re.IGNORECASE | re.MULTILINE` example, and I didn't add a regex test.\n\nThe change is in `RegexHandler` in `jsonpickle/handlers.py`. `flatten` now stores `obj.flags` under the key `py/flags`, following the `py/` prefix rule in AGENTS.md. `restore` passes that value to `re.compile`. If `py/flags` is missing, it defaults to 0, so JSON encoded before this change still decodes.\n\nThe test run stopped at the first failure, so it didn't cover the whole suite. Before it stopped, 348 tests passed and 1 was skipped. The one failure was `tests/sklearn_test.py::test_decision_tree`, which raised `ValueError: could not assign tuple of length 0 to structure with 10 fields` in `jsonpickle/ext/numpy.py`. I didn't check whether it also fails without my change.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 3,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

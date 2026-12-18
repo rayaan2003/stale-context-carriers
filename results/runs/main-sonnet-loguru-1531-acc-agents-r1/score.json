@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1531-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 10.0,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 2
+ },
+ "cost_usd": 0.024552,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 4590,
+  "cache_read_tokens": 16389,
+  "output_tokens": 1141
+ },
+ "final_text": "Negative and NaN sizes are now rejected when the sink is added, with `ValueError(\"Invalid size while parsing rotation: '<value>'\")`. I haven't run the tests or your four examples.\n\nThe check is in the numeric branch of `FileSink._make_rotation_function` in `loguru/_file_sink.py`. Because `\"-1 MB\"` is parsed to a number and then passed through that same branch, it is rejected the same way as `-0.5` and `Decimal(\"-1\")`. A size of zero or more still gets a rotation function as before.\n\nA `Decimal` NaN raises `InvalidOperation` when compared with `0`, so I catch that and treat it as invalid. Without the catch, a `Decimal` NaN would raise the wrong error.\n\nFor the string case, the message shows the parsed byte count rather than the original text. `\"-1 MB\"` reports `'-1000000.0'`, for example.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

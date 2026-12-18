@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-param-1218-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 11,
+ "seconds": 62.6,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 8,
+  "run_tests": 4,
+  "write_file": 2
+ },
+ "cost_usd": 0.007193,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 20845,
+  "cache_read_tokens": 117711,
+  "output_tokens": 6813
+ },
+ "final_text": "Class-level defaults set on a superclass now reach subclasses even after their parameters have been looked up. The fix is in `param/parameterized.py`.\n\n**Cause:** each class caches its parameters in `_param__private.params`. Setting `B.p = ...` makes a copy of the parameter on `B`, but `C`'s cache (and `B`'s) still held the old `A`-owned object, and instance creation reads from that cache.\n\n**Change:** I added a private metaclass helper, `__invalidate_params_cache`, which clears `params` and resets the derived lists (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`) to `None` on the class and all its subclasses. The metaclass `__setattr__` calls it when it copies a parameter onto a subclass, and when a new `Parameter` is assigned to a class. The next access rebuilds the caches.\n\n**Verification:**\n- The full test suite passes (2071 passed, 51 skipped, 2 xfailed).\n- The scenario from the report passes both with and without the earlier `.param[...]` lookups, using a scratch test.\n\n**For review:**\n- I could not delete the scratch file, so `scratch_repro_check.py` is still in the repo root and should be removed.\n- The helper resets the derived lists to `None`, not to `[]`, because `_cls_parameters` only rebuilds them when they are `None`. The `AGENTS.md` note says \"empty list\", which doesn't match that check, so I went with the code.",
+ "files_changed": [
+  "param/parameterized.py",
+  "scratch_repro_check.py"
+ ],
+ "lines_added": 60,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

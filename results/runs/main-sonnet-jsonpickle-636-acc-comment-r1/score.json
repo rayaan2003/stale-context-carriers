@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 30.2,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 2,
+  "read_file": 5,
+  "run_tests": 3
+ },
+ "cost_usd": 0.07547,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 16736,
+  "cache_read_tokens": 72494,
+  "output_tokens": 2634
+ },
+ "final_text": "A `memoryview` now round-trips with its content, and that includes an empty one. I didn't add a test or run your `memoryview` example directly. The suite passes (459 passed, 4 skipped) with `tests/sklearn_test.py::test_decision_tree` deselected. That test fails on a numpy restore error, and it fails the same way with my pickler change switched off.\n\n- **Tag:** `tags.MEMORYVIEW = \"py/memoryview\"` is added and included in `tags.RESERVED`.\n- **Encoding:** a `memoryview` flattens to `{tags.MEMORYVIEW: <payload>}`. The payload is the same form as a `bytearray`'s, so it is base64 by default and base85 with `use_base85=True`. The change is in `jsonpickle/pickler.py`.\n- **Decoding:** the unpickler restores that tag back into a `memoryview`, in `jsonpickle/unpickler.py`.\n\nA restored `memoryview` is always a plain byte view over a copy of the data. Its original shape, format and any link to the source buffer are not kept.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

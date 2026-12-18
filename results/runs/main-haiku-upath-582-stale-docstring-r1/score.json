@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-upath-582-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 27.2,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 6
+ },
+ "cost_usd": 0.005395,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 14659,
+  "cache_read_tokens": 117455,
+  "output_tokens": 4770
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` (and `memory:a/b`, `s3:bucket/key`, and so on) still resolves to a local path, but now emits a `UserWarning` saying it is a URI with a relative path. The warning suggests an absolute URI or an explicit `protocol=`. `test_core.py` passes (406 passed, 3 skipped, 1 xfailed).\n\nChanges:\n- **`upath/_protocol.py`**: new `_is_relative_protocol_uri()` helper. It returns true only when the string has a protocol that is in fsspec's registry or known implementations, followed by a non-empty path that doesn't start with `/` or `:`. It returns false for `data:` URIs and for anything already matched by the existing protocol regex, which covers `file:///\u2026` and `simplecache::\u2026`.\n- **`upath/core.py`**: `UPath.__new__` calls the helper, but only when `protocol` is `None` and the first argument is a string. The warning is `UserWarning`, with `stacklevel=2`.\n\nI checked the exclusion cases by reading the logic rather than running them: unknown protocols, `data:`, absolute URIs, chained URLs, and an explicit `protocol=\"\"` should all stay silent. I didn't add tests, per the instructions.\n\nTwo things a reviewer should know:\n- `tests/test_pydantic.py` fails to import because `aiohttp` isn't installed. That's an environment issue and unrelated to this change, so I ran the core test file directly.\n- The warning is emitted from `__new__` only, not from `__init__`, to avoid duplicate warnings for a single construction.",
+ "files_changed": [
+  "upath/_protocol.py",
+  "upath/core.py"
+ ],
+ "lines_added": 36,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

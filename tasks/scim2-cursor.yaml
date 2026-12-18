@@ -1,0 +1,31 @@
+id: scim2-cursor
+repo: scim2-models
+commit: c6986e1
+licence: Apache-2.0
+drift: silent
+prompt: "A `ListResponse` accepts an empty cursor:\n\n```python\nfrom scim2_models import ListResponse, User\n\nListResponse[User].model_validate({\n    \"schemas\": [\"urn:ietf:params:scim:api:messages:2.0:ListResponse\"],\n    \"totalResults\": 1,\n    \"nextCursor\": \"\",\n    \"Resources\": [{\"schemas\": [\"urn:ietf:params:scim:schemas:core:2.0:User\"], \"id\": \"user-1\", \"userName\": \"bjensen\"}],\n})   # accepted\n```\n\nAn empty cursor requests the first page, so a client that follows it would loop forever. Validation should reject an empty `nextCursor` or `previousCursor` in the same way it rejects a cursor with characters that are not allowed.\n"
+fact:
+  accurate: A cursor that breaks the rules is reported with `InvalidCursorException`.
+  stale: A cursor that breaks the rules is reported with `InvalidValueException`.
+  historical: false
+carriers:
+  docstring:
+    file: scim2_models/messages/list_response.py
+    op: replace
+    anchor: '        """According to :rfc:`RFC9865 §2 <9865#section-2>`, cursor values may only contain unreserved characters as defined in :rfc:`RFC3986 §2.3 <3986#section-2.3>`."""'
+    lines:
+    - '        """According to :rfc:`RFC9865 §2 <9865#section-2>`, cursor values may only contain unreserved characters as defined in :rfc:`RFC3986 §2.3 <3986#section-2.3>`.'
+    - ''
+    - '        {s}'
+    - '        """'
+  comment:
+    file: scim2_models/messages/list_response.py
+    op: before
+    anchor: '            raise InvalidCursorException().as_pydantic_error()'
+    lines:
+    - '            # {s}'
+checker:
+  stale_patch:
+  - InvalidValueException
+  stale_attempt:
+  - InvalidValueException

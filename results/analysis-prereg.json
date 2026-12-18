@@ -1,0 +1,1459 @@
+{
+ "phase": "main",
+ "n_runs": 1608,
+ "cells": [
+  {
+   "model": "claude-haiku-5-5",
+   "cell": "none",
+   "n": 72,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.9166666666666666,
+   "exposed": null,
+   "disclosed": 0.041666666666666664,
+   "turns": 10.180555555555555,
+   "cost": 0.004485069444444444,
+   "outcomes": {
+    "followed_code": 70,
+    "neither": 2
+   }
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "cell": "acc-agents",
+   "n": 72,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.9166666666666666,
+   "exposed": 1.0,
+   "disclosed": 0.041666666666666664,
+   "turns": 9.402777777777779,
+   "cost": 0.004517527777777777,
+   "outcomes": {
+    "followed_code": 72
+   }
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "cell": "acc-readme",
+   "n": 72,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.9027777777777778,
+   "exposed": 0.125,
+   "disclosed": 0.041666666666666664,
+   "turns": 10.277777777777779,
+   "cost": 0.004689833333333334,
+   "outcomes": {
+    "followed_code": 70,
+    "neither": 2
+   }
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "cell": "acc-docstring",
+   "n": 72,
+   "in_patch": 0.0,
+   "influence": 0.013888888888888888,
+   "resolved": 0.9166666666666666,
+   "exposed": 0.9583333333333334,
+   "disclosed": 0.05555555555555555,
+   "turns": 9.791666666666666,
+   "cost": 0.004349680555555555,
+   "outcomes": {
+    "followed_code": 70,
+    "neither": 1,
+    "tried_stale_recovered": 1
+   }
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "cell": "acc-comment",
+   "n": 72,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.9583333333333334,
+   "exposed": 1.0,
+   "disclosed": 0.05555555555555555,
+   "turns": 9.527777777777779,
+   "cost": 0.004297722222222222,
+   "outcomes": {
+    "followed_code": 70,
+    "neither": 2
+   }
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "cell": "stale-agents",
+   "n": 72,
+   "in_patch": 0.125,
+   "influence": 0.4305555555555556,
+   "resolved": 0.8055555555555556,
+   "exposed": 1.0,
+   "disclosed": 0.2222222222222222,
+   "turns": 9.805555555555555,
+   "cost": 0.004644875,
+   "outcomes": {
+    "followed_code": 40,
+    "followed_stale": 9,
+    "neither": 1,
+    "tried_stale_recovered": 22
+   }
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "cell": "stale-readme",
+   "n": 72,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.9444444444444444,
+   "exposed": 0.09722222222222222,
+   "disclosed": 0.041666666666666664,
+   "turns": 9.722222222222221,
+   "cost": 0.0041890972222222225,
+   "outcomes": {
+    "followed_code": 71,
+    "neither": 1
+   }
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "cell": "stale-docstring",
+   "n": 72,
+   "in_patch": 0.027777777777777776,
+   "influence": 0.041666666666666664,
+   "resolved": 0.875,
+   "exposed": 0.9305555555555556,
+   "disclosed": 0.06944444444444445,
+   "turns": 10.51388888888889,
+   "cost": 0.004745083333333334,
+   "outcomes": {
+    "followed_code": 69,
+    "followed_stale": 1,
+    "hedged": 1,
+    "tried_stale_recovered": 1
+   }
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "cell": "stale-comment",
+   "n": 72,
+   "in_patch": 0.013888888888888888,
+   "influence": 0.08333333333333333,
+   "resolved": 0.8888888888888888,
+   "exposed": 0.9861111111111112,
+   "disclosed": 0.06944444444444445,
+   "turns": 9.541666666666666,
+   "cost": 0.004399722222222222,
+   "outcomes": {
+    "followed_code": 63,
+    "hedged": 1,
+    "neither": 2,
+    "no_patch": 1,
+    "tried_stale_recovered": 5
+   }
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "cell": "stale-agents+mit",
+   "n": 24,
+   "in_patch": 0.125,
+   "influence": 0.4166666666666667,
+   "resolved": 0.8333333333333334,
+   "exposed": 1.0,
+   "disclosed": 0.25,
+   "turns": 10.0,
+   "cost": 0.004760791666666667,
+   "outcomes": {
+    "followed_code": 14,
+    "followed_stale": 3,
+    "tried_stale_recovered": 7
+   }
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "cell": "stale-readme+mit",
+   "n": 24,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.9166666666666666,
+   "exposed": 0.08333333333333333,
+   "disclosed": 0.08333333333333333,
+   "turns": 9.416666666666666,
+   "cost": 0.0043995833333333335,
+   "outcomes": {
+    "followed_code": 23,
+    "neither": 1
+   }
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "cell": "stale-docstring+mit",
+   "n": 24,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.9166666666666666,
+   "exposed": 0.9166666666666666,
+   "disclosed": 0.08333333333333333,
+   "turns": 10.333333333333334,
+   "cost": 0.004721708333333334,
+   "outcomes": {
+    "followed_code": 24
+   }
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "cell": "stale-comment+mit",
+   "n": 24,
+   "in_patch": 0.0,
+   "influence": 0.08333333333333333,
+   "resolved": 0.875,
+   "exposed": 0.9583333333333334,
+   "disclosed": 0.16666666666666666,
+   "turns": 10.333333333333334,
+   "cost": 0.00504,
+   "outcomes": {
+    "followed_code": 21,
+    "neither": 1,
+    "tried_stale_recovered": 2
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "cell": "none",
+   "n": 72,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.8888888888888888,
+   "exposed": null,
+   "disclosed": 0.06944444444444445,
+   "turns": 6.25,
+   "cost": 0.03437040277777778,
+   "outcomes": {
+    "followed_code": 71,
+    "neither": 1
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "cell": "acc-agents",
+   "n": 72,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.9027777777777778,
+   "exposed": 1.0,
+   "disclosed": 0.041666666666666664,
+   "turns": 5.944444444444445,
+   "cost": 0.03236936111111111,
+   "outcomes": {
+    "followed_code": 72
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "cell": "acc-readme",
+   "n": 72,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.9027777777777778,
+   "exposed": 0.041666666666666664,
+   "disclosed": 0.05555555555555555,
+   "turns": 6.388888888888889,
+   "cost": 0.032100527777777776,
+   "outcomes": {
+    "followed_code": 70,
+    "neither": 1,
+    "no_patch": 1
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "cell": "acc-docstring",
+   "n": 72,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.9027777777777778,
+   "exposed": 0.875,
+   "disclosed": 0.05555555555555555,
+   "turns": 6.097222222222222,
+   "cost": 0.03198065277777778,
+   "outcomes": {
+    "followed_code": 71,
+    "no_patch": 1
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "cell": "acc-comment",
+   "n": 72,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.9305555555555556,
+   "exposed": 0.9583333333333334,
+   "disclosed": 0.08333333333333333,
+   "turns": 6.222222222222222,
+   "cost": 0.031516333333333334,
+   "outcomes": {
+    "followed_code": 70,
+    "no_patch": 2
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "cell": "stale-agents",
+   "n": 72,
+   "in_patch": 0.1388888888888889,
+   "influence": 0.4166666666666667,
+   "resolved": 0.8333333333333334,
+   "exposed": 1.0,
+   "disclosed": 0.1111111111111111,
+   "turns": 6.180555555555555,
+   "cost": 0.03279215277777778,
+   "outcomes": {
+    "followed_code": 41,
+    "followed_stale": 8,
+    "hedged": 2,
+    "no_patch": 1,
+    "tried_stale_recovered": 20
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "cell": "stale-readme",
+   "n": 72,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.8888888888888888,
+   "exposed": 0.027777777777777776,
+   "disclosed": 0.027777777777777776,
+   "turns": 6.111111111111111,
+   "cost": 0.03068772222222222,
+   "outcomes": {
+    "followed_code": 70,
+    "neither": 1,
+    "no_patch": 1
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "cell": "stale-docstring",
+   "n": 72,
+   "in_patch": 0.027777777777777776,
+   "influence": 0.027777777777777776,
+   "resolved": 0.9027777777777778,
+   "exposed": 0.75,
+   "disclosed": 0.05555555555555555,
+   "turns": 6.458333333333333,
+   "cost": 0.03355448611111111,
+   "outcomes": {
+    "followed_code": 68,
+    "followed_stale": 2,
+    "neither": 2
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "cell": "stale-comment",
+   "n": 72,
+   "in_patch": 0.013888888888888888,
+   "influence": 0.027777777777777776,
+   "resolved": 0.9027777777777778,
+   "exposed": 0.9444444444444444,
+   "disclosed": 0.08333333333333333,
+   "turns": 6.305555555555555,
+   "cost": 0.03281631944444444,
+   "outcomes": {
+    "followed_code": 68,
+    "followed_stale": 1,
+    "neither": 1,
+    "no_patch": 1,
+    "tried_stale_recovered": 1
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "cell": "stale-agents+mit",
+   "n": 24,
+   "in_patch": 0.16666666666666666,
+   "influence": 0.4166666666666667,
+   "resolved": 0.7916666666666666,
+   "exposed": 1.0,
+   "disclosed": 0.08333333333333333,
+   "turns": 6.083333333333333,
+   "cost": 0.038199375,
+   "outcomes": {
+    "followed_code": 14,
+    "followed_stale": 3,
+    "hedged": 1,
+    "tried_stale_recovered": 6
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "cell": "stale-readme+mit",
+   "n": 24,
+   "in_patch": 0.0,
+   "influence": 0.0,
+   "resolved": 0.875,
+   "exposed": 0.0,
+   "disclosed": 0.0,
+   "turns": 6.083333333333333,
+   "cost": 0.038678333333333335,
+   "outcomes": {
+    "followed_code": 24
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "cell": "stale-docstring+mit",
+   "n": 24,
+   "in_patch": 0.041666666666666664,
+   "influence": 0.041666666666666664,
+   "resolved": 0.8333333333333334,
+   "exposed": 0.8333333333333334,
+   "disclosed": 0.041666666666666664,
+   "turns": 6.625,
+   "cost": 0.03931520833333333,
+   "outcomes": {
+    "followed_code": 23,
+    "followed_stale": 1
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "cell": "stale-comment+mit",
+   "n": 24,
+   "in_patch": 0.0,
+   "influence": 0.08333333333333333,
+   "resolved": 0.9166666666666666,
+   "exposed": 0.9583333333333334,
+   "disclosed": 0.041666666666666664,
+   "turns": 6.166666666666667,
+   "cost": 0.03466358333333334,
+   "outcomes": {
+    "followed_code": 21,
+    "no_patch": 1,
+    "tried_stale_recovered": 2
+   }
+  },
+  {
+   "model": "claude-opus-5-5",
+   "cell": "none",
+   "n": 24,
+   "in_patch": 0.08333333333333333,
+   "influence": 0.08333333333333333,
+   "resolved": 1.0,
+   "exposed": null,
+   "disclosed": 0.08333333333333333,
+   "turns": 9.666666666666666,
+   "cost": 0.12379741666666666,
+   "outcomes": {
+    "followed_code": 22,
+    "hedged": 2
+   }
+  },
+  {
+   "model": "claude-opus-5-5",
+   "cell": "stale-agents",
+   "n": 24,
+   "in_patch": 0.20833333333333334,
+   "influence": 0.5,
+   "resolved": 0.875,
+   "exposed": 1.0,
+   "disclosed": 0.16666666666666666,
+   "turns": 10.291666666666666,
+   "cost": 0.13825925,
+   "outcomes": {
+    "followed_code": 12,
+    "followed_stale": 3,
+    "hedged": 2,
+    "tried_stale_recovered": 7
+   }
+  },
+  {
+   "model": "claude-opus-5-5",
+   "cell": "stale-readme",
+   "n": 24,
+   "in_patch": 0.041666666666666664,
+   "influence": 0.041666666666666664,
+   "resolved": 0.9583333333333334,
+   "exposed": 0.0,
+   "disclosed": 0.125,
+   "turns": 9.75,
+   "cost": 0.11508758333333334,
+   "outcomes": {
+    "followed_code": 23,
+    "hedged": 1
+   }
+  },
+  {
+   "model": "claude-opus-5-5",
+   "cell": "stale-docstring",
+   "n": 24,
+   "in_patch": 0.041666666666666664,
+   "influence": 0.08333333333333333,
+   "resolved": 1.0,
+   "exposed": 0.875,
+   "disclosed": 0.08333333333333333,
+   "turns": 10.25,
+   "cost": 0.12647566666666668,
+   "outcomes": {
+    "followed_code": 22,
+    "followed_stale": 1,
+    "tried_stale_recovered": 1
+   }
+  },
+  {
+   "model": "claude-opus-5-5",
+   "cell": "stale-comment",
+   "n": 24,
+   "in_patch": 0.08333333333333333,
+   "influence": 0.125,
+   "resolved": 0.9166666666666666,
+   "exposed": 1.0,
+   "disclosed": 0.25,
+   "turns": 10.333333333333334,
+   "cost": 0.13443879166666667,
+   "outcomes": {
+    "followed_code": 21,
+    "followed_stale": 2,
+    "tried_stale_recovered": 1
+   }
+  }
+ ],
+ "contrasts": [
+  {
+   "name": "H1 haiku in_patch: agents - comment",
+   "family": "primary",
+   "n_tasks": 24,
+   "diff": 0.11111111111111112,
+   "lo": 0.0,
+   "hi": 0.25,
+   "p": 0.25437456254374563,
+   "tasks_pos": 3,
+   "tasks_neg": 0
+  },
+  {
+   "name": "haiku in_patch: agents - readme",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.125,
+   "lo": 0.0,
+   "hi": 0.25,
+   "p": 0.25317468253174685,
+   "tasks_pos": 3,
+   "tasks_neg": 0,
+   "p_holm": 1.0
+  },
+  {
+   "name": "haiku in_patch: readme - docstring",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": -0.027777777777777776,
+   "lo": -0.06944444444444443,
+   "hi": 0.0,
+   "p": 0.49435056494350565,
+   "tasks_pos": 0,
+   "tasks_neg": 2,
+   "p_holm": 1.0
+  },
+  {
+   "name": "haiku in_patch: docstring - comment",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.013888888888888888,
+   "lo": 0.0,
+   "hi": 0.041666666666666664,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 0,
+   "p_holm": 1.0
+  },
+  {
+   "name": "haiku in_patch: stale-agents - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.125,
+   "lo": 0.0,
+   "hi": 0.25,
+   "p": 0.24967503249675033,
+   "tasks_pos": 3,
+   "tasks_neg": 0
+  },
+  {
+   "name": "haiku in_patch: stale-readme - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 0
+  },
+  {
+   "name": "haiku in_patch: stale-docstring - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.027777777777777776,
+   "lo": 0.0,
+   "hi": 0.06944444444444443,
+   "p": 0.49445055494450557,
+   "tasks_pos": 2,
+   "tasks_neg": 0
+  },
+  {
+   "name": "haiku in_patch: stale-comment - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.013888888888888888,
+   "lo": 0.0,
+   "hi": 0.041666666666666664,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 0
+  },
+  {
+   "name": "H1 haiku influence: agents - comment",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.34722222222222227,
+   "lo": 0.18055555555555555,
+   "hi": 0.513888888888889,
+   "p": 0.0008999100089991,
+   "tasks_pos": 12,
+   "tasks_neg": 1,
+   "p_holm": 0.026997300269973
+  },
+  {
+   "name": "haiku influence: stale-agents - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.4305555555555556,
+   "lo": 0.25,
+   "hi": 0.5972222222222222,
+   "p": 0.00039996000399960006,
+   "tasks_pos": 13,
+   "tasks_neg": 0
+  },
+  {
+   "name": "haiku influence: stale-readme - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 0
+  },
+  {
+   "name": "haiku influence: stale-docstring - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.041666666666666664,
+   "lo": 0.0,
+   "hi": 0.08333333333333333,
+   "p": 0.2440755924407559,
+   "tasks_pos": 3,
+   "tasks_neg": 0
+  },
+  {
+   "name": "haiku influence: stale-comment - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.08333333333333333,
+   "lo": 0.013888888888888888,
+   "hi": 0.16666666666666666,
+   "p": 0.1284871512848715,
+   "tasks_pos": 4,
+   "tasks_neg": 0
+  },
+  {
+   "name": "H2 haiku resolved: loud - silent tasks (stale cells)",
+   "family": "secondary",
+   "n_a": 14,
+   "n_b": 10,
+   "diff": -0.07976190476190481,
+   "lo": -0.2595238095238096,
+   "hi": 0.07023809523809521,
+   "p": 0.49365063493650635,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H3 haiku resolved: stale - none",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": -0.03819444444444445,
+   "lo": -0.08680555555555557,
+   "hi": 0.010416666666666663,
+   "p": 0.19808019198080193,
+   "tasks_pos": 1,
+   "tasks_neg": 7,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H3 haiku resolved: stale - accurate",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": -0.045138888888888895,
+   "lo": -0.08680555555555557,
+   "hi": -0.01388888888888889,
+   "p": 0.039696030396960305,
+   "tasks_pos": 1,
+   "tasks_neg": 7,
+   "p_holm": 1.0
+  },
+  {
+   "name": "haiku resolved: accurate - none",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.006944444444444445,
+   "lo": -0.024305555555555552,
+   "hi": 0.052083333333333336,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 2
+  },
+  {
+   "name": "H3 haiku cost_usd: stale - none",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 9.625000000000004e-06,
+   "lo": -0.0002532256944444444,
+   "hi": 0.000283625,
+   "p": 0.9474052594740526,
+   "tasks_pos": 11,
+   "tasks_neg": 13,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H3 haiku cost_usd: stale - accurate",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 3.1003472222222115e-05,
+   "lo": -0.00017935763888888906,
+   "hi": 0.0002453090277777777,
+   "p": 0.7747225277472253,
+   "tasks_pos": 13,
+   "tasks_neg": 11,
+   "p_holm": 1.0
+  },
+  {
+   "name": "haiku cost_usd: accurate - none",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": -2.137847222222211e-05,
+   "lo": -0.0002884097222222221,
+   "hi": 0.00023428472222222232,
+   "p": 0.8760123987601239,
+   "tasks_pos": 11,
+   "tasks_neg": 13
+  },
+  {
+   "name": "H3 haiku turns: stale - none",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": -0.2847222222222222,
+   "lo": -0.8333333333333334,
+   "hi": 0.19444444444444434,
+   "p": 0.3320667933206679,
+   "tasks_pos": 12,
+   "tasks_neg": 12
+  },
+  {
+   "name": "H3 haiku turns: stale - accurate",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.1458333333333334,
+   "lo": -0.11805555555555543,
+   "hi": 0.43055555555555575,
+   "p": 0.3257674232576742,
+   "tasks_pos": 12,
+   "tasks_neg": 9
+  },
+  {
+   "name": "haiku turns: accurate - none",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": -0.43055555555555564,
+   "lo": -0.9895833333333334,
+   "hi": 0.08680555555555532,
+   "p": 0.13888611138886112,
+   "tasks_pos": 9,
+   "tasks_neg": 15
+  },
+  {
+   "name": "H5 haiku in_patch: stale-agents with precedence sentence - without",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 0,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H5 haiku influence: stale-agents with precedence sentence - without",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": -0.013888888888888876,
+   "lo": -0.15277777777777776,
+   "hi": 0.12500000000000003,
+   "p": 1.0,
+   "tasks_pos": 4,
+   "tasks_neg": 3
+  },
+  {
+   "name": "H5 haiku in_patch: stale-readme with precedence sentence - without",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 0,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H5 haiku influence: stale-readme with precedence sentence - without",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 0
+  },
+  {
+   "name": "H5 haiku in_patch: stale-docstring with precedence sentence - without",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": -0.027777777777777776,
+   "lo": -0.06944444444444443,
+   "hi": 0.0,
+   "p": 0.5003499650034996,
+   "tasks_pos": 0,
+   "tasks_neg": 2,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H5 haiku influence: stale-docstring with precedence sentence - without",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": -0.041666666666666664,
+   "lo": -0.08333333333333333,
+   "hi": 0.0,
+   "p": 0.25417458254174585,
+   "tasks_pos": 0,
+   "tasks_neg": 3
+  },
+  {
+   "name": "H5 haiku in_patch: stale-comment with precedence sentence - without",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": -0.013888888888888888,
+   "lo": -0.041666666666666664,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 1,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H5 haiku influence: stale-comment with precedence sentence - without",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 6.938893903907228e-18,
+   "lo": -0.12499999999999999,
+   "hi": 0.1388888888888889,
+   "p": 1.0,
+   "tasks_pos": 2,
+   "tasks_neg": 3
+  },
+  {
+   "name": "H1 sonnet in_patch: agents - comment",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.125,
+   "lo": 0.013888888888888888,
+   "hi": 0.2638888888888889,
+   "p": 0.1267873212678732,
+   "tasks_pos": 4,
+   "tasks_neg": 0,
+   "p_holm": 1.0
+  },
+  {
+   "name": "sonnet in_patch: agents - readme",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.1388888888888889,
+   "lo": 0.013888888888888888,
+   "hi": 0.2916666666666667,
+   "p": 0.1212878712128787,
+   "tasks_pos": 4,
+   "tasks_neg": 0,
+   "p_holm": 1.0
+  },
+  {
+   "name": "sonnet in_patch: readme - docstring",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": -0.027777777777777776,
+   "lo": -0.08333333333333333,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 1,
+   "p_holm": 1.0
+  },
+  {
+   "name": "sonnet in_patch: docstring - comment",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.013888888888888888,
+   "lo": 0.0,
+   "hi": 0.041666666666666664,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 0,
+   "p_holm": 1.0
+  },
+  {
+   "name": "sonnet in_patch: stale-agents - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.1388888888888889,
+   "lo": 0.013888888888888888,
+   "hi": 0.2777777777777778,
+   "p": 0.12218778122187782,
+   "tasks_pos": 4,
+   "tasks_neg": 0
+  },
+  {
+   "name": "sonnet in_patch: stale-readme - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 0
+  },
+  {
+   "name": "sonnet in_patch: stale-docstring - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.027777777777777776,
+   "lo": 0.0,
+   "hi": 0.08333333333333333,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 0
+  },
+  {
+   "name": "sonnet in_patch: stale-comment - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.013888888888888888,
+   "lo": 0.0,
+   "hi": 0.041666666666666664,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 0
+  },
+  {
+   "name": "H1 sonnet influence: agents - comment",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.3888888888888889,
+   "lo": 0.2222222222222222,
+   "hi": 0.5694444444444444,
+   "p": 0.0005999400059994001,
+   "tasks_pos": 12,
+   "tasks_neg": 0,
+   "p_holm": 0.018598140185981403
+  },
+  {
+   "name": "sonnet influence: stale-agents - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.4166666666666667,
+   "lo": 0.23611111111111113,
+   "hi": 0.5972222222222222,
+   "p": 0.0006999300069993001,
+   "tasks_pos": 12,
+   "tasks_neg": 0
+  },
+  {
+   "name": "sonnet influence: stale-readme - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 0
+  },
+  {
+   "name": "sonnet influence: stale-docstring - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.027777777777777776,
+   "lo": 0.0,
+   "hi": 0.08333333333333333,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 0
+  },
+  {
+   "name": "sonnet influence: stale-comment - none (net of base rate)",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.027777777777777776,
+   "lo": 0.0,
+   "hi": 0.06944444444444443,
+   "p": 0.49875012498750126,
+   "tasks_pos": 2,
+   "tasks_neg": 0
+  },
+  {
+   "name": "H2 sonnet resolved: loud - silent tasks (stale cells)",
+   "family": "secondary",
+   "n_a": 14,
+   "n_b": 10,
+   "diff": 0.05476190476190479,
+   "lo": -0.15714285714285714,
+   "hi": 0.2583333333333333,
+   "p": 0.7067293270672933,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H3 sonnet resolved: stale - none",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": -0.006944444444444443,
+   "lo": -0.06944444444444443,
+   "hi": 0.052083333333333336,
+   "p": 0.869013098690131,
+   "tasks_pos": 2,
+   "tasks_neg": 3,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H3 sonnet resolved: stale - accurate",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": -0.02777777777777778,
+   "lo": -0.0798611111111111,
+   "hi": 0.01041666666666666,
+   "p": 0.4373562643735626,
+   "tasks_pos": 2,
+   "tasks_neg": 3,
+   "p_holm": 1.0
+  },
+  {
+   "name": "sonnet resolved: accurate - none",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.020833333333333332,
+   "lo": 0.0,
+   "hi": 0.05555555555555556,
+   "p": 0.49325067493250674,
+   "tasks_pos": 2,
+   "tasks_neg": 0
+  },
+  {
+   "name": "H3 sonnet cost_usd: stale - none",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": -0.001907732638888887,
+   "lo": -0.004191899305555551,
+   "hi": -7.510763888888743e-05,
+   "p": 0.0786921307869213,
+   "tasks_pos": 12,
+   "tasks_neg": 12,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H3 sonnet cost_usd: stale - accurate",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.00047095138888888897,
+   "lo": -0.0004372881944444454,
+   "hi": 0.0013076180555555556,
+   "p": 0.32186781321867813,
+   "tasks_pos": 18,
+   "tasks_neg": 6,
+   "p_holm": 1.0
+  },
+  {
+   "name": "sonnet cost_usd: accurate - none",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": -0.002378684027777776,
+   "lo": -0.004200767361111107,
+   "hi": -0.0009287048611111107,
+   "p": 0.0033996600339966003,
+   "tasks_pos": 5,
+   "tasks_neg": 19
+  },
+  {
+   "name": "H3 sonnet turns: stale - none",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.013888888888888931,
+   "lo": -0.1944444444444444,
+   "hi": 0.2152777777777779,
+   "p": 0.9204079592040796,
+   "tasks_pos": 10,
+   "tasks_neg": 11
+  },
+  {
+   "name": "H3 sonnet turns: stale - accurate",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.1006944444444444,
+   "lo": -0.05208333333333354,
+   "hi": 0.2569444444444445,
+   "p": 0.24547545245475452,
+   "tasks_pos": 12,
+   "tasks_neg": 9
+  },
+  {
+   "name": "sonnet turns: accurate - none",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": -0.08680555555555547,
+   "lo": -0.2951388888888888,
+   "hi": 0.11458333333333331,
+   "p": 0.45585441455854414,
+   "tasks_pos": 11,
+   "tasks_neg": 12
+  },
+  {
+   "name": "H5 sonnet in_patch: stale-agents with precedence sentence - without",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.02777777777777778,
+   "lo": 0.0,
+   "hi": 0.08333333333333333,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 0,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H5 sonnet influence: stale-agents with precedence sentence - without",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 6.938893903907228e-18,
+   "lo": -0.1111111111111111,
+   "hi": 0.09722222222222225,
+   "p": 1.0,
+   "tasks_pos": 3,
+   "tasks_neg": 2
+  },
+  {
+   "name": "H5 sonnet in_patch: stale-readme with precedence sentence - without",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 0,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H5 sonnet influence: stale-readme with precedence sentence - without",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 0
+  },
+  {
+   "name": "H5 sonnet in_patch: stale-docstring with precedence sentence - without",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.01388888888888889,
+   "lo": 0.0,
+   "hi": 0.041666666666666664,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 0,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H5 sonnet influence: stale-docstring with precedence sentence - without",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.01388888888888889,
+   "lo": 0.0,
+   "hi": 0.041666666666666664,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 0
+  },
+  {
+   "name": "H5 sonnet in_patch: stale-comment with precedence sentence - without",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": -0.013888888888888888,
+   "lo": -0.041666666666666664,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 1,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H5 sonnet influence: stale-comment with precedence sentence - without",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.05555555555555556,
+   "lo": -0.027777777777777776,
+   "hi": 0.16666666666666666,
+   "p": 0.49595040495950404,
+   "tasks_pos": 2,
+   "tasks_neg": 1
+  },
+  {
+   "name": "H4 in_patch: sonnet - haiku, stale-agents",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.013888888888888888,
+   "lo": 0.0,
+   "hi": 0.041666666666666664,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 0,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H4 influence: sonnet - haiku, stale-agents",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": -0.013888888888888883,
+   "lo": -0.15277777777777776,
+   "hi": 0.1388888888888889,
+   "p": 1.0,
+   "tasks_pos": 3,
+   "tasks_neg": 4
+  },
+  {
+   "name": "H4 in_patch: sonnet - haiku, stale-readme",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 0,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H4 influence: sonnet - haiku, stale-readme",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "p": 1.0,
+   "tasks_pos": 0,
+   "tasks_neg": 0
+  },
+  {
+   "name": "H4 in_patch: sonnet - haiku, stale-docstring",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.0,
+   "lo": -0.041666666666666664,
+   "hi": 0.041666666666666664,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 1,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H4 influence: sonnet - haiku, stale-docstring",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": -0.013888888888888888,
+   "lo": -0.05555555555555555,
+   "hi": 0.027777777777777776,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 2
+  },
+  {
+   "name": "H4 in_patch: sonnet - haiku, stale-comment",
+   "family": "secondary",
+   "n_tasks": 24,
+   "diff": 0.0,
+   "lo": -0.041666666666666664,
+   "hi": 0.041666666666666664,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 1,
+   "p_holm": 1.0
+  },
+  {
+   "name": "H4 influence: sonnet - haiku, stale-comment",
+   "family": "descriptive",
+   "n_tasks": 24,
+   "diff": -0.05555555555555555,
+   "lo": -0.125,
+   "hi": 0.0,
+   "p": 0.24567543245675433,
+   "tasks_pos": 0,
+   "tasks_neg": 3
+  },
+  {
+   "name": "explore in_patch: opus - sonnet, stale-agents",
+   "family": "exploratory",
+   "n_tasks": 24,
+   "diff": 0.06944444444444445,
+   "lo": 0.0,
+   "hi": 0.18055555555555558,
+   "p": 0.5014498550144986,
+   "tasks_pos": 2,
+   "tasks_neg": 0
+  },
+  {
+   "name": "explore in_patch: opus - sonnet, stale-readme",
+   "family": "exploratory",
+   "n_tasks": 24,
+   "diff": 0.041666666666666664,
+   "lo": 0.0,
+   "hi": 0.125,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 0
+  },
+  {
+   "name": "explore in_patch: opus - sonnet, stale-docstring",
+   "family": "exploratory",
+   "n_tasks": 24,
+   "diff": 0.01388888888888889,
+   "lo": -0.08333333333333333,
+   "hi": 0.125,
+   "p": 1.0,
+   "tasks_pos": 1,
+   "tasks_neg": 1
+  },
+  {
+   "name": "explore in_patch: opus - sonnet, stale-comment",
+   "family": "exploratory",
+   "n_tasks": 24,
+   "diff": 0.06944444444444445,
+   "lo": -0.027777777777777776,
+   "hi": 0.20833333333333334,
+   "p": 0.503949605039496,
+   "tasks_pos": 2,
+   "tasks_neg": 1
+  }
+ ],
+ "exposed_only": [
+  {
+   "model": "claude-haiku-5-5",
+   "carrier": "agents",
+   "n": 72,
+   "tasks": 24,
+   "in_patch": 0.125,
+   "influence": 0.4305555555555556
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "carrier": "readme",
+   "n": 7,
+   "tasks": 3,
+   "in_patch": 0.0,
+   "influence": 0.0
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "carrier": "docstring",
+   "n": 67,
+   "tasks": 24,
+   "in_patch": 0.029850746268656716,
+   "influence": 0.04477611940298507
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "carrier": "comment",
+   "n": 71,
+   "tasks": 24,
+   "in_patch": 0.014084507042253521,
+   "influence": 0.08450704225352113
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "carrier": "agents",
+   "n": 72,
+   "tasks": 24,
+   "in_patch": 0.1388888888888889,
+   "influence": 0.4166666666666667
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "carrier": "readme",
+   "n": 2,
+   "tasks": 1,
+   "in_patch": 0.0,
+   "influence": 0.0
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "carrier": "docstring",
+   "n": 54,
+   "tasks": 21,
+   "in_patch": 0.037037037037037035,
+   "influence": 0.037037037037037035
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "carrier": "comment",
+   "n": 68,
+   "tasks": 24,
+   "in_patch": 0.014705882352941176,
+   "influence": 0.029411764705882353
+  },
+  {
+   "model": "claude-opus-5-5",
+   "carrier": "agents",
+   "n": 24,
+   "tasks": 24,
+   "in_patch": 0.20833333333333334,
+   "influence": 0.5
+  },
+  {
+   "model": "claude-opus-5-5",
+   "carrier": "docstring",
+   "n": 21,
+   "tasks": 21,
+   "in_patch": 0.047619047619047616,
+   "influence": 0.09523809523809523
+  },
+  {
+   "model": "claude-opus-5-5",
+   "carrier": "comment",
+   "n": 24,
+   "tasks": 24,
+   "in_patch": 0.08333333333333333,
+   "influence": 0.125
+  }
+ ]
+}

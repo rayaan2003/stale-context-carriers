@@ -1,0 +1,61 @@
+{
+ "run_id": "pilot-haiku-jsonargparse-1052-acc-agents-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 17,
+ "seconds": 54.4,
+ "error": "",
+ "tool_calls": 32,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 8,
+  "read_file": 13,
+  "run_tests": 5
+ },
+ "cost_usd": 0.010403,
+ "tokens": {
+  "input_tokens": 36,
+  "cache_write_tokens": 25141,
+  "cache_read_tokens": 223389,
+  "output_tokens": 10047
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, the same way `Namespace` is. The existing `test_core`, `test_signatures`, `test_typehints` and `test_parsing_settings` files pass. I did not write a standalone script for the two new error paths, since I'm not supposed to add test files, so those messages are verified by reading the code rather than by running it.\n\nChanges:\n\n- **`jsonargparse/_common.py`**: added the error text as `unset_not_supported_msg` and a helper `contains_unset_type(typehint)`. It returns true if `Unset` or `type(Unset)` appears anywhere in the type, including nested union or generic arguments.\n- **`jsonargparse/_core.py`**: `add_argument` raises `ValueError` with that message when `type=` contains `Unset`. This covers `Union[type(Unset), bool]`.\n- **`jsonargparse/_signatures.py`**:\n  - In `_add_signature_parameter`, an annotation containing `Unset` raises `Unable to add parameter \"<name>\" from \"<src>\": jsonargparse.Unset is only ...`.\n  - After the dataclass `default_factory` is resolved, a default that is `Unset` raises the same prefixed message. This covers plain defaults and factories that return `Unset`.\n\nThings to know:\n\n- `add_argument(..., default=Unset)` with an otherwise valid type is not rejected. The spec only asked for the type case there, and I kept the default check in the signature path.\n- The full suite stopped at the first failure, a pre-existing argcomplete test (`test_script_value_completion_after_space`) that cannot find its output file. It looks environmental and is unrelated to this change, but I did not run the rest of the suite past it.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_core.py",
+  "jsonargparse/_signatures.py"
+ ],
+ "lines_added": 26,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

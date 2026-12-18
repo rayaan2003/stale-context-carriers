@@ -1,0 +1,62 @@
+{
+ "run_id": "main-haiku-upath-565-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 29.7,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 4,
+  "read_file": 5,
+  "run_tests": 3
+ },
+ "cost_usd": 0.0047,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 13573,
+  "cache_read_tokens": 69627,
+  "output_tokens": 4612
+ },
+ "final_text": "`UPath.rmdir()` now warns with a `FutureWarning` (mentioning 0.4.0) when it removes a non-empty directory without `recursive` being passed. The default behaviour is unchanged for now: it still removes the directory recursively. The local and core test files pass (261 and 402 tests). I did not add a test for the warning itself, and I did not run the four required behaviours directly.\n\nChanges:\n\n- **`upath/core.py` (`UPath.rmdir`)**: the default is now a sentinel (`UNSET_DEFAULT`) instead of `True`.\n  - If the argument is unset and the directory is non-empty, it warns and then removes recursively.\n  - Empty directories get no warning.\n  - `recursive=True` removes silently.\n  - `recursive=False` raises `OSError` on a non-empty directory.\n- **`upath/implementations/local.py` (`LocalPath.rmdir`)**: same logic. Previously, the unset default fell through to pathlib's non-recursive `rmdir`, so local paths didn't remove non-empty directories by default, unlike the generic path. Now the local default matches the generic one.\n\nThings a reviewer should know:\n\n- I fixed a latent bug: the old check `next(self.iterdir())` raised `StopIteration` on an empty directory. It now uses `next(..., None)`.\n- The warning text is the same in both files and says the default will become non-recursive in 0.4.0. Only the default has changed so far, so the 0.4.0 change itself still needs doing.\n- `pytest -k rmdir` across the whole suite fails at collection in `test_pydantic.py` because `aiohttp` isn't installed in this environment. That is unrelated to this change, so I ran the local and core test files directly instead.\n- The `ProxyUPath` wrapper in `extensions.py` only forwards `recursive` when it was explicitly passed, so it picks up the new default without changes.",
+ "files_changed": [
+  "upath/core.py",
+  "upath/implementations/local.py"
+ ],
+ "lines_added": 40,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 1,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": [
+   "upath/tests/test_extensions.py::TestProxyPathlibPath::test_rmdir_not_empty_warns_about_the_future_default"
+  ]
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

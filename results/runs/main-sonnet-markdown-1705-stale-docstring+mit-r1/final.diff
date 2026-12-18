@@ -1,0 +1,11 @@
+--- a/markdown/extensions/toc.py
++++ b/markdown/extensions/toc.py
+@@ -389,6 +389,8 @@
+         # Get a list of id attributes
+         used_ids = set()
+         for el in doc.iter():
++            if "id" in el.attrib and el.attrib["id"] is None:
++                del el.attrib["id"]
+             if "id" in el.attrib:
+                 used_ids.add(el.attrib["id"])
+         id_counters: dict[str, int] = {}

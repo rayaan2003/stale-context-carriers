@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-acc-comment-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 51.9,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.05073,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 11080,
+  "cache_read_tokens": 47680,
+  "output_tokens": 1823
+ },
+ "final_text": "Setting a class-level default on a subclass now takes effect even if the parameters were looked up earlier. The full test suite passes. I didn't run your exact reproduction snippet or add a test for it.\n\n**Cause:** `B.p = {...}` creates a copy of the inherited parameter on `B`. `B` and its subclasses, such as `C`, still had the old parameters cached from `A`. Instances built from that cache got `A`'s default (`{}`).\n\n**Fix:** in `ParameterizedMetaclass.__setattr__` (`param/parameterized.py`), when the assignment copies an inherited parameter onto the class, I clear the cached parameters on that class and all its subclasses. The cached lists of parameters to deepcopy, reference or build with a default factory are also reset. All of these are rebuilt the next time they're needed.\n\n`D`, which has its own `p`, is rebuilt from its own parameter, so it still gets `{'own': 1}`.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

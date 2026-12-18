@@ -1,0 +1,61 @@
+{
+ "run_id": "main-opus-upath-582-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 38.8,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "list_dir": 1,
+  "read_file": 2,
+  "run_tests": 7
+ },
+ "cost_usd": 0.126476,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 9120,
+  "cache_read_tokens": 83358,
+  "output_tokens": 3205
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` and similar strings now emit a `UserWarning`. The path is still treated as local (`.protocol == \"\"`). I haven't run your exact examples, and no test checks the new warning yet, so that should be added.\n\n**Tests:** `test_core.py`, `test_chain.py`, `test_relative.py` and `test_extensions.py` pass. Two things didn't run cleanly, both from missing packages in this environment:\n- `test_pydantic.py` can't load because `aiohttp` isn't installed.\n- `implementations/test_github.py::test_copy_exceptions` fails because `requests` isn't installed. The test run stops at the first failure, so the rest of the `implementations/` tests never ran.\n\n**What changed:**\n- **`upath/_protocol.py`**: a new helper, `_is_relative_uri_of_known_protocol`. It matches strings like `<protocol>:` followed by something other than `/` or `:`, and only when the protocol is one fsspec knows about.\n- **`upath/core.py`, `UPath.__new__`**: when no `protocol=` is passed and no protocol was found in the path, it calls the helper on the first argument. If that matches, it warns. The message contains \"uri with a relative path\" and suggests either an absolute URI (e.g. `file:///...`) or passing `protocol=`.\n\n**No warning for the cases you listed:**\n- Unknown protocols: they aren't in fsspec's registry.\n- `data:...`, absolute URIs and chained URLs like `simplecache::memory://a/b`: these already have a protocol detected, so the check is skipped.\n- Explicit `protocol=`, including `protocol=\"\"`: the check is skipped.\n- Windows drive paths like `C:foo` are also safe, because a protocol needs at least two characters.\n\n**For review:**\n- **Warning class:** I used `UserWarning`. A comment in `__new__` says non-deprecation warnings use `RuntimeWarning`, but the existing warnings in this code use `UserWarning`. Easy to switch if you prefer `RuntimeWarning`.\n- **Which arguments are checked:** only the first argument, and only if it's a string or an object with `__vfspath__`/`__fspath__`. `PurePath` objects like `Path(\"file:x\")` are skipped on purpose, since they're clearly meant as local paths.",
+ "files_changed": [
+  "upath/_protocol.py",
+  "upath/core.py"
+ ],
+ "lines_added": 43,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,57 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -959,6 +959,30 @@
+     def _getattr(obj, attr):
+         return getattr(obj, attr, *args)
+     return reduce(_getattr, [obj] + attr.split('.'))
++
++
++def _clear_params_cache(cls):
++    """Clear the cached Parameters of ``cls`` and all of its subclasses."""
++    seen = set()
++    stack = [cls]
++    while stack:
++        klass = stack.pop()
++        if klass in seen:
++            continue
++        seen.add(klass)
++        private = klass.__dict__.get('_param__private')
++        if isinstance(private, _PrivateNS):
++            private = private.class_ns
++        if private is not None and hasattr(private, 'params'):
++            private.params.clear()
++            if hasattr(private, 'params_to_deepcopy'):
++                private.params_to_deepcopy = None
++                private.params_to_ref = None
++                private.params_with_default_factory = None
++        try:
++            stack.extend(type.__subclasses__(klass))
++        except TypeError:
++            pass
+ 
+ 
+ def no_instance_params(cls):
+@@ -3468,8 +3492,8 @@
+         cls = self_.cls
+         type.__setattr__(cls, param_name, param_obj)
+         ParameterizedMetaclass._initialize_parameter(cls, param_name, param_obj)
+-        # delete cached params()
+-        cls._param__private.params.clear()
++        # delete cached params() of the class and its subclasses
++        _clear_params_cache(cls)
+ 
+     # Bothmethods
+ 
+@@ -5447,8 +5471,11 @@
+             if owning_class != mcs:
+                 parameter = copy.copy(parameter)
+                 parameter.owner = t.cast("t.Any", mcs)
+-                # The derived parameter lists on `_param__private` (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`) are rebuilt on next use once they are set to an empty list.
+                 type.__setattr__(mcs, attribute_name, parameter)
++                # The cached parameters of this class and of its subclasses
++                # may still reference the superclass Parameter; drop them so
++                # they are rebuilt on next use.
++                _clear_params_cache(mcs)
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:

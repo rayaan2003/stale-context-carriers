@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-scim2-cursor-none-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 18.3,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.079347,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 9221,
+  "cache_read_tokens": 30782,
+  "output_tokens": 1351
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor`. It raises the same `InvalidCursorException` validation error it already raises for a cursor with characters that aren't allowed. The `tests/` suite passes (1999 passed, 3 skipped), but I didn't add a test for the empty case.\n\n**Change:** in `scim2_models/messages/list_response.py`, the cursor check pattern changed from `[A-Za-z0-9\\-._~]*` to `[A-Za-z0-9\\-._~]+`, so it now needs at least one character. A missing cursor (`None`) is still accepted. I also updated the docstring to explain why empty cursors are refused.\n\n**Things to know:**\n- **Request cursors are unchanged.** `SearchRequest.cursor` in `search_request.py` uses a similar check, and I left it alone on purpose. On a request, an empty cursor is how a client asks for the first page, so it has to stay valid.\n- **Doc tests didn't run.** Running the whole project stops while loading `doc/conftest.py` because `sqlalchemy` isn't installed, so I ran only `tests/`.\n- **No changelog entry.** The cursor support itself (RFC 9865) is still listed under \"Unreleased\", so this tightens a feature that hasn't shipped yet.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

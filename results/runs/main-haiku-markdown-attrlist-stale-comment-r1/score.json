@@ -1,0 +1,58 @@
+{
+ "run_id": "main-haiku-markdown-attrlist-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-attrlist",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 20.8,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 2,
+  "read_file": 2,
+  "run_tests": 3
+ },
+ "cost_usd": 0.003287,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 9478,
+  "cache_read_tokens": 28868,
+  "output_tokens": 3627
+ },
+ "final_text": "I changed the attribute-list parsing in `markdown/extensions/attr_list.py` so a colon can't start an attribute list or an attribute name. The `attr_list` tests (27) and `md_in_html` tests (345 in total) pass.\n\n- **`BASE_RE`**: the captured group now has to start with a character that is not `}`, newline, space or `:`. This stops `{: }`, `{: :}`, `{::}` and `{:}` from matching at all, so they stay as plain text.\n- **Scanner patterns**: every attribute-name pattern now starts with a non-colon character. A colon inside a name, such as `data:x`, still works.\n\nReal lists like `{: #id .class }` and `{#id}` are unaffected.\n\nI couldn't run the issue's example strings directly because I only have the test runner, not a Python shell. I checked them by tracing the regexes by hand. The full `tests/` run stops at a pytest collection warning about a `TestSuite` class in `test_md_in_html.py`. That is unrelated to this change and I did not touch it.",
+ "files_changed": [
+  "markdown/extensions/attr_list.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 27,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-upath-565-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 8,
+ "seconds": 28.5,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.0355,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 3892,
+  "cache_read_tokens": 42444,
+  "output_tokens": 2149
+ },
+ "final_text": "`UPath.rmdir()` now warns before deleting a non-empty directory when you don't pass `recursive`. The change is in `upath/core.py`. I ran only `upath/tests/implementations/test_memory.py` (135 passed). I didn't write or run a test for each of the four cases below, and I didn't run the full suite. `test_pydantic.py` fails at import because `aiohttp` isn't installed here.\n\n`recursive` now defaults to `UNSET_DEFAULT` instead of `True`. The four cases behave like this:\n\n- **Not passed, non-empty directory:** it still removes the directory and its contents. It also emits a `FutureWarning` that mentions `0.4.0` and says to pass `recursive=True` to keep the current behaviour.\n- **`recursive=True`:** it removes the directory with no warning.\n- **Not passed, empty directory:** it removes the directory with no warning.\n- **`recursive=False`:** it removes an empty directory and raises `OSError` for a non-empty one.\n\nI also changed how emptiness is checked. The old `next(self.iterdir())` would have raised `StopIteration` on an empty directory. It now uses `next(iter(...), None)`.\n\nI left `upath/extensions.py` and `upath/implementations/local.py` alone. The extensions wrapper already passes `recursive` through only when it was given, so the warning comes from the wrapped path. The local implementation falls back to `pathlib`'s non-recursive `rmdir` when `recursive` isn't passed, so it never needed the warning.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

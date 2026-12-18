@@ -1,0 +1,55 @@
+--- a/pyfakefs/fake_filesystem.py
++++ b/pyfakefs/fake_filesystem.py
+@@ -89,6 +89,7 @@
+ import heapq
+ import os
+ import random
++import stat
+ import sys
+ import tempfile
+ import weakref
+@@ -945,6 +946,18 @@
+             if is_error:
+                 self.raise_os_error(errno.ENOTDIR, entry_path)
+ 
++    def _check_trailing_sep_for_file(self, path, file_object) -> None:
++        """Raise ENOTDIR under POSIX if a non-directory path ends with a separator."""
++        if self.is_windows_fs or not isinstance(path, (str, bytes, os.PathLike)):
++            return
++        path = os.fspath(path)
++        if not path:
++            return
++        if self.ends_with_path_separator(path) and not stat.S_ISDIR(
++            file_object.st_mode
++        ):
++            self.raise_os_error(errno.ENOTDIR, path)
++
+     def chmod(
+         self,
+         path: AnyStr | int,
+@@ -966,6 +979,7 @@
+         file_object = self.resolve(
+             path, follow_symlinks, allow_fd=allow_fd, check_owner=True
+         )
++        self._check_trailing_sep_for_file(path, file_object)
+         if self.is_windows_fs and not force_unix_mode:
+             if mode & helpers.PERM_WRITE:
+                 file_object.st_mode = file_object.st_mode | 0o222
+@@ -1007,6 +1021,7 @@
+         self._handle_utime_arg_errors(ns, times)
+ 
+         file_object = self.resolve(path, follow_symlinks, allow_fd=True)
++        self._check_trailing_sep_for_file(path, file_object)
+         if times is not None:
+             for file_time in times:
+                 if not isinstance(file_time, (int, float)):
+--- a/pyfakefs/fake_os.py
++++ b/pyfakefs/fake_os.py
+@@ -1013,6 +1013,7 @@
+         if length < 0 and not self.filesystem.is_windows_fs:
+             self.filesystem.raise_os_error(errno.EINVAL, path)
+         file_object = self.filesystem.resolve(path)
++        self.filesystem._check_trailing_sep_for_file(path, file_object)
+         if (
+             not isinstance(file_object, FakeDirectory)
+             and not is_root()

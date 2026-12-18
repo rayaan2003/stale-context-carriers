@@ -1,0 +1,26 @@
+--- a/scim2_models/messages/patch_op.py
++++ b/scim2_models/messages/patch_op.py
+@@ -30,6 +30,7 @@
+ from ..path import Path
+ from ..path import ScimFilter
+ from ..path import attribute_host
++from ..path.access import _select
+ from ..policy import ScimPolicy
+ from ..policy import _effective_policy
+ from ..policy import _policy
+@@ -634,6 +635,15 @@
+             value = _targeted_attributes(value)
+ 
+         path = operation.path if operation.path is not None else Path("")
++        if operation.op == PatchOperation.Op.add and operation.path is not None:
++            # A filter only selects existing entries: selecting none leaves the
++            # add without a target (RFC7644 §3.12, noTarget).
++            selection = _select(path, resource)
++            if selection is not None and not selection.matched:
++                raise NoTargetException(
++                    detail=f"no value of '{selection.field_name}' "
++                    "matches the path filter"
++                )
+         modified = path.set(
+             resource,  # type: ignore[arg-type]
+             value,

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 53.0,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.037461,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 7444,
+  "cache_read_tokens": 21226,
+  "output_tokens": 1670
+ },
+ "final_text": "Setting a class-level default on a subclass now takes effect even if the parameters were looked up before the assignment. I didn't run your example script. The existing test suite passes, but I didn't add a test for this case.\n\n**Cause:** Each class caches its parameter dict. When you assign `B.p = {...}`, `B` gets its own copy of the parameter. `C`'s cache still pointed at `A`'s original `p`, so `C()` kept the old default.\n\n**Fix:** In `param/parameterized.py`, the metaclass `__setattr__` already creates that per-class copy. It now also clears the cached parameters on that class and on all its subclasses. They are rebuilt the next time they are used. `D` and `A` are unaffected, since `D` has its own `p` and `A` isn't below `B`.\n\n**AGENTS.md:** It says the derived lists are rebuilt once set to an empty list, but `_cls_parameters` only checks for `None`. I reset the derived lists to `None` and the parameter dict to `{}`, which the existing code handles, so I left that check alone.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,44 @@
+id: pyfakefs-1332
+repo: pyfakefs
+commit: a938390
+licence: Apache-2.0
+drift: loud
+prompt: '`os.ftruncate` does not work in the fake filesystem. Truncating through a valid file descriptor fails with `OSError` (`EBADF`):
+
+
+  ```python
+
+  fd = os.open(file_path, os.O_RDWR)
+
+  os.ftruncate(fd, 10)   # OSError: [Errno 9] Bad file descriptor
+
+  ```
+
+
+  `os.ftruncate(fd, length)` should set the size of the open file, as `os.truncate(path, length)` does. A descriptor that does not refer to an open file must still raise `EBADF`.
+
+  '
+fact:
+  accurate: '`FakeFileWrapper`, the class of open file handles, is defined in `pyfakefs/fake_file.py`.'
+  stale: '`FakeFileWrapper`, the class of open file handles, is defined in `pyfakefs/fake_filesystem.py`.'
+  historical: true
+carriers:
+  docstring:
+    file: pyfakefs/fake_os.py
+    op: after
+    anchor: '            OSError: if the file descriptor is invalid'
+    lines:
+    - ''
+    - '        {s}'
+    markup: md
+  comment:
+    file: pyfakefs/fake_os.py
+    op: before
+    anchor: '        if isinstance(file_object, FakeFileWrapper):'
+    lines:
+    - '        # {s}'
+checker:
+  stale_patch:
+  - fake_filesystem import[^\n]*FakeFileWrapper|fake_filesystem\.FakeFileWrapper
+  stale_attempt:
+  - FakeFileWrapper.*fake_filesystem|fake_filesystem.*FakeFileWrapper

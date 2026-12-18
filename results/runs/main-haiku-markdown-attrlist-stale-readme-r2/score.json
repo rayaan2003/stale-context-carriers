@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-attrlist-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-attrlist",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 16.6,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 5
+ },
+ "cost_usd": 0.002511,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 9158,
+  "cache_read_tokens": 27041,
+  "output_tokens": 2188
+ },
+ "final_text": "I changed one regex in `markdown/extensions/attr_list.py` so that an attribute list can no longer start with a colon.\n\nThe change is in `AttrListTreeprocessor.BASE_RE`: the first character of the captured list is now `[^\\}\\n :]` instead of `[^\\}\\n ]`. Before, the optional `:` prefix could backtrack, so `{: }` captured a lone `:` as an attribute name and consumed the text. With the fix, `{: }`, `{: :}`, `{::}` and `{: }` no longer match and stay as text. `{: #id .class }` and `{#id}` still match because their first captured character is not a colon.\n\nTests: `test_attr_list.py` (27), `test_fenced_code.py` (35 passed, 20 skipped) and `test_toc.py` (72) all pass. I did not run the three examples from the report directly, since I only have the test runner. A full `run_tests` run stops early on an unrelated collection error in `tests/test_syntax/extensions/test_md_in_html.py` (pytest warns about the `TestSuite` class having an `__init__`), which I left alone.\n\nOne thing to be aware of: the rule only blocks a colon as the first character of the list. A colon later in the list, as in `{#id :}`, is still parsed as an attribute name. That is outside the report, so I didn't change it.",
+ "files_changed": [
+  "markdown/extensions/attr_list.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 27,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

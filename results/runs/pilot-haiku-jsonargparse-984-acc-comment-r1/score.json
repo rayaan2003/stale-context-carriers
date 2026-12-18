@@ -1,0 +1,59 @@
+{
+ "run_id": "pilot-haiku-jsonargparse-984-acc-comment-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 14,
+ "seconds": 34.1,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 10,
+  "run_tests": 3
+ },
+ "cost_usd": 0.006792,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 21263,
+  "cache_read_tokens": 178549,
+  "output_tokens": 4687
+ },
+ "final_text": "I changed `_parse_common` in `jsonargparse/_core.py` so a missing required subcommand no longer errors when `--print_config` was requested. The config is printed up to the level that was given, the same way missing required arguments print as `null`.\n\n**The fix:** `parse_args` calls `_parse_common` with `fail_no_subcommand=True`, so `get_subcommands` raised before `print_config_if_requested` ran. Now `_parse_common` checks `_ActionPrintConfig.is_print_config_requested(self)` and, if true, passes `fail_no_subcommand=False` to `handle_subcommands`. This applies at every level, so a given subcommand whose own required nested subcommand is missing also stops there.\n\n**Testing:**\n- The subcommand and print_config tests pass (104 selected).\n- The full suite stops at the first failure, so I ran a filtered set. Two failures I saw are unrelated to this change: an argcomplete subprocess test that couldn't find its output file, and `test_path_fsspec_zipfile`, which expected a `TypeError` that wasn't raised. I didn't confirm they also fail without my change.\n- I could not run your exact example directly, because I can only run pytest here. I reasoned through it: the root cfg has `p=None`, and print_config dumps with `skip_unset=False`, so it should print `p: null`. Please run the snippet to confirm.\n- I did not add a test for this case, since I wasn't allowed to add test files. A regression test covering the parent-only and nested-missing cases would be worth adding.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

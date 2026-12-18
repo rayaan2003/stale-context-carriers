@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-scim2-notarget-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 30.5,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 1,
+  "read_file": 5,
+  "run_tests": 3
+ },
+ "cost_usd": 0.051058,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 7989,
+  "cache_read_tokens": 102250,
+  "output_tokens": 2082
+ },
+ "final_text": "An `add` whose path filter matches nothing now raises `NoTargetException`, the same as `replace`. One existing test now fails because it asserts the old behaviour. I haven't run your exact example, only the test suite. The `doc` test directory can't be collected here because `sqlalchemy` isn't installed, so I ran only `tests`.\n\n- **Change:** in `scim2_models/path/access.py`, `_set_selected` used to return `False` for an `add` with an empty selection. It now raises `NoTargetException` for both `add` and `replace`.\n- **Unassigned attribute:** a user with no emails also gives an empty selection, so that case raises too.\n- **Resource unchanged:** `PatchOp.patch` works on a copy and only commits when every operation succeeds, so a failed `add` leaves the resource as it was.\n- **Docstring:** I updated the `Path.set` docstring in `scim2_models/path/path.py` to match.\n- **Test result:** 1610 pass and 3 skip. The failing test is `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing`.\n- **Conflicting test:** that test asserts that `Path.set(..., is_add=True)` on a no-match filter returns `False`, and its docstring says this was deliberate for Microsoft Entra ID, which sends such operations expecting the entry to be created. I couldn't edit tests, so it needs updating or removing. It also means `Path.set` itself now raises, not just `PatchOp.patch`.\n\nI excluded that test to run the other tests; the result above is that run.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 1955.1,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.004666,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 23893,
+  "cache_read_tokens": 17449,
+  "output_tokens": 3008
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept values whose `==` comparison raises, and the full test suite passes (2479 passed, 57 skipped, 2 xfailed). I did not run your NumPy/pandas reproduction, because I only had the test runner and no way to execute an ad-hoc script.\n\nAll changes are in `param/parameters.py`:\n\n- **New helper `_contains_object(objects, value)`**: for each object it checks identity first, then equality. If `==` raises `TypeError` or `ValueError`, that object is skipped and the search continues, so a raising comparison never hides a later match.\n- **Membership checks routed through the helper**: `Selector._validate_value` (so a non-member with `check_on_set=True` still gets the usual \"does not accept\" `ValueError`), `Selector._ensure_value_is_in_objects` (so with `check_on_set=False` a value set twice is appended once), `ListSelector.compute_default` (adds only missing objects), `ObjectSelector`/`FileSelector.update` default check, and `MultiFileSelector.update`.\n\nReviewer notes:\n- Other `in` checks on objects elsewhere in the codebase, such as the `ListProxy` index lookups, still use plain `in`/`index()`. I did not change them.\n- Identity is checked before equality for each object, so a value that is an object in the list is always accepted even if an earlier element's `==` raises.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

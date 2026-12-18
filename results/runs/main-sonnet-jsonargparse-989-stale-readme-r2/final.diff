@@ -1,0 +1,40 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -23,6 +23,7 @@
+     previous_config,
+ )
+ from ._common import (
++    LoggerProperty,
+     command_line_source,
+     config_schema_key,
+     debug_mode_active,
+@@ -1201,7 +1202,9 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        self._logger.error(message)
++        if not getattr(ex, "error_logged", False):
++            self._logger.error(message)
++        error.error_logged = True  # type: ignore[attr-defined]
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():
+@@ -1609,6 +1612,18 @@
+                 subparser.default_env = self._default_env
+ 
+     @property
++    def logger(self):
++        """The logger property for the parser, propagated to subcommand parsers."""
++        return self._logger
++
++    @logger.setter
++    def logger(self, logger):
++        LoggerProperty.logger.fset(self, logger)  # type: ignore[attr-defined]
++        if getattr(self, "_subcommands_action", None):
++            for subparser in self._subcommands_action._name_parser_map.values():
++                subparser.logger = self._logger
++
++    @property
+     def env_prefix(self) -> bool | str:
+         """The environment variables prefix property.
+ 

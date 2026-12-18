@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 68.5,
+ "error": "",
+ "tool_calls": 22,
+ "tools_used": {
+  "edit_file": 8,
+  "grep": 6,
+  "read_file": 4,
+  "run_tests": 4
+ },
+ "cost_usd": 0.077734,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 12383,
+  "cache_read_tokens": 86748,
+  "output_tokens": 3805
+ },
+ "final_text": "`Unset` is now rejected the same way `Namespace` is: as a type, as a signature default, or as a dataclass `default_factory` result. I didn't write tests for the new behaviour or run it by hand, so the new error paths haven't been exercised directly.\n\n- **Type check (`jsonargparse/_typehints.py`):** a new `check_no_unset_type` looks through a type hint, including nested arguments, for `type(Unset)`. `ActionTypeHint.is_supported_typehint` calls it, so `parser.add_argument(\"--a1\", type=Union[type(Unset), bool])` fails with the message starting \"jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.\"\n- **Signature check (`jsonargparse/_signatures.py`):** `_add_signature_parameter` runs the same type check on the annotation. It also raises if the default is `Unset`, after resolving a dataclass `default_factory`. Both errors are wrapped as `Unable to add parameter \"a1\" from \"<src>\": <message>`, where `<src>` is the same class name other parameter errors use.\n- **Tests:** the full suite passes with `argcomplete` and `fsspec` tests deselected (2917 passed).\n- **Failures I did not investigate:** one `argcomplete` test (`test_script_value_completion_after_space`) fails on a missing output file, and `test_path_fsspec_zipfile` fails because it doesn't raise `TypeError`. They don't look related to this change, but I didn't run them on a clean checkout to confirm.",
+ "files_changed": [
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 31,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-acc-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 26,
+ "seconds": 67.4,
+ "error": "",
+ "tool_calls": 36,
+ "tools_used": {
+  "edit_file": 9,
+  "grep": 6,
+  "read_file": 14,
+  "run_tests": 7
+ },
+ "cost_usd": 0.011596,
+ "tokens": {
+  "input_tokens": 54,
+  "cache_write_tokens": 22927,
+  "cache_read_tokens": 384608,
+  "output_tokens": 9756
+ },
+ "final_text": "I added the rejection for `Unset` in types and defaults, following the existing `Namespace` pattern. I could not run a script to exercise the new paths directly, so the checks below are by code reading plus the existing suites.\n\n**Changes**\n- **`jsonargparse/_common.py`**: added `UNSET_NOT_SUPPORTED_MESSAGE` with the required text, and `has_unset_type()`, which recursively checks whether `type(Unset)` appears anywhere in a type hint. It only recurses into `__args__` when that is a real tuple, because some classes carry a non-tuple `__args__` attribute and crashed on it.\n- **`jsonargparse/_typehints.py`**: `is_supported_typehint` raises `ValueError` with that message when the type is `type(Unset)`. This covers `add_argument(type=Union[type(Unset), bool])`, since the Union's subtypes are checked in full mode.\n- **`jsonargparse/_signatures.py`**, `_add_signature_parameter`:\n  - The annotation is checked inside the existing try block, so the error is wrapped as `Unable to add parameter \"a1\" from \"<source>\": jsonargparse.Unset is only ...`.\n  - After the default is resolved (including `default_factory` results), a default that is `Unset` raises the same wrapped error.\n\n**Things for a reviewer**\n- Parameters whose names start with `_` and are not required are skipped before the default check, so an `Unset` default on such a parameter is silently skipped rather than rejected. I left that ordering alone.\n- Test results: `test_signatures.py` and `test_typehints.py` pass. The full suite stops at the first failure, so I reran with a filter. Two unrelated failures appeared: `test_argcomplete.py` (a missing output file from the shell-completion subprocess) and `test_paths.py::test_path_fsspec_zipfile` (`DID NOT RAISE`). Neither touches the code I changed, but I did not confirm they fail on the untouched repo.\n- I did not add tests, as instructed. The new error paths are not covered by any test I ran.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 26,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

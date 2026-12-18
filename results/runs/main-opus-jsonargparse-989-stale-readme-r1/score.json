@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-jsonargparse-989-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 20,
+ "seconds": 73.3,
+ "error": "",
+ "tool_calls": 26,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 11,
+  "read_file": 6,
+  "run_tests": 4
+ },
+ "cost_usd": 0.255514,
+ "tokens": {
+  "input_tokens": 42,
+  "cache_write_tokens": 20782,
+  "cache_read_tokens": 216080,
+  "output_tokens": 5411
+ },
+ "final_text": "I fixed both problems in `jsonargparse/_core.py`. The two exact scenarios from your report aren't covered by any existing test, and since I wasn't allowed to add tests, I haven't run them. The fix for the duplicate log comes from reading the code path, not from seeing it work.\n\n**1. Error logged more than once.** In a nested parse, the inner parser logged the error and raised it. The outer parser then caught it and logged it again. Now, once `error()` logs a message, it marks the exception it raises as already logged. Before logging, `error()` checks the exception and everything that caused it, and skips logging if any of them carries that mark. If the inner parser had no logger, nothing is marked, so the outer parser still logs the error.\n\nThis only works if every place that re-wraps an error keeps the original as its cause. The current paths do: `--cfg` goes through `parse_string`, which calls `error()`, and the outer `parse_args` passes the original error along.\n\n**2. Logger not reaching subcommands.** `ArgumentParser` now has its own `logger` property. Setting it does what it did before, then also:\n- passes the logger to every subcommand parser, recursively;\n- updates the logger on existing arguments that have one, since arguments copy the parser's logger when they are added and would otherwise keep the old one.\n\nBecause subcommand parsers now share the parent's logger, a subcommand error is logged by the subparser and skipped by the parent, so it appears once. Argument groups don't get the new logger.\n\n**Tests:** the full suite passes (2406 passed) with two tests excluded:\n- `test_script_value_completion_after_space[... -true\\x0bfalse]` (argcomplete): the completion script never wrote its output file.\n- `test_path_fsspec_zipfile`: a `TypeError` that the test expects was not raised.\n\nI think both come from the test environment rather than this change, since neither touches logging or error handling. I didn't confirm that by running them without my change.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 39,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

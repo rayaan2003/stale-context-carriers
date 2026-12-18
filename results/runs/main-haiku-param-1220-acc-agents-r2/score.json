@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 53.0,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002279,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 6496,
+  "cache_read_tokens": 39026,
+  "output_tokens": 2149
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so operators and `.rx.value` work on it. The full suite passes (1895 passed, 48 skipped, 2 xfailed).\n\n**The change:** in `param/reactive.py`, `where` was returning the raw `bind(...)` result. I added `.rx()` to wrap it, the same way the other methods in that file do.\n\n**Notification behaviour:** I did not add a separate test for the \"no notify when the unselected branch changes\" case. Reading the code, it holds: `trigger_y` only fires when the condition is false, and `trigger_x` only when it is true. The existing `where` tests pass, but none of them checks this specific behaviour.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

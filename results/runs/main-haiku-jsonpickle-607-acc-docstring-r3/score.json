@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-acc-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 20.6,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 3
+ },
+ "cost_usd": 0.002016,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 8347,
+  "cache_read_tokens": 19377,
+  "output_tokens": 1556
+ },
+ "final_text": "Compiled regex flags now survive the encode/decode round trip. The fix is in `jsonpickle/handlers.py`, in `RegexHandler`:\n\n- `flatten` also stores `obj.flags` as `flags` in the encoded data.\n- `restore` calls `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`.\n\nThe `data.get(\"flags\", 0)` default means payloads encoded before this change, which have no `flags` key, still decode as before.\n\nThe regex and pattern tests pass (18 passed, 1 skipped). I did not run the issue's example as a standalone script.\n\nThe full suite stops on one failure, `tests/sklearn_test.py::test_decision_tree`. It fails inside the numpy extension (`jsonpickle/ext/numpy.py`) with `could not assign tuple of length 0 to structure with 10 fields`, which is a structured-array restore problem. It doesn't touch the regex handler. I did not confirm it fails without my change, since I couldn't run the suite on the original code, but it looks like an existing numpy-version incompatibility.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

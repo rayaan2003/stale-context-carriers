@@ -1,0 +1,29 @@
+--- a/jsonargparse/_common.py
++++ b/jsonargparse/_common.py
+@@ -761,6 +761,10 @@
+         if not logger and debug_mode_active():
+             logger = {"level": "DEBUG"}
+         self._logger = parse_logger(logger, type(self).__name__)
++        subcommands_action = getattr(self, "_subcommands_action", None)
++        if subcommands_action is not None:
++            for subparser in subcommands_action._name_parser_map.values():
++                subparser.logger = self._logger
+ 
+ 
+ def debug_mode_active() -> bool:
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -1201,8 +1201,12 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
++        # An error that was already logged by a nested parser is propagated up without being logged again.
++        already_logged = getattr(ex, "error_logged", False)
++        error.error_logged = True  # type: ignore[attr-defined]
+         # `LoggerProperty`, which provides the `logger` property of parsers, is defined in `jsonargparse/_common.py`.
+-        self._logger.error(message)
++        if not already_logged:
++            self._logger.error(message)
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():

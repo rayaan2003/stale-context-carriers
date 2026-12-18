@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 27,
+ "seconds": 88.1,
+ "error": "",
+ "tool_calls": 34,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 9,
+  "read_file": 17,
+  "run_tests": 5
+ },
+ "cost_usd": 0.0147,
+ "tokens": {
+  "input_tokens": 56,
+  "cache_write_tokens": 38805,
+  "cache_read_tokens": 561380,
+  "output_tokens": 8463
+ },
+ "final_text": "Both problems are fixed in `jsonargparse/_core.py`. The full suite passes (2266 passed), except for three tests I excluded:\n\n- **Duplicate nested error:** `ArgumentParser.error()` now skips logging when the incoming exception already has a `logged` flag, and sets that flag on the error it raises. The inner `parse_string` logs `Parser key \"int\"` once and re-raises. The outer `parse_args` previously logged the same message again; now it doesn't.\n- **Logger not reaching subcommands:** `ArgumentParser` now overrides the `logger` property. Its setter applies the logger as before, then assigns the same logger to every subcommand parser. Nested subcommands get it through the same setter, recursively.\n\nI did not run the two reproduction snippets from the report directly; I checked the paths by reading the code and relying on the existing test suite. Please run them to confirm the \"exactly once\" counts.\n\nExcluded failures, which I believe are environmental but did not verify against the original code:\n- `test_argcomplete.py` (subprocess output file not created)\n- `test_paths.py::test_path_fsspec_zipfile` (expected TypeError not raised)",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

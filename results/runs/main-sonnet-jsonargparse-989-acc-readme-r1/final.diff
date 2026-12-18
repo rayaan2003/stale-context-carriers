@@ -1,0 +1,40 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -23,6 +23,7 @@
+     previous_config,
+ )
+ from ._common import (
++    LoggerProperty,
+     command_line_source,
+     config_schema_key,
+     debug_mode_active,
+@@ -320,6 +321,18 @@
+                 "--version", action="version", version="%(prog)s " + version, help="Print version and exit."
+             )
+ 
++    @property
++    def logger(self):
++        return self._logger
++
++    @logger.setter
++    def logger(self, logger):
++        LoggerProperty.logger.fset(self, logger)  # type: ignore[attr-defined]
++        for action in getattr(self, "_actions", []):
++            if isinstance(action, ActionSubCommands):
++                for subparser in set(action._name_parser_map.values()):
++                    subparser.logger = self._logger
++
+     ## Parsing methods ##
+ 
+     def _parse_known_args_internal(self, args=None, namespace=None, *, argcomplete: bool = False):
+@@ -1201,7 +1214,9 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        self._logger.error(message)
++        if not getattr(ex, "error_logged", False):
++            self._logger.error(message)
++        error.error_logged = True  # type: ignore[attr-defined]
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():

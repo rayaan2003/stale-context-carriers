@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 35.1,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 2,
+  "read_file": 5,
+  "run_tests": 3
+ },
+ "cost_usd": 0.078424,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 17036,
+  "cache_read_tokens": 74334,
+  "output_tokens": 2836
+ },
+ "final_text": "A `memoryview` now round-trips with its content, including when it is empty or nested in a container. I didn't run your example or a nested/empty case directly. The tests I ran don't exercise `memoryview` round-trips, and I didn't add any. The suite passes (459 passed, 4 skipped), except `tests/sklearn_test.py::test_decision_tree`, which I deselected.\n\nThat test fails the same way without my change. I checked by temporarily disabling the new `memoryview` branch in the pickler. The error comes from the numpy handler: `ValueError: could not assign tuple of length 0 to structure with 10 fields`.\n\n- **Tag:** `tags.MEMORYVIEW = \"py/memoryview\"` is added to `jsonpickle/tags.py` and to `RESERVED`.\n- **Encoding:** `jsonpickle/pickler.py` flattens a `memoryview` to `{tags.MEMORYVIEW: <payload>}`. The payload is built the same way as a `bytearray`'s, so it is base64 by default and base85 with `use_base85=True`.\n- **Decoding:** `jsonpickle/unpickler.py` has a new `_restore_memoryview` that decodes either form and returns a `memoryview`.\n\nThe payload comes from `obj.tobytes()`. A `memoryview` over a non-byte format, such as a multi-dimensional or typed view, comes back as a flat byte view rather than keeping its original format and shape.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

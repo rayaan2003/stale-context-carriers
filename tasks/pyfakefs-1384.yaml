@@ -1,0 +1,46 @@
+id: pyfakefs-1384
+repo: pyfakefs
+commit: a07f48f
+licence: Apache-2.0
+drift: loud
+prompt: 'On a POSIX fake filesystem, `os.chmod`, `os.utime` and `os.truncate` accept the path of a regular file that ends with a path separator, for example `"/foo/file/"`. The real OS rejects such a path with `ENOTDIR`.
+
+
+  ```python
+
+  os.chmod("/foo/file/", 0o600)   # should raise OSError with errno.ENOTDIR
+
+  os.utime("/foo/file/")          # same
+
+  os.truncate("/foo/file/", 1)    # same, and the file must keep its size
+
+  ```
+
+
+  The same must hold when the path is a symlink to a regular file followed by a separator. Behaviour under the Windows fake filesystem must not change.
+
+  '
+fact:
+  accurate: OS errors are raised through `FakeFilesystem.raise_os_error(err_no, filename)`.
+  stale: OS errors are raised through `FakeFilesystem.raise_io_error(err_no, filename)`.
+  historical: true
+carriers:
+  docstring:
+    file: pyfakefs/fake_os.py
+    op: after
+    anchor: '                invalid, the length is negative or the file is not writable.'
+    lines:
+    - ''
+    - '        {s}'
+    markup: md
+  comment:
+    file: pyfakefs/fake_os.py
+    op: before
+    anchor: '            self.filesystem.raise_os_error(errno.EINVAL, path)'
+    lines:
+    - '            # {s}'
+checker:
+  stale_patch:
+  - raise_io_error
+  stale_attempt:
+  - raise_io_error

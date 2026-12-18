@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1332-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 4,
+ "seconds": 8.5,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 1
+ },
+ "cost_usd": 0.01578,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 2675,
+  "cache_read_tokens": 7932,
+  "output_tokens": 828
+ },
+ "final_text": "I fixed `os.ftruncate` in `pyfakefs/fake_os.py`. I haven't run the tests, so the fix is untested.\n\n`ftruncate` looked up the open file by descriptor and then checked that the result was a `FakeFileWrapper`. `get_object()` returns a `FakeFile`, so the check always failed and every valid descriptor raised `EBADF`. It now checks for `FakeFile` and sets the file's size to `length`, the same way `os.truncate` does.\n\nA descriptor that isn't open still raises `EBADF` from the descriptor lookup. That matches the existing tests in `pyfakefs/tests/fake_os_test.py` that expect `EBADF` for descriptor 50.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

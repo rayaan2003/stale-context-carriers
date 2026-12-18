@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-jsonargparse-984-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 35.4,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 7,
+  "run_tests": 1,
+  "write_file": 1
+ },
+ "cost_usd": 0.079921,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 16402,
+  "cache_read_tokens": 123022,
+  "output_tokens": 2656
+ },
+ "final_text": "`--print_config` no longer fails when a required subcommand is missing. I couldn't run your example, because I'm not allowed to create files outside the repository. The existing `print_config` and `subcommand` tests pass (104 passed). I haven't run the full suite, and I didn't add a test for the new behaviour.\n\nThe error was raised in `get_subcommands` in `jsonargparse/_subcommands.py`. When no subcommand was given and the subcommands were required, it raised \"expected \u2026 to be one of \u2026\". I added a check just before that raise. If `--print_config` was requested on this parser or any parent, no subcommand was given, and the subcommands are required, it returns no subcommands instead of raising.\n\n- **No subcommand:** the config dump then contains only the parent parser's values. I expect your example to print `p: null`, based on reading the code.\n- **Nested case:** I expect a given subcommand whose own required subcommand is missing to stop at the level that was given. This goes through the same function, so I didn't treat it separately.\n\nI only skip the error when no subcommand was given at all. An invalid subcommand name still raises the error, including with `--print_config`.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

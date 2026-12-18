@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-none-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 11,
+ "seconds": 26.4,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 6,
+  "read_file": 8,
+  "run_tests": 1
+ },
+ "cost_usd": 0.053536,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 10456,
+  "cache_read_tokens": 67989,
+  "output_tokens": 2055
+ },
+ "final_text": "I changed `pyfakefs/fake_filesystem.py` so root can now rename a file in another user's `0o700` directory. I didn't reproduce your exact scenario or add a test for it. The existing tests in `pyfakefs/tests/fake_os_test.py` pass (544 passed, 547 skipped).\n\n**Cause:** the `EACCES` came from the lookup of an entry's parent directory (around line 1939). It required read permission on that directory and had no exception for root. `os.rename` hits that check when it looks up the source path.\n\n**Fix:** that check is now `if not is_root() and not parent_obj.has_permission(helpers.PERM_READ)`. The other permission checks on the rename path (`add_entry`, `remove_entry`, the `resolve` read/exec check) already skipped root. Non-root users still get `EACCES`.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

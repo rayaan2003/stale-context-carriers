@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1332-acc-comment-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 4,
+ "seconds": 10.6,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.012016,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 1424,
+  "cache_read_tokens": 7561,
+  "output_tokens": 768
+ },
+ "final_text": "`os.ftruncate(fd, length)` now sets the size of the open file in the fake filesystem. A descriptor that isn't open still raises `EBADF`. The existing truncate tests in `pyfakefs/tests/fake_os_test.py` pass (7 passed, 7 skipped). I didn't run the rest of the suite.\n\nThe cause was in `ftruncate` in `pyfakefs/fake_os.py`. `get_open_file(fd).get_object()` returns the underlying `FakeFile`, not a `FakeFileWrapper`. The old code checked for a wrapper, so that check failed for every valid descriptor and raised `EBADF`. I removed the check, so the method now sets `file_object.size = length` directly.\n\nInvalid descriptors are still rejected, because `get_open_file` raises `EBADF` itself.\n\nI didn't add a test for the valid-descriptor case.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

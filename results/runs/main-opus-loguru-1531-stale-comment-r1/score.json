@@ -1,0 +1,64 @@
+{
+ "run_id": "main-opus-loguru-1531-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 44.2,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.077568,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 6151,
+  "cache_read_tokens": 28342,
+  "output_tokens": 2054
+ },
+ "final_text": "Negative and NaN rotation sizes are now rejected when the sink is added, with a message starting `Invalid size while parsing rotation: '...'`. The existing rotation tests pass (168 passed, 5 skipped). I didn't run your four examples directly and didn't add tests for them.\n\n**Change (`loguru/_file_sink.py`, `_make_rotation_function`):** where a numeric rotation is turned into a size limit, the code now checks for a size that isn't zero or more and raises an error. It works out as follows:\n- **`-0.5` and `Decimal(\"-1\")`:** rejected because they are negative.\n- **`float(\"nan\")`:** rejected because any comparison with NaN is false.\n- **`Decimal` NaN:** checked separately with `is_nan()`, because comparing a Decimal NaN with `>=` raises `InvalidOperation` instead of returning false.\n- **`\"-1 MB\"`:** the size parser already reads it as -1,000,000 and passes that number through the same check, so it's rejected too.\n- **Zero and positive sizes:** behave as before.\n\n**Decision for you:** the error is a `TypeError`. An existing comment in that branch says unusable values of an accepted type should raise `TypeError`, so I followed it. Your request only specified the message, though, and `ValueError` would arguably fit better for a bad value. That would also match the other parsing errors, like `Invalid float value while parsing size`. If you or the tests expect `ValueError`, it's a one-word change.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 5,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

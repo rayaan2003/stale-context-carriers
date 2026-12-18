@@ -1,0 +1,54 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5445,18 +5445,39 @@
+         # class attribute of this class - if not, parameter is None.
+         parameter,owning_class = mcs.get_param_descriptor(attribute_name)
+ 
+-        if parameter and not isinstance(value,Parameter):
+-            if owning_class != mcs:
+-                parameter = copy.copy(parameter)
+-                parameter.owner = t.cast("t.Any", mcs)
+-                type.__setattr__(mcs, attribute_name, parameter)
+-            mcs.__dict__[attribute_name].__set__(None,value)
+-
+-        else:
+-            type.__setattr__(mcs,attribute_name,value)
+-
+-            if isinstance(value,Parameter):
+-                mcs.__param_inheritance(attribute_name,value)
++        try:
++            if parameter and not isinstance(value,Parameter):
++                if owning_class != mcs:
++                    parameter = copy.copy(parameter)
++                    parameter.owner = t.cast("t.Any", mcs)
++                    type.__setattr__(mcs, attribute_name, parameter)
++                mcs.__dict__[attribute_name].__set__(None,value)
++
++            else:
++                type.__setattr__(mcs,attribute_name,value)
++
++                if isinstance(value,Parameter):
++                    mcs.__param_inheritance(attribute_name,value)
++        finally:
++            # Cached params() dicts on this class and its subclasses may hold
++            # the previous Parameter object; drop them so they are rebuilt.
++            mcs.__clear_param_caches()
++
++    def __clear_param_caches(mcs):
++        """
++        Clear the cached params() dict of this class and all its subclasses.
++        """
++        stack = [mcs]
++        seen = set()
++        while stack:
++            klass = stack.pop()
++            if klass in seen:
++                continue
++            seen.add(klass)
++            private = klass.__dict__.get('_param__private')
++            if private is not None and getattr(private, 'params', None):
++                private.params.clear()
++            stack.extend(type.__subclasses__(klass))
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

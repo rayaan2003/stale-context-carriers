@@ -1,0 +1,64 @@
+{
+ "run_id": "main-haiku-param-1220-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 10,
+ "seconds": 49.5,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002406,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 6377,
+  "cache_read_tokens": 45046,
+  "output_tokens": 2314
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so it supports operators and `.rx.value`, and it updates when the condition changes.\n\n**The change:** in `param/reactive.py`, `where` built its result with `bind(...)`, which returns a plain callable rather than an `rx`. I added the `.rx()` wrap that other methods like `.bool()` and `.and_()` already use. The existing trigger logic already meets the watcher requirement: the `x` trigger only fires while the condition is true and the `y` trigger only while it is false, so changing the unselected branch doesn't notify anyone.\n\n**Verification:** the existing `where` tests pass (7), and the full suite passes (1895 passed, 48 skipped, 2 xfailed). I did not add a test for the issue's exact examples (`isinstance(...)`, `'Mode: ' + ... + '!'`) or the unselected-branch no-notify case. The repo's existing tests cover the basic `where` behaviour, so please confirm those cases if you want them pinned.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 4,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

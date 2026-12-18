@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-1705-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 11,
+ "seconds": 18.0,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 5
+ },
+ "cost_usd": 0.002236,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 5833,
+  "cache_read_tokens": 41488,
+  "output_tokens": 2177
+ },
+ "final_text": "A bare `id` on a heading no longer crashes `toc`. It is now treated as no id, so a slug is generated for it.\n\n**Cause:** `attr_list` stores a valueless `{id}` as `elem.set('id', None)`. `toc` checked `\"id\" in el.attrib`, which is true for that key, so it skipped slug generation. The `None` value then reached `unescape()` and raised the `TypeError`.\n\n**Change** (`markdown/extensions/toc.py`, only file touched):\n- In `run()`, the collection of used ids now skips `None` values.\n- The slug-generation check is now `el.attrib.get(\"id\") is None`, so a `None` id gets a generated slug. Real ids such as `{#custom}` are still kept.\n\n**Verification:** the toc and attr_list tests pass (67 in `test_toc.py`, 125 across the extension tests with the `attr or toc` filter). I did not run the exact `\"#d {id}\"` example, since I had no way to execute Python directly. Tracing the code, it should produce `<h1 id=\"d\">d</h1>`.\n\n**Note for review:** a full `run_tests` run stops on an existing pytest collection warning in `tests/test_syntax/extensions/test_md_in_html.py` (the `TestSuite` class has an `__init__`). That is unrelated to this change, and I did not run the full suite.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

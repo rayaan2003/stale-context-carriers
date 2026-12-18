@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1504-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 9.0,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1
+ },
+ "cost_usd": 0.019319,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 3778,
+  "cache_read_tokens": 6233,
+  "output_tokens": 923
+ },
+ "final_text": "`parse_duration` in `loguru/_string_parsers.py` now raises `ValueError` instead of `OverflowError` when the duration is too large for a `timedelta`. The message is `Duration out of range while parsing duration: '<duration>'`. I haven't run the tests or the examples from your report.\n\nBoth `rotation` and `retention` call `parse_duration` (in `loguru/_file_sink.py`), so one change covers both. The `OverflowError` for `\"1e309s\"` and `\"1e14s\"` came from the final `datetime.timedelta(seconds=...)` call. I wrapped that call so the `OverflowError` becomes the `ValueError`.\n\nThe message uses the duration string after leading and trailing whitespace is stripped. If someone passes `\" 1e20s \"`, the quoted string will be `'1e20s'`, not the original with spaces.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

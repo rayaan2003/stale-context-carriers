@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 21,
+ "seconds": 57.2,
+ "error": "",
+ "tool_calls": 31,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 7,
+  "read_file": 16,
+  "run_tests": 3
+ },
+ "cost_usd": 0.013307,
+ "tokens": {
+  "input_tokens": 44,
+  "cache_write_tokens": 32798,
+  "cache_read_tokens": 443152,
+  "output_tokens": 9542
+ },
+ "final_text": "Both problems are fixed in `jsonargparse/_core.py`. The logging-related and subcommand tests pass (112 selected). I could not run the two reproduction snippets directly, so I checked them by tracing the code paths.\n\n- **Double logging:** `error()` now marks the exception it creates as `already_logged`. When that same exception comes back through `parse_args` and reaches `error()` again, it is re-raised without logging. The `Parser key \"int\"` error is therefore logged once.\n- **Logger propagation:** `ArgumentParser` now overrides the `logger` property. Its setter applies the logger as before, then passes the resolved logger object to every registered subcommand parser. Subcommand errors are covered by the same `already_logged` guard, so they are logged once as well.\n\nTwo test failures appeared in the full run, both unrelated to this change. `test_script_value_completion_after_space` is an argcomplete shell-script harness that could not find its output file. `test_path_fsspec_zipfile` did not raise where expected. I excluded the argcomplete and completion tests from the broader run, so only the logging and subcommand subset was run in that form.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

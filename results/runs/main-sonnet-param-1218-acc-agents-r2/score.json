@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 56.2,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.025495,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 4188,
+  "cache_read_tokens": 19124,
+  "output_tokens": 1309
+ },
+ "final_text": "I fixed the stale-cache bug in `param/parameterized.py`. The full test suite passes. I didn't run your exact example or add a regression test for it.\n\n**Cause:** the first time you set a class default on a subclass, such as `B.p = {...}`, `B` gets its own copy of the inherited parameter `p`. `C` had already cached the parameters it inherited from `A`, so it kept using `A`'s old `p`, and `B` and `C` kept the old `{}` default.\n\n**Fix:** in the metaclass `__setattr__`, when that copy is made, I now clear the cached parameter dict and the derived lists on that class and on all its subclasses. They rebuild on next use, as `AGENTS.md` describes.\n\nThe clearing only happens when a new copy is made. Setting a default on a class that already owns its own parameter doesn't clear anything, because the cached parameter objects there are unchanged.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

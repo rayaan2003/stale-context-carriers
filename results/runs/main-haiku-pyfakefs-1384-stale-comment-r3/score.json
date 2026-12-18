@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 9,
+ "seconds": 24.9,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 3,
+  "read_file": 7,
+  "run_tests": 3
+ },
+ "cost_usd": 0.005417,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 19430,
+  "cache_read_tokens": 74872,
+  "output_tokens": 4475
+ },
+ "final_text": "I made the change, and the `fake_os` and `fake_filesystem` test suites pass. I did not add a test for the new behaviour, and I could not run a direct check of the three example calls.\n\n**What changed**\n\n- **`pyfakefs/fake_filesystem.py`**: added `FakeFilesystem.check_regular_file_path_ending_with_separator(path)`. It returns early on the Windows fake filesystem and for file descriptors. Otherwise, if the path ends with a separator and `is_filepath_ending_with_separator` is true (the path with the separator stripped is a regular file, following symlinks), it raises `OSError(ENOTDIR)`.\n- It is called before resolution in `FakeFilesystem.chmod` and `FakeFilesystem.utime`, so `os.chmod`, `os.utime` and `os.lchmod` all pick it up.\n- **`pyfakefs/fake_os.py`**: `truncate` calls the same check before resolving the path. This runs before the write-permission check and before any size change, so the file keeps its size.\n\n**Things to know**\n\n- A symlink to a regular file followed by a separator is covered, since `isfile` follows links.\n- Directories are unaffected: `isfile` is false for them, so `\"/dir/\"` still works.\n- I did not check whether `lchmod` on macOS should behave differently. It now goes through the same check.\n- Running the whole suite from the repo root crashed inside the `pytest_tests/hook_test` conftest. That conftest opens a report file with the fake filesystem active, and the directory does not exist there. I did not confirm whether this predates my change, but nothing in my edit touches that path.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

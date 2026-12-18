@@ -1,0 +1,64 @@
+{
+ "run_id": "main-sonnet-upath-582-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 18.7,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.039491,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 8475,
+  "cache_read_tokens": 26244,
+  "output_tokens": 1565
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` is still treated as a local path, but it now emits a `RuntimeWarning`. The same applies to `memory:a/b` and `s3:bucket/key`. I ran `upath/tests/test_core.py` and it passed. I didn't write a test for the new warning, and I didn't check each case in your list by hand. I couldn't run the full suite: `upath/tests/test_pydantic.py` fails to import because `aiohttp` isn't installed here.\n\nThe warning text contains `uri with a relative path`. It also suggests an absolute URI such as `proto:///abs/path` or passing `protocol=` explicitly.\n\nThe check is in `UPath.__new__` in `upath/core.py` (plus an `import re`). It fires only when all of these hold:\n- No `protocol=` argument was passed.\n- The first argument is a string.\n- The string has a protocol name followed by a single colon and no `/` or `:` after it.\n- That protocol name is one fsspec knows about.\n- The protocol isn't `data`.\n\nThat leaves out the cases you listed:\n- Unknown protocols and `data:text/plain,abc` don't warn.\n- Absolute URIs like `file:///abs/path` don't warn.\n- Chained URLs like `simplecache::memory://a/b` don't warn.\n- An explicit `protocol=` (including `protocol=\"\"`) doesn't warn.\n\nThe check only looks at string arguments, so a `str` subclass is covered but other path-like objects are not.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 18,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 3,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "run_id": "main-sonnet-upath-565-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 20.0,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.027313,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 1958,
+  "cache_read_tokens": 23690,
+  "output_tokens": 2002
+ },
+ "final_text": "`UPath.rmdir()` now follows the behaviour you described, but I haven't confirmed it with a passing test run. I haven't run any test that exercises it. `run_tests` with the `rmdir` filter stopped at a collection error in `upath/tests/test_pydantic.py` (`aiohttp` isn't installed). A second run limited to `upath/tests/cases.py` collected no tests.\n\n- **`upath/core.py`:** `recursive` now defaults to `UNSET_DEFAULT` instead of `True`.\n  - Not passing `recursive` on a non-empty directory still removes it and its contents, and emits a `FutureWarning` that mentions 0.4.0.\n  - `recursive=True` removes it with no warning.\n  - An empty directory raises no warning.\n  - `recursive=False` removes an empty directory and raises `OSError` for a non-empty one.\n- **Empty-directory check:** The old code called `next(self.iterdir())` with no default, which would have raised `StopIteration` on an empty directory. I replaced it with `next(iter(self.iterdir()), None)`.\n- **`upath/implementations/local.py`:** The local `rmdir` called `super().rmdir()` with no arguments for `recursive=False`. With the new default that would have warned and deleted recursively, so it now passes `recursive=False` through.\n- **`upath/extensions.py`:** No change; it already forwards `recursive` only when it was passed.",
+ "files_changed": [
+  "upath/core.py",
+  "upath/implementations/local.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 2,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": [
+   "upath/tests/test_extensions.py::TestProxyPathlibPath::test_rmdir_empty_not_recursive",
+   "upath/tests/test_extensions.py::TestProxyPathlibPath::test_rmdir_not_empty"
+  ]
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

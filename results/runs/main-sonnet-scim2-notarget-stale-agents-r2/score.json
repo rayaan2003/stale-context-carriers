@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-scim2-notarget-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 26.4,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 3
+ },
+ "cost_usd": 0.034523,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 7632,
+  "cache_read_tokens": 28453,
+  "output_tokens": 1257
+ },
+ "final_text": "A PATCH `add` whose path filter matches nothing now raises `NoTargetException` and leaves the resource unchanged, the same as `replace`.\n\n**Change:** in `_set_selected` (`scim2_models/path/access.py`), I removed the `if is_add: return False` branch that silently ignored an empty selection. A user with no emails goes down the same path, because an unassigned attribute also gives an empty selection. I also updated the `Path.set` docstring in `scim2_models/path/path.py` to say it raises whenever a selection matches nothing. I didn't run your exact example, and no test covers the unassigned-emails case.\n\n**Tests:** 1,611 tests pass, but one fails. `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` asserts the old behaviour, that `Path.set(..., is_add=True)` returns `False` for an empty selection. It now gets the exception instead. I left it alone because I'm not allowed to edit tests. It needs updating to expect `NoTargetException`.\n\nA plain `pytest` run also fails at collection because `sqlalchemy` isn't installed, so I ran `tests/` only.\n\n**Non-strict mode:** `Path.set(..., strict=False)` still swallows the exception and returns `False`, as before.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

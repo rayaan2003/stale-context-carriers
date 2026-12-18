@@ -1,0 +1,63 @@
+{
+ "run_id": "main-sonnet-scim2-cursor-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 10.2,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 1
+ },
+ "cost_usd": 0.021,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 4712,
+  "cache_read_tokens": 10254,
+  "output_tokens": 817
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor`. It uses the same `InvalidCursorException` as a cursor with disallowed characters. I haven't run the tests or your example.\n\nThe fix is in `scim2_models/messages/list_response.py`. In `validate_cursor_chars`, I changed the regex from `[A-Za-z0-9\\-._~]*` to `[A-Za-z0-9\\-._~]+`, so an empty string no longer matches. I also updated the docstring to say the cursor must be non-empty.\n\nA missing cursor (`None`) is still valid. Only an explicit empty string is rejected. The exception's default message says a cursor \"SHOULD be empty to request the first page\". That refers to the cursor a client sends in a request, so it still applies. This change only affects cursors in a response.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 2,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

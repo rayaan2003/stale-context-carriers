@@ -1,0 +1,61 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -26,6 +26,21 @@
+ 
+ # Matches data URIs
+ _DATA_URI_RE = re.compile(r"^data:[^,]*,")
++
++
++# Matches a protocol prefix followed by a relative (rootless) path
++_RELATIVE_URI_RE = re.compile(r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![/:])")
++
++
++def _is_relative_uri_of_known_protocol(pth: str) -> str | None:
++    """return the protocol if pth looks like `<known-protocol>:relative/path`"""
++    if _PROTOCOL_RE.match(pth) or _DATA_URI_RE.match(pth):
++        return None
++    if m := _RELATIVE_URI_RE.match(pth):
++        proto = m.group("protocol")
++        if proto in _fsspec_registry_map:
++            return proto
++    return None
+ 
+ 
+ def _match_protocol(pth: str) -> str:
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -464,6 +464,34 @@
+             if "incompatible with" in str(e):
+                 raise _IncompatibleProtocolError(str(e)) from e
+             raise
++
++        # warn about `<known-protocol>:relative/path` uris
++        if protocol is None and not pth_protocol and args:
++            from upath._protocol import _is_relative_uri_of_known_protocol
++
++            arg0 = args[0]
++            if isinstance(arg0, str):
++                arg0_str: str | None = arg0
++            elif isinstance(arg0, PurePath):
++                arg0_str = None
++            elif hasattr(arg0, "__vfspath__"):
++                arg0_str = arg0.__vfspath__()
++            elif hasattr(arg0, "__fspath__"):
++                arg0_str = arg0.__fspath__()
++            else:
++                arg0_str = None
++            if isinstance(arg0_str, str):
++                rel_proto = _is_relative_uri_of_known_protocol(arg0_str)
++                if rel_proto:
++                    warnings.warn(
++                        f"{cls.__name__}({arg0_str!r}) looks like a {rel_proto!r}"
++                        " uri with a relative path, which is not supported."
++                        " It is interpreted as a local path. Use an absolute uri"
++                        f" (e.g. '{rel_proto}:///...') or pass `protocol=`"
++                        " explicitly to silence this warning.",
++                        UserWarning,
++                        stacklevel=2,
++                    )
+ 
+         # subclasses should default to their own protocol
+         if protocol is None and cls is not UPath:

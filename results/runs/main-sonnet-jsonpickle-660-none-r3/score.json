@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonpickle-660-none-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 15.8,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.020991,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 4403,
+  "cache_read_tokens": 15792,
+  "output_tokens": 838
+ },
+ "final_text": "I added `py/b64` and `py/b85` to the `RESERVED` tag set in `jsonpickle/tags.py`. The pickler already escapes keys in that set, so these two now take the same path as `py/bytes`. The existing test suite passes. I did not run your example or add a test for this case.\n\n- **`keys=True`:** a dict with `py/b64` or `py/b85` as a key should now come back as a dict, not bytes.\n- **`keys=False`:** those keys should now be dropped like any other tag, so your example gives `{\"normal\": 1}`.\n\nOne thing to be aware of: `RESERVED` is also used when restoring objects with `ignorereserved`, so these two tags are now skipped there as well.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

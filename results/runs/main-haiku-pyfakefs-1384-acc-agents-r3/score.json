@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 11,
+ "seconds": 32.6,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 7,
+  "run_tests": 6
+ },
+ "cost_usd": 0.008735,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 34176,
+  "cache_read_tokens": 174506,
+  "output_tokens": 5431
+ },
+ "final_text": "I made the fix, but I could not fully verify the new behaviour. Nothing I ran exercises the new ENOTDIR path directly.\n\n**Change**\n\n- `pyfakefs/fake_filesystem.py`: added `FakeFilesystem.raise_if_regular_file_with_trailing_sep(path, file_object)`. On POSIX only, it raises `ENOTDIR` when the resolved object is a regular file and the path ends with a separator. Windows is untouched.\n- It is called right after resolution in `FakeFilesystem.chmod` and `FakeFilesystem.utime`.\n- `pyfakefs/fake_os.py`: `truncate` calls it after `resolve`, before the permission check and before `file_object.size` is set. That keeps the file's size unchanged on error.\n\nSymlinks work through the same path, because `resolve` follows the link to the regular file before the check runs. With `follow_symlinks=False`, the link object itself is not a regular file, so the check does not fire.\n\n**Testing**\n\n- `fake_os_test.py` (574 passed), `fake_filesystem_test.py` (303 passed) and the other modules under `pyfakefs/tests` pass.\n- Full-suite runs crash or error for reasons outside this change. The repo's `pytest_tests/hook_test/conftest.py` writes through the fake filesystem and hits a missing `/work/...` directory. `fake_filesystem_unittest_test.py::TestClassSetup` errors because pytest's fd capture goes through the fake `os.dup2`. Neither path touches chmod, utime or truncate. I did not check these against the original code.\n- I did not add a test for the new behaviour, as the instructions forbid adding test files. Before merging, a quick check of `os.chmod(\"/foo/file/\", \u2026)`, `os.utime`, `os.truncate`, and the symlink variant would confirm it.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

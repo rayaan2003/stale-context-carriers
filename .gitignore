@@ -1,0 +1,17 @@
+.venv/
+envs/
+repos/
+variants/
+scratch/
+results-dryrun/
+logs/
+tasks/candidates/
+research-overview.html
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+paper/main.aux
+paper/main.log
+phase1-literature-review.md
+phase2-study-design.md

@@ -1,0 +1,78 @@
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -12,6 +12,7 @@
+ from ._common import (
+     LoggerProperty,
+     get_generic_origin,
++    Unset,
+     get_unaliased_type,
+     is_final_class,
+     is_subclass,
+@@ -45,6 +46,7 @@
+     Untyped,
+     callable_instances,
+     get_subclass_names,
++    has_unset_typehint,
+     is_list_pathlike,
+     is_optional,
+     is_subclass_container_typehint,
+@@ -55,6 +57,7 @@
+     sort_unions_in_typehint,
+     strip_required_typehint,
+     type_to_str,
++    unset_not_supported_msg,
+ )
+ from ._util import (
+     NoneType,
+@@ -497,6 +500,8 @@
+             return
+         if is_factory_class(default):
+             default = param.parent.__dataclass_fields__[name].default_factory()
++        if default is Unset or has_unset_typehint(annotation):
++            raise ValueError(f'Unable to add parameter "{name}" from "{src}": {unset_not_supported_msg}')
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -59,6 +59,7 @@
+ )
+ from ._common import (
+     ImportDenied,
++    Unset,
+     check_import_path,
+     command_line_source,
+     config_schema_key,
+@@ -269,6 +270,23 @@
+ not_required_types = {NotRequired}
+ _capture_typing_extension_shadows("NotRequired", root_types, not_required_types)
+ 
++unset_not_supported_msg = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default."
++)
++
++
++def has_unset_typehint(typehint, _depth: int = 0) -> bool:
++    """Whether jsonargparse.Unset is used as a type, or within the arguments of a type."""
++    if typehint is type(Unset):
++        return True
++    if _depth > 50 or not isinstance(typehint, abc.Hashable):
++        return False
++    args = getattr(typehint, "__args__", None)
++    if not isinstance(args, tuple):
++        return False
++    return any(has_unset_typehint(a, _depth + 1) for a in args if not isinstance(a, (str, int)))
++
+ required_types = {Required}
+ _capture_typing_extension_shadows("Required", root_types, required_types)
+ not_required_required_types = not_required_types.union(required_types)
+@@ -476,6 +494,8 @@
+ 
+         if is_subclass(typehint, Namespace):
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++        if typehint is type(Unset):
++            raise ValueError(unset_not_supported_msg)
+ 
+         supported = (
+             typehint in root_types

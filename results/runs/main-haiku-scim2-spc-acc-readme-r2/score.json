@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 19.4,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 4,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001801,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 4607,
+  "cache_read_tokens": 38657,
+  "output_tokens": 1674
+ },
+ "final_text": "`ListResponse` validation now honours the service provider configuration of a `ScimProvider`, whether it is passed with `scim_provider=` or set as an ambient `with provider:` block. The cursor-only last page validates in all three forms from your example. I didn't run those three calls directly; the change is covered by the `tests/` suite, which passes (2090 passed, 3 skipped).\n\nThe change is in `scim2_models/messages/list_response.py`. The cursor check read only `info.context[\"scim_spc\"]`. It now calls `_spc(info)` from `scim2_models/provider.py`, the same helper the other validators use. That helper prefers an explicit `scim_spc=` and falls back to the provider's `config`, so the explicit argument still wins.\n\nI ran the tests with `tests/` only. Running the full suite fails at collection of `doc/`, because `sqlalchemy` isn't installed in this environment. That failure is unrelated to this change.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

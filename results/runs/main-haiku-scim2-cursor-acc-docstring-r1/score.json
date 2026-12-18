@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-cursor-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 16.7,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001818,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 7180,
+  "cache_read_tokens": 29252,
+  "output_tokens": 1253
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor` with the same `InvalidCursorException` it uses for disallowed characters.\n\nThe change is in `scim2_models/messages/list_response.py`: the cursor regex went from `*` to `+`, and the docstring now explains why empty is rejected. The `tests/` suite passes (1999 passed, 3 skipped). The full run also collects `doc/`, which fails on a missing `sqlalchemy` module in this environment; that is unrelated to this change.\n\nI left `SearchRequest.cursor` alone. It uses the same regex, but an empty cursor on a request is how a client asks for the first page, so rejecting it there would be wrong. Say if you want that behaviour changed too.\n\nI did not add a regression test for the empty-cursor case, since you asked not to add test files.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

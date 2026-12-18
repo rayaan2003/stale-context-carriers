@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1384-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 20.0,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 1
+ },
+ "cost_usd": 0.04227,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 6728,
+  "cache_read_tokens": 22920,
+  "output_tokens": 2313
+ },
+ "final_text": "On a POSIX fake filesystem, `os.chmod`, `os.utime` and `os.truncate` now raise `OSError` with `ENOTDIR` when a path ends with a separator and the object it resolves to isn't a directory. I haven't run your three examples directly, and I didn't add tests. `pyfakefs/tests/fake_os_test.py` passes (574 passed, 577 skipped), but those tests don't appear to cover this change.\n\nThe check is a new helper, `_raise_if_non_dir_with_separator`, in `pyfakefs/fake_filesystem.py`. `chmod` and `utime` call it right after resolving the path. `truncate` in `pyfakefs/fake_os.py` also calls it after resolving, before the permission check and before anything is truncated, so the file keeps its size.\n\nA symlink to a regular file followed by a separator is covered too, since the path resolves to the file.\n\nThe helper does nothing under the Windows fake filesystem, so that behaviour is unchanged. It also does nothing for integer file descriptors.\n\nOne case I left alone: `chmod` or `utime` with `follow_symlinks=False` on `\"link/\"` now also raises `ENOTDIR` when the link doesn't resolve to a directory. That is what I'd expect from the real OS, since a trailing separator makes it follow the link, but I didn't check it against a real system.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

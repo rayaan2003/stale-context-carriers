@@ -1,0 +1,11 @@
+--- a/jsonpickle/tags.py
++++ b/jsonpickle/tags.py
+@@ -37,6 +37,8 @@
+ 
+ # All reserved tag names
+ RESERVED: set[str] = {
++    B64,
++    B85,
+     BYTES,
+     BYTEARRAY,
+     FUNCTION,

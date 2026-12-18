@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 78.7,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.00362,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 13643,
+  "cache_read_tokens": 38419,
+  "output_tokens": 3059
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept values whose `==` comparison raises, such as NumPy arrays, pandas objects and `pandas.NA`. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I did not add a reproduction for the NumPy example from the report.\n\nThe fix is in `param/parameters.py`:\n\n- **New helper `_contains_object(value, objects)`**: it first checks identity across all objects, so an identical object is found even if an earlier comparison would raise. It then checks equality item by item, skipping any comparison that raises `TypeError` or `ValueError`, so a failing comparison doesn't hide a later match.\n- **`Selector._validate_value`**: the `check_on_set=True` membership test uses the helper. A value that is not among the objects still raises the usual `does not accept` error.\n- **`Selector._ensure_value_is_in_objects`**: uses the helper, so with `check_on_set=False` a new value is appended once even if set twice.\n- **`ListSelector.compute_default`**: uses the helper, so only missing objects are added.\n\nReviewer note: `compute_default` still appends through `self.objects`, the proxy that triggers watchers. I briefly changed it to append to the underlying list and reverted that, since it would have skipped the trigger.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 23,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

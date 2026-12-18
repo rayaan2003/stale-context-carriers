@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1220-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 20.9,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.025805,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 4802,
+  "cache_read_tokens": 19809,
+  "output_tokens": 1179
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object instead of a plain bound function. The change is one line in `param/reactive.py`: the `bind(ternary, ...)` result is now wrapped with `.rx()`, the same way `when` already does it. That should make `isinstance(..., rx)`, operators like `'Mode: ' + cond.rx.where('on', 'off') + '!'`, and `.rx.value` work.\n\nI only ran the existing tests with \"where\" in their names, and all 7 passed. I didn't run your two example snippets, and I didn't run the full suite.\n\nI didn't change the notification logic. It already uses a trigger that fires on a change to `x` only when the condition is true, and on a change to `y` only when it's false. So a change to `y` with the condition true shouldn't notify watchers. I didn't write a test for that case, so it's worth a quick check.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

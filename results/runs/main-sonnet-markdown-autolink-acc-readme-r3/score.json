@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-markdown-autolink-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 14.3,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "list_dir": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.015555,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 867,
+  "cache_read_tokens": 33292,
+  "output_tokens": 1003
+ },
+ "final_text": "Automatic links now work for any URL scheme of the form letter, then letters, digits, `+`, `.` or `-`, then `://`. So `<ssh://example.org>`, `<git+ssh://git@example.org/repo.git>` and `<x.y-z://example.org>` become links. I didn't run those examples directly.\n\nThe change is one regex, `AUTOLINK_RE` in `markdown/inlinepatterns.py`. It was previously limited to `http`, `https`, `ftp` and `ftps`. The new pattern is `<([A-Za-z][A-Za-z0-9+.\\-]*://[^<>]*)>`. Scheme matching is still case-insensitive, and the part after `://` is unchanged.\n\nThe email auto-link pattern is untouched. `<foo:bar>` has no `://`, so it still isn't matched.\n\nTest results:\n- **Inline syntax tests:** `tests/test_syntax/inline` passes (116 tests).\n- **Full suite:** it stops at a collection error in `tests/test_syntax/extensions/test_md_in_html.py`, a pytest warning about a `TestSuite` class with an `__init__`. That error comes from the collection step, not from this regex. I didn't run the rest of the suite past it.\n- **New tests:** I didn't add any, since I was told not to edit test files.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

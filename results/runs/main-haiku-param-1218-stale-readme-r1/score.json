@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1218-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 11,
+ "seconds": 60.2,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 8,
+  "run_tests": 1
+ },
+ "cost_usd": 0.005586,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 17690,
+  "cache_read_tokens": 86902,
+  "output_tokens": 5006
+ },
+ "final_text": "I changed `param/parameterized.py` so that assigning a class attribute on a Parameterized class clears the cached parameter lookups on that class and all of its subclasses.\n\n**Cause:** `_cls_parameters` caches each class's parameter dict. `C` and `B` had cached `A`'s `p` object. Assigning `B.p = {...}` only updated `B`'s own copy, so `C`'s cache kept pointing at the old `A` parameter.\n\n**Change:** `ParameterMetaclass.__setattr__` now calls a new helper, `__invalidate_param_caches`, after every class attribute set. The helper walks the class and its subclasses (via `__subclasses__()`) and resets `params`, `params_to_deepcopy`, `params_to_ref` and `params_with_default_factory` on each. The next access recomputes them from the class hierarchy.\n\n**Verification:** The full suite passes (2071 passed, 51 skipped, 2 xfailed). I didn't run your exact reproduction script, because I only have pytest available and was told not to add test files. The reasoning above predicts the expected results (`B().p == {'x': 1}`, `C().p == {'x': 1}`, `D().p == {'own': 1}`, `A().p == {}`), but please run the snippet to confirm.\n\n**For review:** The invalidation runs on every class attribute assignment, not just parameter ones. It is cheap for normal class sizes, but it does walk the full subclass tree each time.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 26,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

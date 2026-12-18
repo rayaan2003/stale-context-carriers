@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 20.0,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.002232,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 10638,
+  "cache_read_tokens": 15339,
+  "output_tokens": 1496
+ },
+ "final_text": "Compiled regex flags now survive a jsonpickle round trip. I changed `RegexHandler` in `jsonpickle/handlers.py`:\n\n- `flatten` now also stores `obj.flags` as `data[\"flags\"]`.\n- `restore` calls `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`. The `.get` default means payloads written before this change still decode, just without flags, as before.\n\nI couldn't run the reproduction script directly, since I only have pytest. The regex and pattern-related tests all pass.\n\nThe full suite stops at one failure: `tests/sklearn_test.py::test_decision_tree`. It fails with `ValueError: could not assign tuple of length 0 to structure with 10 fields`, raised in the numpy extension's restore path (`jsonpickle/ext/numpy.py`). My change doesn't touch that code, and the traceback shows no regex involvement. It looks like an environment or NumPy-version incompatibility, but I didn't confirm it predates my change. The run also stopped at that failure, so tests after it didn't run.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

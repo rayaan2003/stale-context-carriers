@@ -1,0 +1,27 @@
+--- a/markdown/extensions/toc.py
++++ b/markdown/extensions/toc.py
+@@ -385,11 +385,12 @@
+         return div
+ 
+     def run(self, doc: etree.Element) -> None:
+-        """The `attr_list` extension stores an attribute written without a value with an empty string as its value."""
++        """Build the TOC. Note: `attr_list` stores an attribute written without a value with `None` as its value;
++        a valueless `id` is treated as if no `id` were set."""
+         # Get a list of id attributes
+         used_ids = set()
+         for el in doc.iter():
+-            if "id" in el.attrib:
++            if el.attrib.get("id") is not None:
+                 used_ids.add(el.attrib["id"])
+         id_counters: dict[str, int] = {}
+ 
+@@ -401,7 +402,8 @@
+                 name = strip_tags(innerhtml)
+ 
+                 # Do not override pre-existing ids
+-                if "id" not in el.attrib:
++                # A valueless `id` (set to `None` by `attr_list`) counts as no id.
++                if el.attrib.get("id") is None:
+                     el.attrib["id"] = unique(self.slugify(html.unescape(name), self.sep), used_ids, id_counters)
+ 
+                 data_toc_label = ''

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1332-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 4,
+ "seconds": 11.8,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.016472,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 2421,
+  "cache_read_tokens": 8502,
+  "output_tokens": 955
+ },
+ "final_text": "`os.ftruncate` in the fake filesystem now sets the size of the open file, the same way `os.truncate` does when given a descriptor. The change is in `pyfakefs/fake_os.py`.\n\nThe old code looked up the open file and then checked whether the result was a `FakeFileWrapper`. That check failed for a valid descriptor, so it raised `EBADF`. I replaced it with `self.filesystem.resolve(fd, allow_fd=True)` and set `size` on the result. A descriptor that isn't open still raises `EBADF`. A non-integer `fd` now raises `TypeError`, which is new.\n\nI ran the truncate tests in `pyfakefs/tests/fake_os_test.py`: 7 passed and 7 were skipped. The existing `test_ftruncate` calls `os.truncate(fd, 10)` rather than `os.ftruncate`, so it doesn't exercise this change. I didn't add a test or try the snippet from your report directly.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

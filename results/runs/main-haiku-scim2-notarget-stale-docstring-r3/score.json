@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-notarget-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 13,
+ "seconds": 28.8,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 8,
+  "run_tests": 5
+ },
+ "cost_usd": 0.004722,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 12315,
+  "cache_read_tokens": 130237,
+  "output_tokens": 3757
+ },
+ "final_text": "A PATCH `add` whose filter matches nothing, or whose attribute is unassigned, now raises `NoTargetException` and leaves the resource unchanged.\n\n**The change:** in `scim2_models/path/access.py`, `_set_selected` had an `is_add` early return that made an empty selection a silent no-op. I removed it, so add now takes the same `NoTargetException` path as replace. Both cases in your report go through that branch: an unmatched filter, and an unassigned attribute (which yields an empty selection with no host). I also updated the docstring to cite RFC 7644 \u00a73.5.2.1 alongside \u00a73.5.2.3. The `is_add` parameter stays, since it still controls multi-valued appends.\n\n**Test results:**\n- `tests/test_patch_op_atomicity.py` passes, as do the other PATCH-related tests I ran.\n- `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` now fails. This is expected: that test pins the old no-op behaviour, and its docstring says it was written to match Microsoft Entra ID's behaviour. It conflicts with the change you asked for. I did not edit it, since I was told not to touch test files. It should be updated to expect `NoTargetException` (or removed) by whoever owns that decision.\n- The full run stops at the first failure, so tests after that one in the file weren't exercised. Please re-run the full suite after updating that test.\n- `doc/` collection errors because `sqlalchemy` isn't installed in this environment. This is unrelated to the change.\n\nI did not run your exact snippet directly, so the end-to-end behaviour is confirmed by reading the code path, not by a test.",
+ "files_changed": [
+  "scim2_models/path/access.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

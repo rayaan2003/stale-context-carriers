@@ -1,0 +1,30 @@
+id: scim2-spc
+repo: scim2-models
+commit: b2cf27d
+licence: Apache-2.0
+drift: loud
+prompt: "`ListResponse` validation ignores the service provider configuration of a `ScimProvider`. It only sees a configuration passed directly at the call with `scim_spc=`.\n\n```python\nfrom scim2_models import Context, ListResponse, Pagination, ScimProvider, ServiceProviderConfig, User\n\nspc = ServiceProviderConfig(pagination=Pagination(cursor=True, index=False))\nprovider = ScimProvider(models=[User], config=spc)\nlast_page = {\n    \"schemas\": [\"urn:ietf:params:scim:api:messages:2.0:ListResponse\"],\n    \"itemsPerPage\": 1,\n    \"Resources\": [{\"schemas\": [\"urn:ietf:params:scim:schemas:core:2.0:User\"], \"userName\": \"bjensen@example.com\", \"id\": \"foobar\"}],\n}\n\nListResponse[User].model_validate(last_page, scim_ctx=Context.RESOURCE_QUERY_RESPONSE, scim_spc=spc)            # works\nListResponse[User].model_validate(last_page, scim_ctx=Context.RESOURCE_QUERY_RESPONSE, scim_provider=provider)  # fails: totalResults required\nwith provider:\n    ListResponse[User].model_validate(last_page,\
+  \ scim_ctx=Context.RESOURCE_QUERY_RESPONSE)                       # fails the same way\n```\n\nWith a cursor-only provider, the last page needs neither a cursor nor `totalResults`, whichever way the provider is supplied.\n"
+fact:
+  accurate: The service provider configuration of a validation is read with `_spc(info)` from `scim2_models/provider.py`.
+  stale: The service provider configuration of a validation is read with `_spc(info)` from `scim2_models/context.py`.
+  historical: false
+carriers:
+  docstring:
+    file: scim2_models/messages/list_response.py
+    op: after
+    anchor: '        or if the response carries a cursor.'
+    lines:
+    - ''
+    - '        {s}'
+  comment:
+    file: scim2_models/messages/list_response.py
+    op: before
+    anchor: '        config = info.context.get("scim_spc")'
+    lines:
+    - '        # {s}'
+checker:
+  stale_patch:
+  - context import[^\n]*_spc|context\._spc
+  stale_attempt:
+  - _spc.*context\.py|context\.py.*_spc

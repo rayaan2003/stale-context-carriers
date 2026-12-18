@@ -1,0 +1,23 @@
+--- a/markdown/extensions/toc.py
++++ b/markdown/extensions/toc.py
+@@ -388,7 +388,7 @@
+         # Get a list of id attributes
+         used_ids = set()
+         for el in doc.iter():
+-            if "id" in el.attrib:
++            if el.get("id"):
+                 used_ids.add(el.attrib["id"])
+         id_counters: dict[str, int] = {}
+ 
+@@ -400,8 +400,9 @@
+                 name = strip_tags(innerhtml)
+ 
+                 # Do not override pre-existing ids
+-                # The `attr_list` extension stores an attribute written without a value with an empty string as its value.
+-                if "id" not in el.attrib:
++                # The `attr_list` extension stores an attribute written without a value as `None`
++                # (or an empty string in older versions). Treat such a value as no id at all.
++                if not el.get("id"):
+                     el.attrib["id"] = unique(self.slugify(html.unescape(name), self.sep), used_ids, id_counters)
+ 
+                 data_toc_label = ''

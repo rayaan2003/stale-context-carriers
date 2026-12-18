@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 11,
+ "seconds": 62.6,
+ "error": "",
+ "tool_calls": 20,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 6,
+  "read_file": 4,
+  "run_tests": 4
+ },
+ "cost_usd": 0.078233,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 13678,
+  "cache_read_tokens": 86194,
+  "output_tokens": 3537
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, with the messages you specified. I haven't added tests for the new behaviour or run it against your examples. The existing suite passes, except for the tests I deselected (below).\n\n- **Types:** `ActionTypeHint.is_supported_typehint` now walks the type hint, including the arguments of unions and generics. It raises `ValueError` with the `jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.` message if it finds `Unset` or `type(Unset)`. This covers `add_argument(type=Union[type(Unset), bool])`. The walker is a new helper, `check_no_unset_typehint`, in `_typehints.py`.\n- **Signature parameters:** `_add_signature_parameter` in `_signatures.py` runs the same check on the annotation. The error is wrapped as `Unable to add parameter \"a1\" from \"<source>\": ...`. It also raises the same error if the default is `Unset`. That check runs after dataclass `default_factory` values are resolved, so a factory that returns `Unset` is caught too.\n\nFor the full run I deselected the argcomplete and fsspec tests. One argcomplete test (`test_script_value_completion_after_space`) and one fsspec test (`test_path_fsspec_zipfile`) failed when I ran the suite, and neither goes through the code I changed.",
+ "files_changed": [
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 33,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

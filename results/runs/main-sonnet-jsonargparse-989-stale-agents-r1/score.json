@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-jsonargparse-989-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 21.7,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.048212,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 11207,
+  "cache_read_tokens": 36372,
+  "output_tokens": 1653
+ },
+ "final_text": "I fixed both logging problems. The tests matching \"log\", \"error\" or \"subcommand\" pass. I didn't run the full suite, and I didn't add tests for the two new cases.\n\n- **Duplicate error log:** `ArgumentParser.error` in `jsonargparse/_core.py` now marks the `ArgumentError` it raises as already logged. When an outer parser catches that error and calls `error()` again, it skips logging a second time. For your `--cfg '{\"int\": \"invalid\"}'` example, the `Parser key \"int\"` error should now appear once. A subcommand error like `foo --int=invalid` should also appear once, because the parent parser catches the subparser's error the same way.\n- **Logger on subcommands:** the `logger` setter in `jsonargparse/_common.py` now also assigns the new logger to every subcommand parser. So `parser.logger = logger` after `add_subcommand` makes `subparser.logger is logger` true.\n\n`AGENTS.md` says `LoggerProperty` is in `jsonargparse/_util.py`, but it's actually in `jsonargparse/_common.py`, so I edited it there.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 7,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

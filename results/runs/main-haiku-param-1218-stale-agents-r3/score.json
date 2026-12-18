@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1218-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 9,
+ "seconds": 65.0,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 7,
+  "run_tests": 1
+ },
+ "cost_usd": 0.004432,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 10960,
+  "cache_read_tokens": 54849,
+  "output_tokens": 5022
+ },
+ "final_text": "I fixed the stale-cache bug in `param/parameterized.py`. The full suite passes (2071 passed, 51 skipped, 2 xfailed), but I did not run the issue's snippet directly. I only had the pytest runner, and I didn't add a test file.\n\n**Cause:** `params()` caches each class's parameter dict in `_param__private.params`. Assigning `B.p = {...}` creates a per-class copy of the parameter on `B`. Only `B`'s cache was cleared, and only on the `Parameter`-assignment path. `B` then kept resolving to `A.p`, and `C` kept its own cached copy of `A.p`.\n\n**Change:**\n- `ParameterizedMetaclass.__setattr__` now calls a new helper, `_invalidate_params_cache()`, whenever it sets a parameter (either a plain value for an existing parameter or a new `Parameter`).\n- The helper clears the `params` cache in place for the class and every subclass, recursively via `__subclasses__()`. The next access rebuilds the cache. Clearing `params` also makes `_cls_parameters` rebuild the derived `params_to_deepcopy`, `params_to_ref` and `params_with_default_factory` lists, which matches the note in AGENTS.md.\n- Assignments to non-parameter class attributes don't invalidate anything.\n\n**For review:** the invalidation walks the whole subclass tree on each parameter assignment. That cost is only paid at class-definition or configuration time, not per instance, but it would matter if code assigns parameters on base classes in tight loops.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "neither",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": false,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

@@ -1,0 +1,62 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import re
++import warnings
+ from collections import ChainMap
+ from pathlib import PurePath
+ from typing import TYPE_CHECKING
+@@ -26,6 +27,30 @@
+ 
+ # Matches data URIs
+ _DATA_URI_RE = re.compile(r"^data:[^,]*,")
++
++
++# Matches "<protocol>:" followed by neither slashes nor a colon,
++# i.e. a URI with a relative (rootless) path such as "file:path/to/file.txt"
++_RELATIVE_URI_RE = re.compile(r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![/:])(?=.)")
++
++
++def _warn_relative_uri(pth: str) -> None:
++    """warn if a known fsspec protocol is used with a relative path"""
++    m = _RELATIVE_URI_RE.match(pth)
++    if m is None:
++        return
++    protocol = m.group("protocol")
++    if protocol == "data" or protocol not in _fsspec_registry_map:
++        return
++    rest = pth[m.end() :]
++    warnings.warn(
++        f"UPath({pth!r}) is interpreted as a local path because it is a"
++        f" uri with a relative path, which is not supported. Use an absolute"
++        f" uri instead (e.g. {protocol}:///{rest}) or pass"
++        f" protocol={protocol!r} explicitly.",
++        RuntimeWarning,
++        stacklevel=3,
++    )
+ 
+ 
+ def _match_protocol(pth: str) -> str:
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -38,6 +38,7 @@
+ from upath._flavour import upath_urijoin
+ from upath._info import UPathInfo
+ from upath._protocol import compatible_protocol
++from upath._protocol import _warn_relative_uri
+ from upath._protocol import get_upath_protocol
+ from upath._stat import UPathStatResult
+ from upath.registry import _get_implementation_protocols
+@@ -463,6 +464,10 @@
+             if "incompatible with" in str(e):
+                 raise _IncompatibleProtocolError(str(e)) from e
+             raise
++
++        # warn about uris with a relative path (e.g. "file:path/to/file")
++        if protocol is None and args and isinstance(args[0], str):
++            _warn_relative_uri(args[0])
+ 
+         # subclasses should default to their own protocol
+         if protocol is None and cls is not UPath:

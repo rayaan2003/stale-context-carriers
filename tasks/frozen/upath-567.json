@@ -1,0 +1,41 @@
+{
+ "base_commit": "20170b1e722f41f9c21e178bae33eb530509c149",
+ "fix_commit": "e5fe60919f44fc4d0ad0cc16770f3a64b3787b8c",
+ "test_files": [
+  "upath/tests/test_chain.py"
+ ],
+ "source_files": [
+  "upath/_chain.py"
+ ],
+ "patch": "diff --git a/upath/_chain.py b/upath/_chain.py\nindex 23a2574..b430477 100644\n--- a/upath/_chain.py\n+++ b/upath/_chain.py\n@@ -175,6 +175,18 @@ def _iter_fileobject_protocol_options(\n     yield fileobject, protocol, so\n \n \n+def _merge_protocol_options(\n+    protocol: str,\n+    storage_options: dict[str, Any],\n+    /,\n+) -> dict[str, Any]:\n+    \"\"\"merges storage options nested under protocol, flat options take precedence\"\"\"\n+    if protocol not in storage_options:\n+        return storage_options\n+    so = storage_options.copy()\n+    return {**so.pop(protocol), **so}\n+\n+\n class FSSpecChainParser:\n     \"\"\"parse an fsspec chained urlpath\"\"\"\n \n@@ -260,7 +272,7 @@ class FSSpecChainParser:\n             _iter_fileobject_protocol_options(\n                 path_bit if segments else None,\n                 protocol or \"\",\n-                storage_options,\n+                _merge_protocol_options(segments[0].protocol, storage_options),\n             ),\n         ):\n             t_fo, t_proto, t_so = proto_fo_so or (None, \"\", {})\n",
+ "test_patch": "diff --git a/upath/tests/test_chain.py b/upath/tests/test_chain.py\nindex 8d91be4..ff15492 100644\n--- a/upath/tests/test_chain.py\n+++ b/upath/tests/test_chain.py\n@@ -1,11 +1,14 @@\n+import copy\n import os\n from pathlib import Path\n \n import pytest\n+from fsspec.core import url_to_fs\n from fsspec.implementations.memory import MemoryFileSystem\n \n from upath import UPath\n from upath._chain import FSSpecChainParser\n+from upath.tests.utils import xfail_if_version\n \n \n @pytest.mark.parametrize(\n@@ -133,3 +136,88 @@ def test_chain_parser_roundtrip(urlpath: str):\n     rechained, kw = parser.chain(segments)\n     assert rechained == urlpath\n     assert kw == {}\n+\n+\n+_xfail_cached_fo = xfail_if_version(\n+    \"fsspec\",\n+    lt=\"2025.10.0\",\n+    reason=\"fsspec<2025.10.0 keeps 'fo' in CachingFileSystem.storage_options\",\n+)\n+\n+\n+@pytest.mark.parametrize(\n+    \"urlpath,storage_options\",\n+    [\n+        pytest.param(\n+            \"simplecache::memory://a/b\",\n+            {\"simplecache\": {\"same_names\": True}},\n+            marks=_xfail_cached_fo,\n+        ),\n+        pytest.param(\n+            \"simplecache::memory://a/b\",\n+            {\"same_names\": True},\n+            marks=_xfail_cached_fo,\n+        ),\n+        pytest.param(\n+            \"simplecache::memory://a/b\",\n+            {\"simplecache\": {\"same_names\": True}, \"same_names\": False},\n+            marks=_xfail_cached_fo,\n+        ),\n+        pytest.param(\n+            \"simplecache::memory://a/b\",\n+            {\"simplecache\": {\"same_names\": True}, \"memory\": {\"key\": \"value\"}},\n+            marks=_xfail_cached_fo,\n+        ),\n+        (\"memory://a/b\", {\"memory\": {\"key\": \"value\"}}),\n+    ],\n+)\n+def test_chaining_upath_storage_options_match_fsspec(urlpath, storage_options):\n+    # fsspec mutates the nested dicts\n+    fs, _ = url_to_fs(urlpath, **copy.deepcopy(storage_options))\n+    pth = UPath(urlpath, **copy.deepcopy(storage_options))\n+    assert dict(pth.storage_options) == fs.storage_options\n+    assert pth.fs.storage_options == fs.storage_options\n+\n+\n+def test_chaining_upath_storage_options_not_mutated():\n+    storage_options = {\n+        \"simplecache\": {\"same_names\": True},\n+        \"same_names\": False,\n+        \"memory\": {\"key\": \"value\"},\n+    }\n+    expected = copy.deepcopy(storage_options)\n+    UPath(\"simplecache::memory://a/b\", **storage_options)\n+    assert storage_options == expected\n+\n+\n+def test_read_file_outermost_storage_options(memory_file_urlpath, tmp_path):\n+    pth = UPath(\n+        f\"simplecache::{memory_file_urlpath}\",\n+        simplecache={\"cache_storage\": str(tmp_path)},\n+    )\n+    assert pth.read_bytes() == b\"hello world\"\n+    assert list(tmp_path.iterdir())\n+\n+\n+def test_chain_parser_storage_options():\n+    parser = FSSpecChainParser()\n+    segments = parser.unchain(\n+        \"zip://file.txt::memory:///tmp.zip\",\n+        protocol=None,\n+        storage_options={\"zip\": {\"mode\": \"r\"}, \"memory\": {\"key\": \"value\"}},\n+    )\n+    assert [s.storage_options for s in segments] == [\n+        {\"mode\": \"r\"},\n+        {\"key\": \"value\"},\n+    ]\n+\n+\n+def test_chain_parser_roundtrip_storage_options():\n+    parser = FSSpecChainParser()\n+    segments = parser.unchain(\n+        \"zip://file.txt::memory:///tmp.zip\",\n+        protocol=None,\n+        storage_options={\"zip\": {\"mode\": \"r\"}, \"memory\": {\"key\": \"value\"}},\n+    )\n+    rechained, kw = parser.chain(segments)\n+    assert parser.unchain(rechained, protocol=None, storage_options=kw) == segments\n",
+ "FAIL_TO_PASS": [
+  "upath/tests/test_chain.py::test_chain_parser_roundtrip_storage_options",
+  "upath/tests/test_chain.py::test_chain_parser_storage_options",
+  "upath/tests/test_chain.py::test_chaining_upath_storage_options_match_fsspec[memory://a/b-storage_options4]",
+  "upath/tests/test_chain.py::test_chaining_upath_storage_options_match_fsspec[simplecache::memory://a/b-storage_options0]",
+  "upath/tests/test_chain.py::test_chaining_upath_storage_options_match_fsspec[simplecache::memory://a/b-storage_options2]",
+  "upath/tests/test_chain.py::test_chaining_upath_storage_options_match_fsspec[simplecache::memory://a/b-storage_options3]",
+  "upath/tests/test_chain.py::test_read_file_outermost_storage_options"
+ ],
+ "PASS_TO_PASS": [
+  "upath/tests/test_chain.py::test_chain_parser_roundtrip[memory:///file.txt]",
+  "upath/tests/test_chain.py::test_chain_parser_roundtrip[simplecache::memory:///tmp]",
+  "upath/tests/test_chain.py::test_chain_parser_roundtrip[simplecache::zip://a/b/c.txt::tar://blah.zip::memory:///file.tar]",
+  "upath/tests/test_chain.py::test_chain_parser_roundtrip[zip://a/b/c.txt::simplecache::memory:///zipfile.zip]",
+  "upath/tests/test_chain.py::test_chain_parser_roundtrip[zip://file.txt::memory:///tmp.zip]",
+  "upath/tests/test_chain.py::test_chaining_upath_parts[simplecache::memory://tmp-expected0]",
+  "upath/tests/test_chain.py::test_chaining_upath_path[simplecache::file:///tmp-/tmp]",
+  "upath/tests/test_chain.py::test_chaining_upath_path[zip://a/b/c.txt::simplecache::memory://zipfile.zip-a/b/c.txt]",
+  "upath/tests/test_chain.py::test_chaining_upath_path[zip://file.txt::file:///tmp.zip-file.txt]",
+  "upath/tests/test_chain.py::test_chaining_upath_protocol[simplecache::file://tmp-simplecache]",
+  "upath/tests/test_chain.py::test_chaining_upath_protocol[zip://file.txt::file://tmp.zip-zip]",
+  "upath/tests/test_chain.py::test_chaining_upath_storage_options[simplecache::file:///tmp-expected0]",
+  "upath/tests/test_chain.py::test_chaining_upath_storage_options_match_fsspec[simplecache::memory://a/b-storage_options1]",
+  "upath/tests/test_chain.py::test_chaining_upath_storage_options_not_mutated",
+  "upath/tests/test_chain.py::test_chaining_upath_str[simplecache::memory:///tmp-simplecache::memory:///tmp]",
+  "upath/tests/test_chain.py::test_read_file",
+  "upath/tests/test_chain.py::test_write_file"
+ ],
+ "licence": "MIT"
+}

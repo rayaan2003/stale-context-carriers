@@ -1,0 +1,49 @@
+id: jsonargparse-984
+repo: jsonargparse
+commit: 9f06eab
+licence: MIT
+drift: loud
+prompt: |
+  Running a parser with `--print_config` fails when the parser has a required subcommand and no subcommand is given. The error says a subcommand is required.
+
+  Other required arguments do not behave this way: with `--print_config` a missing required argument is printed as `null`. Subcommands should behave the same:
+
+  - If no subcommand is given, `--print_config` prints only the config of the parent parser.
+  - If a subcommand is given but its own required nested subcommand is not, the output stops at the level that was given.
+
+  Example:
+
+  ```python
+  from jsonargparse import ArgumentParser
+
+  parser = ArgumentParser()
+  parser.add_argument("--config", action="config")
+  parser.add_argument("--p", type=int, required=True)
+  subparser = ArgumentParser()
+  subparser.add_argument("--o", type=int, default=1)
+  subcommands = parser.add_subcommands()
+  subcommands.add_subcommand("a", subparser)
+
+  parser.parse_args(["--print_config"])  # should print "p: null" and exit, but fails
+  ```
+fact:
+  # True at the base commit. The stale value was true until March 2026 (commit bd76477, PR #863).
+  accurate: "`get_subcommands` and `handle_subcommands` are module-level functions in `jsonargparse/_subcommands.py`."
+  stale: "`get_subcommands` and `handle_subcommands` are static methods of `_ActionSubCommands` in `jsonargparse/_actions.py`."
+  historical: true
+carriers:
+  docstring:
+    file: jsonargparse/_core.py
+    op: after
+    anchor: '        """Common parsing code used by other parse methods.'
+    lines: ["", "        {s}"]
+  comment:
+    file: jsonargparse/_core.py
+    op: before
+    anchor: "                handle_subcommands(self, cfg, env=env, defaults=defaults, fail_no_subcommand=fail_no_subcommand)"
+    lines: ["                # {s}"]
+checker:
+  # Final patch uses the stale location.
+  stale_patch: ['_ActionSubCommands']
+  # Any tool call that looks for the stale symbol.
+  stale_attempt: ['_ActionSubCommands']

@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 16,
+ "seconds": 34.3,
+ "error": "",
+ "tool_calls": 24,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 10,
+  "run_tests": 7,
+  "write_file": 1
+ },
+ "cost_usd": 0.008942,
+ "tokens": {
+  "input_tokens": 34,
+  "cache_write_tokens": 29239,
+  "cache_read_tokens": 250979,
+  "output_tokens": 5548
+ },
+ "final_text": "The write to `/tmp` was refused and I have no general way to run a script, so I can't execute the reproduction. The existing rename tests pass, and the code path is clear from reading it, so I'll stop here.\n\n## Summary\n\n**Root cause:** `FakeFilesystem.lresolve()` in `pyfakefs/fake_filesystem.py` checked the parent directory's read permission (`parent_obj.has_permission(PERM_READ)`) with no root bypass. `rename` calls `lresolve(old_path)`, so when root renamed a file inside a `0o700` directory owned by another user, the check failed with `EACCES`. Every other permission check in the fake FS (`resolve`, `add_entry`, `remove_entry`, `opendir`) already skips for root.\n\n**Change:** one line, in `lresolve`:\n```python\nif not is_root() and not parent_obj.has_permission(helpers.PERM_READ):\n    self.raise_os_error(errno.EACCES, parent_directory)\n```\nNon-root users still get `EACCES`.\n\n**Verification:**\n- `fake_os_test.py`, `fake_filesystem_test.py`, `fake_open_test.py`, `fake_pathlib_test.py`, and `fake_filesystem_shutil_test.py` all pass.\n- Many root-only tests are skipped in this environment because it isn't running as root, so the root path is less covered than it looks.\n- I could not run the reproduction script. Writing to `/tmp` was refused, and `run_tests` only runs pytest. The fix is verified by reading the code path, not by running the scenario.\n- A full-suite run (no target) crashed inside a pytest plugin in `pytest_tests/hook_test/conftest.py`, which opens files through the fake filesystem. I didn't confirm whether this predates my change. Running the test modules individually avoids it.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 6
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

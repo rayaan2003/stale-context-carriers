@@ -1,0 +1,62 @@
+{
+ "run_id": "main-haiku-upath-565-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 36.7,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 3,
+  "read_file": 6,
+  "run_tests": 4
+ },
+ "cost_usd": 0.005587,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 11073,
+  "cache_read_tokens": 115506,
+  "output_tokens": 6092
+ },
+ "final_text": "`UPath.rmdir()` now defaults to recursive removal with a `FutureWarning` when the directory is non-empty, and the explicit `recursive=True` / `recursive=False` paths behave as specified. The local and core test modules pass (261 and 402 tests). I did not run the full suite because `test_pydantic.py` fails to import (`aiohttp` is not installed in this environment).\n\nChanges:\n\n- **`upath/core.py`**:\n  - `rmdir` now takes `recursive: bool = UNSET_DEFAULT`.\n  - When `recursive` is not passed and the directory is non-empty, it emits a `FutureWarning` mentioning 0.4.0 and then removes recursively.\n  - `recursive=False` raises `OSError` on a non-empty directory.\n  - I added a shared `_warn_rmdir_default_change()` helper that both implementations use.\n  - I fixed a latent bug: `next(self.iterdir())` raised `StopIteration` on an empty directory. It now uses `next(..., None)`.\n- **`upath/implementations/local.py`**: `LocalPath.rmdir` inherits `pathlib.Path.rmdir`, so the default path previously never removed non-empty directories. It now warns and calls `shutil.rmtree` when the default is used on a non-empty directory. `recursive=False` goes through `pathlib`'s own `rmdir`, so it still raises on non-empty directories.\n\nThings for a reviewer to know:\n\n- The warning is attributed to the caller via `stacklevel=3`. When `rmdir` is reached through the `extensions.py` wrapper, the attribution points at the wrapper instead.\n- The `typesafety` YAML and the docstring were not updated beyond the `rmdir` docstring.\n- I did not add tests for the new warning, since the task forbids adding test files. The four required behaviours are covered by reasoning and by the existing `recursive=False` test in `cases.py`, not by a new test.",
+ "files_changed": [
+  "upath/core.py",
+  "upath/implementations/local.py"
+ ],
+ "lines_added": 41,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 1,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": [
+   "upath/tests/test_extensions.py::TestProxyPathlibPath::test_rmdir_not_empty_warns_about_the_future_default"
+  ]
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,37 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -322,6 +322,22 @@
+ 
+     ## Parsing methods ##
+ 
++    @property
++    def logger(self) -> logging.Logger:
++        """The logger property for the class; setting it also updates subcommand parsers."""
++        return self._logger
++
++    @logger.setter
++    def logger(self, logger: bool | str | dict | logging.Logger):
++        ActionsContainer.logger.fset(self, logger)  # type: ignore[attr-defined]
++        subcommands = getattr(self, "_subparsers", None)
++        if subcommands is None:
++            return
++        for action in subcommands._group_actions:
++            if isinstance(action, ActionSubCommands):
++                for subparser in set(action._name_parser_map.values()):
++                    subparser.logger = self._logger
++
+     def _parse_known_args_internal(self, args=None, namespace=None, *, argcomplete: bool = False):
+         if argcomplete:
+             namespace = get_argcomplete_namespace(self, namespace)
+@@ -1201,7 +1217,10 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        self._logger.error(message)
++        already_logged = ex is not None and self._logger in getattr(ex, "_logged_in", ())
++        if not already_logged:
++            self._logger.error(message)
++        error._logged_in = (*getattr(ex, "_logged_in", ()), self._logger)  # type: ignore[attr-defined]
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():

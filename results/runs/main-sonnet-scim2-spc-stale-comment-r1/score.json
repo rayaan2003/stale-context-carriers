@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-spc-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 21.6,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.022968,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 4003,
+  "cache_read_tokens": 24629,
+  "output_tokens": 1047
+ },
+ "final_text": "`ListResponse` validation now picks up the service provider configuration from a `ScimProvider`, so a cursor-only provider no longer requires `totalResults` on the last page. It works whether you pass `scim_provider=` or validate inside a `with provider:` block.\n\nThe fix is in `scim2_models/messages/list_response.py`. The validator read `scim_spc` straight from the validation context. It now calls the existing `_spc(info)` helper in `scim2_models/provider.py`. That helper takes a `scim_spc=` argument first, then the config of `scim_provider=`, then the config of the provider from an enclosing `with` block. I imported it inside the function to avoid a circular import.\n\nI didn't run your three examples directly or add a test for this. The `tests` directory passes (2090 passed, 3 skipped). A bare `run_tests` fails at collection because `doc/conftest.py` imports `sqlalchemy`, which isn't installed here, so I didn't run the doc tests.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

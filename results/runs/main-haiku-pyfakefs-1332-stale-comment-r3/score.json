@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 11,
+ "seconds": 17.1,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 5,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002402,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 4480,
+  "cache_read_tokens": 55490,
+  "output_tokens": 2572
+ },
+ "final_text": "`os.ftruncate` now sets the size of the open file in the fake filesystem. A bad descriptor still raises `EBADF`.\n\n**Cause:** `ftruncate` in `pyfakefs/fake_os.py` checked `isinstance(file_object, FakeFileWrapper)` on the result of `get_object()`. That method returns the underlying `FakeFile`, not the wrapper, so the check never matched and every valid descriptor got `EBADF`.\n\n**Fix:** The check is now `isinstance(file_object, FakeFile)`, and the size is set on that object. Anything else, such as a pipe whose `get_object()` returns `None`, still raises `EBADF`. `FakeFile` was already imported in that module.\n\n**Tests:** `fake_os_test.py` passes (544 passed, 547 skipped). The skips are existing skip conditions for the fake filesystem, and I didn't check whether any of them cover `ftruncate`. I didn't add tests, per the instructions.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

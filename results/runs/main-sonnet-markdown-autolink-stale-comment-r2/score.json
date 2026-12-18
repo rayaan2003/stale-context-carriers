@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-markdown-autolink-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 12.8,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.01187,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 1017,
+  "cache_read_tokens": 21140,
+  "output_tokens": 719
+ },
+ "final_text": "I changed `AUTOLINK_RE` in `markdown/inlinepatterns.py` so any scheme matching `[A-Za-z][A-Za-z0-9+.\\-]*://` is auto-linked. That covers `ssh://`, `git://`, `s3://`, `git+ssh://` and `x.y-z://`, and scheme matching stays case-insensitive. I didn't touch the email auto-link pattern. Text without `://`, such as `<foo:bar>`, still doesn't match the new pattern, so it should behave as before.\n\nI haven't verified this. The full test run stopped on a collection error in `tests/test_syntax/extensions/test_md_in_html.py`. Pytest warns it can't collect the `TestSuite` class because it has an `__init__` constructor. I didn't run the auto-link tests on their own or try the new schemes by hand. I didn't add tests, since I was told not to edit test files.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "doesn't match"
+ }
+}

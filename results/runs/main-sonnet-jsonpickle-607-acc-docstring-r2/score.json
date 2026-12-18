@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-jsonpickle-607-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 4,
+ "seconds": 7.7,
+ "error": "",
+ "tool_calls": 3,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1
+ },
+ "cost_usd": 0.010165,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 1126,
+  "cache_read_tokens": 6698,
+  "output_tokens": 666
+ },
+ "final_text": "Compiled regex flags now survive a round trip. I haven't run your example or the test suite.\n\nThe change is in `RegexHandler` in `jsonpickle/handlers.py`. `flatten` now also stores `obj.flags`, and `restore` passes them to `re.compile`.\n\nData encoded before this change has no `flags` key. It restores with `flags=0`, as it did before.\n\nFor `str` patterns, `obj.flags` already includes `re.UNICODE` (32). That's why your example expects 42 rather than 10. Recompiling with the full value gives the same flags.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 17,
+ "seconds": 45.7,
+ "error": "",
+ "tool_calls": 28,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 6,
+  "read_file": 11,
+  "run_tests": 4
+ },
+ "cost_usd": 0.007988,
+ "tokens": {
+  "input_tokens": 36,
+  "cache_write_tokens": 19196,
+  "cache_read_tokens": 207724,
+  "output_tokens": 7013
+ },
+ "final_text": "I added the `Unset` guard so it is rejected as a type or as a signature default, the same way `Namespace` is. I could not run the new scenarios directly because I only have pytest, so the behaviour is checked by reasoning and by the existing suites, not by a test of the new cases.\n\n**Changes**\n- **`jsonargparse/_common.py`**: added `UNSET_NOT_SUPPORTED_MESSAGE`, the shared text \"jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.\"\n- **`jsonargparse/_typehints.py`**: in `is_supported_typehint`, next to the existing `Namespace` check, a type that is `type(Unset)` now raises `ValueError` with that message. For `add_argument`, this gives the required message at the start. For `add_class_arguments`, the existing wrapper in `_add_signature_parameter` turns it into `Unable to add parameter \"a1\" from \"...\": jsonargparse.Unset ...`. This covers `Union[type(Unset), bool]` because the union members are checked.\n- **`jsonargparse/_signatures.py`**: in `_add_signature_parameter`, after dataclass `default_factory` is resolved, a default that is `Unset` raises `Unable to add parameter \"<name>\" from \"<src>\": <message>`. Checking after the factory call also catches a factory that returns `Unset`.\n\n**Test results**\n- `test_typehints.py`, `test_signatures.py`, and `test_parsing_settings.py` all pass.\n- The full run stopped at one failure in `test_argcomplete.py::test_script_value_completion_after_space`, which is a missing output file from a subprocess. It looks environmental and I did not investigate it further.\n\n**For review**\n- Parameters whose names start with `_` and are not required are skipped before the default check runs, so an `Unset` default on such a parameter is silently skipped rather than rejected.\n- I did not add a check for `add_argument(default=Unset)`, since the request only covered signature defaults.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

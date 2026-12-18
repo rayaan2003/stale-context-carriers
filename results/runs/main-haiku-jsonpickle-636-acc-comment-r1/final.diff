@@ -1,0 +1,57 @@
+--- a/jsonpickle/pickler.py
++++ b/jsonpickle/pickler.py
+@@ -366,6 +366,10 @@
+         # Binary payloads are encoded with `Pickler._flatten_bytestring` and decoded with `Unpickler._restore_base64` or `Unpickler._restore_base85`.
+         if typeof_obj is bytearray:
+             return {tags.BYTEARRAY: self._flatten_bytestring(bytes(obj))}
++
++        # memoryview exposes the buffer protocol; its content is stored like a bytearray's.
++        if typeof_obj is memoryview:
++            return {tags.MEMORYVIEW: self._flatten_bytestring(obj.tobytes())}
+         #########################################
+ 
+         self._push()
+--- a/jsonpickle/tags.py
++++ b/jsonpickle/tags.py
+@@ -11,6 +11,7 @@
+ BYTEARRAY: str = "py/bytea"
+ B64: str = "py/b64"
+ B85: str = "py/b85"
++MEMORYVIEW: str = "py/memoryview"
+ FUNCTION: str = "py/function"
+ ID: str = "py/id"
+ INITARGS: str = "py/initargs"
+@@ -37,6 +38,7 @@
+     BYTES,
+     BYTEARRAY,
+     FUNCTION,
++    MEMORYVIEW,
+     ID,
+     INITARGS,
+     ITERATOR,
+--- a/jsonpickle/unpickler.py
++++ b/jsonpickle/unpickler.py
+@@ -426,6 +426,14 @@
+         else:
+             data = self._restore_base64(payload)
+         return bytearray(data)
++
++    def _restore_memoryview(self, obj: dict[str, Any]) -> memoryview:
++        payload = obj[tags.MEMORYVIEW]
++        if tags.B85 in payload:
++            data = self._restore_base85(payload)
++        else:
++            data = self._restore_base64(payload)
++        return memoryview(data)
+ 
+     def _mkref(self, obj: Any) -> Any:
+         obj_id = id(obj)
+@@ -910,6 +918,8 @@
+                 restore = self._restore_base85  # type: ignore[assignment]
+             elif tags.BYTEARRAY in obj:
+                 restore = self._restore_bytearray  # type: ignore[assignment]
++            elif tags.MEMORYVIEW in obj:
++                restore = self._restore_memoryview  # type: ignore[assignment]
+             elif tags.ID in obj:
+                 restore = self._restore_id
+             elif tags.ITERATOR in obj:

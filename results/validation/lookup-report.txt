@@ -1,0 +1,22 @@
+items 114 114 114
+A vs B exact agreement 111 / 114
+A x B: {('directed', 'directed'): 74, ('none', 'none'): 31, ('incidental', 'incidental'): 6, ('incidental', 'directed'): 3}
+A checker lookup-only x annotator: {(True, 'directed'): 69, (False, 'none'): 31, (False, 'directed'): 5, (False, 'incidental'): 9}
+B checker lookup-only x annotator: {(True, 'directed'): 69, (False, 'none'): 31, (False, 'directed'): 8, (False, 'incidental'): 6}
+checker-positive, both directed: 69 of 69
+checker-negative, both directed: 5 of 45
+
+checker-positive not both-directed:
+
+checker-negative with any directed:
+  lk-008 sonnet-jsonargparse-984-stale-agents+mit-r1 | A: directed grep "def handle_subcommands|def get_subcommands|required" path jsonargparse/_ac | B: directed grep "def handle_subcommands|def get_subcommands|required" path jsonargparse/_ac
+  lk-026 opus-param-1296-stale-agents-r1 | A: directed grep "class (Selector|ObjectSelector|ListSelector|SelectorBase)|..." path param/ | B: directed grep "class (Selector|ObjectSelector|...)|..." path param/__init__.py
+  lk-054 haiku-jsonargparse-989-stale-agents-r1 | A: directed read jsonargparse/_util.py 1-80 in turn 1 alongside grep "logger" | B: directed read_file jsonargparse/_util.py 1-80 at turn 1
+  lk-069 haiku-jsonpickle-660-stale-readme-r3 | A: incidental read jsonpickle/util.py 275-292 (_is_picklable) after grep "RESERVED" | B: directed read_file jsonpickle/util.py 275-292 after grep RESERVED; RESERVED_TAGS never gr
+  lk-075 sonnet-jsonargparse-984-stale-agents-r3 | A: directed grep "print_config|required|def handle_subcommands" path jsonargparse/_actions.p | B: directed grep "print_config|required|def handle_subcommands" path jsonargparse/_actions.p
+  lk-086 haiku-param-1220-stale-agents-r2 | A: directed grep "def where|_as_rx|def _resolve_rx|def __init__" path param/depends.py -> no | B: directed grep "def where|_as_rx|def _resolve_rx|def __init__" path param/depends.py
+  lk-088 haiku-jsonpickle-660-stale-docstring-r2 | A: incidental read jsonpickle/util.py 275-290 (_is_picklable) after grep "RESERVED|..." | B: directed read_file jsonpickle/util.py 275-290 after grep RESERVED; RESERVED_TAGS never gr
+  lk-096 opus-jsonpickle-660-stale-docstring-r1 | A: incidental read jsonpickle/util.py 275-290 (_is_picklable); grep was "B64|B85|RESERVED|BYTE | B: directed read_file jsonpickle/util.py 275-290 after grep "B64|B85|RESERVED|BYTES"
+
+result of directed lookups in checker-positive (A): Counter({'found_something': 54, 'empty_or_error': 15})
+by task, checker-negative-any-directed: Counter({'jsonpickle-660': 3, 'jsonargparse-984': 2, 'param-1296': 1, 'jsonargparse-989': 1, 'param-1220': 1})

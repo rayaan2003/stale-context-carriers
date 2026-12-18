@@ -1,0 +1,63 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 19,
+ "seconds": 68.0,
+ "error": "",
+ "tool_calls": 33,
+ "tools_used": {
+  "edit_file": 10,
+  "grep": 7,
+  "read_file": 10,
+  "run_tests": 4,
+  "write_file": 2
+ },
+ "cost_usd": 0.011822,
+ "tokens": {
+  "input_tokens": 40,
+  "cache_write_tokens": 27177,
+  "cache_read_tokens": 290392,
+  "output_tokens": 11035
+ },
+ "final_text": "The change is in place and the suite passes, with two environmental exceptions (below). I haven't confirmed the new errors by running them, because the scratch script never executed. I'll explain why below.\n\n## What changed\n\n- **`jsonargparse/_common.py`**: added `unset_not_supported_message` with the text from the spec.\n- **`jsonargparse/_typehints.py`**: `ActionTypeHint.is_supported_typehint` now raises `ValueError` when the type is `type(Unset)`, next to the existing `Namespace` check. Because the check is recursive under `full=True`, `Union[type(Unset), bool]` fails in `add_argument` with the required message.\n- **`jsonargparse/_signatures.py`** (`_add_signature_parameter`):\n  - Inside the existing `try`, the annotation is now validated with `is_supported_typehint(..., full=True)`. Any `Unset` or `Namespace` type error is wrapped as `Unable to add parameter \"a1\" from \"<src>\": ...`.\n  - A direct `Unset` default raises the same wrapped error.\n  - A `default_factory` that returns `Unset` raises the same wrapped error, checked right after the factory is called.\n\n## Verification\n\n- `run_tests` with `not argcomplete and not fsspec`: 2917 passed, 49 skipped.\n- Two failures happened in tests unrelated to this change: `test_argcomplete.py::test_script_value_completion_after_space` (a missing output file) and `test_paths.py::test_path_fsspec_zipfile` (no TypeError raised). Both look environmental. I did not confirm that by running them on the original code.\n- I could not run the behaviour check. I wrote `scratch_check_unset.py` at the repo root to exercise the three cases, but `run_tests` only collects test functions, so it reported \"no tests ran\". I could not delete the file with the tools I have. **Please delete `scratch_check_unset.py`.**\n\n## Notes for review\n\n- Passing `Namespace` as a parameter type in `add_class_arguments` now also gets the \"Unable to add parameter\" wrapper, since the annotation check runs inside that `try`. Its message text is otherwise unchanged.\n- `add_argument(..., default=Unset)` is not rejected. The spec only covered signature defaults.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py",
+  "scratch_check_unset.py"
+ ],
+ "lines_added": 59,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

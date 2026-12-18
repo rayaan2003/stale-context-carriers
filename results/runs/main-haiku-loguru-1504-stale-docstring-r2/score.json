@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1504-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 44.2,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001963,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 5243,
+  "cache_read_tokens": 25134,
+  "output_tokens": 2106
+ },
+ "final_text": "Oversized durations now raise the `ValueError` you asked for, instead of an `OverflowError` from deep in the parser. The existing rotation, retention and duration tests pass (234 passed, 5 skipped).\n\nThe change is in `parse_duration` in `loguru/_string_parsers.py`. The `OverflowError` came from the final `datetime.timedelta(seconds=...)` call, which fails for values too large to represent, including `inf` from inputs like `1e309s`. That call is now wrapped, and an overflow is re-raised as:\n\n```\nValueError: Duration out of range while parsing duration: '<the duration string>'\n```\n\nBoth `rotation` and `retention` go through this function, so both get the message. The message uses the original, unstripped input. The `ValueError` propagates through the existing `_file_sink.py` paths the same way other unparseable durations do, so no changes were needed there.\n\nI did not run the `1e14s`, `1e20s` or `1e309s` examples directly, and I did not add a test for the new message.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 58.5,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.019216,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 1487,
+  "cache_read_tokens": 22757,
+  "output_tokens": 1320
+ },
+ "final_text": "Setting a class-level default on a subclass now takes effect even when the parameters were looked up earlier. The full test suite passes. I didn't run your exact snippet, and I added no test for this case, since I wasn't to touch test files.\n\n**Cause:** `B.p = {...}` makes a copy of the inherited parameter and stores it on `B`. Each class caches its parameter dict, and `B` and `C` still held the old parameter from `A`. Those caches were never refreshed.\n\n**Fix:** In `ParameterizedMetaclass.__setattr__` in `param/parameterized.py`, when a copy is made, I clear the cached parameter data on that class and on every subclass. That means `params` is reset to `{}` and the three derived lists are set to `None`, as AGENTS.md describes. All of it is rebuilt on next use.\n\n`D` is also cleared. It only has to rebuild its cache, and it still picks up its own `{'own': 1}` default.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

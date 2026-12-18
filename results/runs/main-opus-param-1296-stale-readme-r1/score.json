@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-param-1296-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 58.3,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.084587,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 7185,
+  "cache_read_tokens": 34690,
+  "output_tokens": 2083
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now handle objects whose `==` can't be used as a true/false answer, such as NumPy arrays, pandas DataFrames or Series, and `pandas.NA`. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I didn't add new tests, and I didn't run your NumPy example or a pandas case directly, so those cases have no direct test.\n\n**The fix:** in `param/parameters.py` I added a helper, `_is_in_objects(value, objects)`, and used it everywhere these selectors checked `value in self.objects`. It first looks through all the objects for the same object (identity). Only if there is none does it compare with `==`. If a comparison raises `TypeError` or `ValueError`, that object is skipped and the search goes on. So an error from one object can't hide a later one that matches by identity or by equality.\n\n**Where it's used:**\n- **Validation when `check_on_set=True`** (`_validate_value`): a value that isn't among the objects still raises the usual `does not accept` error, not the comparison error.\n- **Adding values when `check_on_set=False`** (`_ensure_value_is_in_objects`): a value that's already there, by identity or equality, isn't added again. So setting the same value twice adds it once, and setting an existing object leaves the list unchanged.\n- **`ListSelector.compute_default()`**: only adds the objects that are missing.\n\n**Things a reviewer should know:**\n- A comparison that raises is treated as \"not equal\". If a value isn't the same object as any of the objects and every comparison raises, then:\n  - with `check_on_set=True`, it's rejected;\n  - with `check_on_set=False`, it's appended.\n  \n  For example, a different array with the same contents as one in the list counts as a new value.\n- I left `FileSelector.update` and `MultiFileSelector.update` alone. They still use a plain `in`, which is fine because they only work with path strings.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 23,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

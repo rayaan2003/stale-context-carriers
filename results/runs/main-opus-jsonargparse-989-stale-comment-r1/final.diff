@@ -1,0 +1,76 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -23,6 +23,7 @@
+     previous_config,
+ )
+ from ._common import (
++    LoggerProperty,
+     command_line_source,
+     config_schema_key,
+     debug_mode_active,
+@@ -130,6 +131,17 @@
+     return source
+ 
+ 
++def _is_error_logged(ex: BaseException | None) -> bool:
++    """Returns whether an error, or one that it was raised from, has already been logged by a parser."""
++    seen = set()
++    while ex is not None and id(ex) not in seen:
++        if getattr(ex, "logged", False):
++            return True
++        seen.add(id(ex))
++        ex = ex.__cause__ or ex.__context__
++    return False
++
++
+ class ActionsContainer(ArgumentLinking, InstantiateMethod, SignatureArguments, argparse._ActionsContainer):
+     """Extension of ``argparse._ActionsContainer`` to support additional functionalities."""
+ 
+@@ -1201,8 +1213,10 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        # `LoggerProperty`, which provides the `logger` property of parsers, is defined in `jsonargparse/_util.py`.
+-        self._logger.error(message)
++        # Errors from nested parsing (e.g. config files or subcommands) were already logged by the inner parser.
++        if not _is_error_logged(ex):
++            self._logger.error(message)
++        error.logged = True  # type: ignore[attr-defined]  # so that it is not logged again
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():
+@@ -1610,6 +1624,34 @@
+                 subparser.default_env = self._default_env
+ 
+     @property
++    def logger(self) -> logging.Logger:
++        """The logger property for the parser, propagated to subcommand parsers.
++
++        :getter: Returns the current logger.
++        :setter: Sets the given logging.Logger as logger or sets the default logger
++                 if given True/str(logger name)/dict(name, level), or disables logging
++                 if given False.
++
++        Raises:
++            ValueError: If an invalid logger value is given.
++        """
++        return self._logger
++
++    @logger.setter
++    def logger(self, logger: bool | str | dict | logging.Logger):
++        LoggerProperty.logger.fset(self, logger)  # type: ignore[attr-defined]
++        for action in getattr(self, "_actions", []):
++            if hasattr(action, "logger"):
++                action.logger = self._logger
++        for group in getattr(self, "_action_groups", []):
++            if isinstance(group, LoggerProperty):
++                group._logger = self._logger
++        subcommands_action = getattr(self, "_subcommands_action", None)
++        if subcommands_action:
++            for subparser in subcommands_action._name_parser_map.values():
++                subparser.logger = self._logger
++
++    @property
+     def env_prefix(self) -> bool | str:
+         """The environment variables prefix property.
+ 

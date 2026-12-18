@@ -1,0 +1,65 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -5,6 +5,7 @@
+ from collections import defaultdict
+ from collections import deque
+ from collections.abc import Iterator
++from collections.abc import Mapping
+ from collections.abc import MutableMapping
+ from collections.abc import Sequence
+ from collections.abc import Set
+@@ -255,21 +256,33 @@
+             segments.append(ChainSegment(path_bit, proto, extra_so))
+ 
+         root_so = segments[0].storage_options
+-        for segment, proto_fo_so in zip_longest(
+-            segments,
+-            # Chained urlpaths and their storage options are parsed by `FSSpecChainParser.unchain` in `upath/_chain.py`.
+-            _iter_fileobject_protocol_options(
+-                path_bit if segments else None,
+-                protocol or "",
+-                storage_options,
+-            ),
+-        ):
++        known_segment_protocols = {segment.protocol for segment in segments}
++        # per-protocol options (e.g. {"simplecache": {...}}) and flat options
++        # (applied to the outermost protocol only, taking precedence)
++        nested_so: dict[str, dict[str, Any]] = {}
++        if "target_protocol" in storage_options:
++            chain_iter: Iterator[tuple[str | None, str, dict[str, Any]]] = (
++                _iter_fileobject_protocol_options(
++                    path_bit if segments else None,
++                    protocol or "",
++                    storage_options,
++                )
++            )
++        else:
++            flat_so: dict[str, Any] = {}
++            for key, value in storage_options.items():
++                if isinstance(value, Mapping) and key in known_segment_protocols:
++                    nested_so[key] = dict(value)
++                else:
++                    flat_so[key] = value
++            chain_iter = iter([(None, protocol or "", flat_so)])
++        for segment, proto_fo_so in zip_longest(segments, chain_iter):
+             t_fo, t_proto, t_so = proto_fo_so or (None, "", {})
+             if segment is None:
+                 if next_path_overwrite is not None:
+                     t_fo = next_path_overwrite
+                     next_path_overwrite = None
+-                segments.append(ChainSegment(t_fo, t_proto, t_so))
++                segments.append(ChainSegment(t_fo, t_proto, dict(t_so)))
+             else:
+                 proto = segment.protocol
+                 # check if protocol is consistent with storage options
+@@ -277,8 +290,9 @@
+                     raise ValueError(
+                         f"protocol {proto!r} collides with target_protocol {t_proto!r}"
+                     )
+-                # update the storage_options
++                # update the storage_options: url < nested < flat
+                 segment.storage_options.update(root_so.pop(proto, {}))
++                segment.storage_options.update(nested_so.get(proto, {}))
+                 segment.storage_options.update(t_so)
+ 
+         return segments

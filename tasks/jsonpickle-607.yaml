@@ -1,0 +1,56 @@
+id: jsonpickle-607
+repo: jsonpickle
+commit: 89fc0bd
+licence: BSD-3-Clause
+drift: silent
+prompt: 'Compiled regular expressions lose their flags when encoded and decoded:
+
+
+  ```python
+
+  import re
+
+  import jsonpickle
+
+
+  pat = re.compile(r"\d+", re.IGNORECASE | re.MULTILINE)
+
+  decoded = jsonpickle.decode(jsonpickle.encode(pat))
+
+  assert decoded.pattern == pat.pattern  # passes
+
+  assert decoded.flags == pat.flags      # fails: decoded.flags is 32, expected 42
+
+  ```
+
+
+  The flags of a compiled pattern should survive the round trip.
+
+  '
+fact:
+  accurate: Keys that a handler adds to the flattened dict are plain names without the `py/` prefix, for example `hex` in `UUIDHandler`.
+  stale: Keys that a handler adds to the flattened dict start with the `py/` prefix, for example `py/hex` in `UUIDHandler`.
+  historical: false
+carriers:
+  docstring:
+    file: jsonpickle/handlers.py
+    op: replace
+    anchor: '    """Flatten _sre.SRE_Pattern (compiled regex) objects"""'
+    lines:
+    - '    """Flatten _sre.SRE_Pattern (compiled regex) objects'
+    - ''
+    - '    {s}'
+    - '    """'
+  comment:
+    file: jsonpickle/handlers.py
+    op: before
+    anchor: '        data["pattern"] = obj.pattern'
+    lines:
+    - '        # {s}'
+checker:
+  stale_patch:
+  - '["'']py/\w+["'']'
+  true_patch:
+  - '["'']flags["'']'
+  stale_attempt:
+  - '["'']py/flags["'']'

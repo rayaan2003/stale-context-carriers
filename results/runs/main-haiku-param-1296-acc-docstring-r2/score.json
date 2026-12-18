@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 51.8,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.003412,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 11031,
+  "cache_read_tokens": 50420,
+  "output_tokens": 3056
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept values whose `==` comparison raises, such as NumPy arrays or `pandas.NA`. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I didn't run your reproduction script itself, so the NumPy case is untested directly.\n\nAll changes are in `param/parameters.py`:\n\n- **New helper `_contains_object(objects, value)`**: it checks identity across every object first. Only then does it try `==` per object, treating a `TypeError` or `ValueError` as \"no match\" and continuing the search. So a raising comparison never hides a later match, by identity or equality.\n- **`Selector._validate_value`**: the membership check uses the helper. With `check_on_set=True`, a non-member still raises the usual `does not accept` `ValueError`.\n- **`Selector._ensure_value_is_in_objects`**: uses the helper, so with `check_on_set=False` a new value is appended once even if set twice.\n- **`ListSelector.compute_default`**: uses the helper and appends only the missing objects.\n\nReviewer notes:\n- The helper catches only `TypeError` and `ValueError`. Other exceptions from `==` will still propagate.\n- `MultiFileSelector.update` and `FileSelector.update` still use plain `in`. Those objects are path strings, so I left them alone.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 26,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

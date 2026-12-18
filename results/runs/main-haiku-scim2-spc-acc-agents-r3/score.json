@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 17.2,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002856,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 12533,
+  "cache_read_tokens": 49685,
+  "output_tokens": 1580
+ },
+ "final_text": "`ListResponse` validation now honours the service provider configuration of a `ScimProvider`, whether it is passed with `scim_provider=` or entered as a `with provider:` block. Previously it only read `scim_spc=`.\n\n**Change:** in `scim2_models/messages/list_response.py`, the cursor-pagination check in `_check_results_number` now calls `_spc(info)` from `provider.py` instead of `info.context.get(\"scim_spc\")`. `_spc` already gives a explicit `scim_spc=` precedence, then falls back to the provider from the context or the ambient block. That is the same lookup the project's AGENTS.md points to.\n\n**Testing:** the `tests/` suite passes (2090 passed, 3 skipped). Running the whole project fails at collection in `doc/conftest.py` because `sqlalchemy` isn't installed in this environment, which is unrelated to this change. I did not run the issue's snippet directly, and I did not add a test, since the task restricts test edits.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

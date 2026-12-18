@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-jsonargparse-989-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 32.7,
+ "error": "",
+ "tool_calls": 22,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 7,
+  "read_file": 7,
+  "run_tests": 4,
+  "str_replace_based_edit_tool": 1
+ },
+ "cost_usd": 0.084572,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 15731,
+  "cache_read_tokens": 134783,
+  "output_tokens": 3171
+ },
+ "final_text": "I fixed both logging problems in `jsonargparse/_core.py`. I didn't add tests for either case or run your two examples. `test_core.py` and `test_subcommands.py` pass.\n\n- **Duplicate error:** `ArgumentParser.error()` now marks the `ArgumentError` it raises as already logged. If an outer parser catches that error and calls `error()` again, it skips logging a second time. This should leave the `Parser key \"int\"` error in the log once.\n- **Logger not reaching subparsers:** `ArgumentParser` now has its own `logger` setter. Assigning `parser.logger` also sets the same logger on every subcommand parser, so `subparser.logger is logger` should hold. A `foo --int=invalid` error should then be logged once through the dedupe above.\n\nI only ran the full suite up to its first failure, `test_argcomplete.py::test_script_value_completion_after_space`, so the tests after that point never ran. That failure is a missing argcomplete output file in a subprocess script test. I think it's environmental rather than caused by this change, but I didn't confirm that by running it without my change.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,44 @@
+--- a/pyfakefs/fake_filesystem.py
++++ b/pyfakefs/fake_filesystem.py
+@@ -963,6 +963,7 @@
+                 adapted for Windows to allow making dirs unreadable
+         """
+         allow_fd = not self.is_windows_fs or sys.version_info >= (3, 13)
++        self.check_regular_file_with_trailing_separator(path)
+         file_object = self.resolve(
+             path, follow_symlinks, allow_fd=allow_fd, check_owner=True
+         )
+@@ -1006,6 +1007,7 @@
+         """
+         self._handle_utime_arg_errors(ns, times)
+ 
++        self.check_regular_file_with_trailing_separator(path)
+         file_object = self.resolve(path, follow_symlinks, allow_fd=True)
+         if times is not None:
+             for file_time in times:
+@@ -1643,6 +1645,15 @@
+             file_path.endswith(sep) or altsep is not None and file_path.endswith(altsep)
+         )
+ 
++    def check_regular_file_with_trailing_separator(self, path: AnyStr | int) -> None:
++        """Under Posix, raise `ENOTDIR` if ``path`` ends with a separator and
++        points (also via a symlink) to a regular file, as the OS does."""
++        if self.is_windows_fs or not self.ends_with_path_separator(path):
++            return
++        target = self.resolve(path, follow_symlinks=True)
++        if S_ISREG(target.st_mode):
++            self.raise_os_error(errno.ENOTDIR, path)
++
+     def is_filepath_ending_with_separator(self, path: AnyStr) -> bool:
+         if not self.ends_with_path_separator(path):
+             return False
+--- a/pyfakefs/fake_os.py
++++ b/pyfakefs/fake_os.py
+@@ -1010,6 +1010,7 @@
+             return
+         if length < 0 and not self.filesystem.is_windows_fs:
+             self.filesystem.raise_os_error(errno.EINVAL, path)
++        self.filesystem.check_regular_file_with_trailing_separator(path)
+         file_object = self.filesystem.resolve(path)
+         if (
+             not isinstance(file_object, FakeDirectory)

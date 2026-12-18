@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-upath-582-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 11,
+ "seconds": 27.8,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 5
+ },
+ "cost_usd": 0.004613,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 12633,
+  "cache_read_tokens": 99756,
+  "output_tokens": 4071
+ },
+ "final_text": "`UPath` now warns when it gets a known fsspec protocol followed by a relative path, such as `file:path/to/file.txt`, `memory:a/b` or `s3:bucket/key`. It still treats these as local paths (`protocol == \"\"`).\n\n**Changes**\n- **`upath/_protocol.py`**: added `_warn_relative_uri(pth)`. It emits a `UserWarning` only when the string is `<protocol>:<non-empty path>`, the protocol is in fsspec's registry, the path doesn't start with `:` or `/`, and it isn't a `data:` URI. The message contains \"uri with a relative path\" and suggests an absolute URI (e.g. `file:///path/to/file`) or passing `protocol=`.\n- **`upath/core.py`**: `UPath.__new__` calls this helper on the first argument, only when `protocol` is not passed and the argument is a string. It also imports the helper.\n\n**Verification**\n- `test_core.py`, `test_registry.py`, `test_extensions.py` and `implementations/test_local.py` pass.\n- I did not run the five listed cases through a test, because I can't add test files. Tracing the logic by hand, they give the expected results: no warning for `unknownprotocol:abc.txt`, `data:text/plain,abc`, `file:///abs/path`, `simplecache::memory://a/b`, or `UPath(\"file:path/to/file.txt\", protocol=\"\")`.\n- The full `upath` run stops at collection: `upath/tests/test_pydantic.py` imports `aiohttp`, which isn't installed in this environment. That failure predates this change.\n\n**For review**\n- The warning is raised in `__new__` only, so subclasses that build through `__new__` get it too.\n- Chained-URL detection is only the `::` check on the first separator, so a string like `memory:a::b` would also be exempt from the warning.",
+ "files_changed": [
+  "upath/_protocol.py",
+  "upath/core.py"
+ ],
+ "lines_added": 35,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

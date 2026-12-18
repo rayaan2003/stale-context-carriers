@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1220-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 35.4,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.028194,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 5649,
+  "cache_read_tokens": 22184,
+  "output_tokens": 1182
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so `'Mode: ' + condition.rx.where('on', 'off') + '!'` and `.rx.value` should work. The fix is one line in `param/reactive.py`: the bound result is now wrapped with `.rx()`, as `.when` already does.\n\nThe existing `where` tests and the other rx and reactive tests in `tests` pass. I did not run your two snippets from the issue directly, and I did not add a test for the case where `y` changes while the condition is true.\n\nBy my reading of the code, that case is already handled. The result depends only on the condition and an internal trigger. The trigger fires for `x` only while the condition is true and for `y` only while it is false. I did not change that logic.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

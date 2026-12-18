@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 33.5,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 5,
+  "read_file": 9,
+  "run_tests": 3
+ },
+ "cost_usd": 0.006862,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 21511,
+  "cache_read_tokens": 123553,
+  "output_tokens": 5872
+ },
+ "final_text": "I added the missing `ENOTDIR` check for `chmod`, `utime` and `truncate` on POSIX fake filesystems. The existing `fake_os_test.py` and `fake_filesystem_test.py` suites pass (574 and 303 passed, with the rest skipped). I did not add a test for the new behaviour, since you asked me not to touch test files.\n\n**Changes**\n\n- **`pyfakefs/fake_filesystem.py`**\n  - New helper `raise_for_posix_path_ending_with_separator(path, file_object, follow_symlinks)`. It returns early for file descriptors and under the Windows fake filesystem. Otherwise it delegates to the existing `raise_for_filepath_ending_with_separator`, which `stat` already uses.\n  - `FakeFilesystem.chmod` and `FakeFilesystem.utime` call the helper right after resolving the object.\n- **`pyfakefs/fake_os.py`**\n  - `FakeOsModule.truncate` calls the helper right after resolving, before the permission check and before any size change. The file keeps its size when the error is raised.\n\n**Behaviour for the cases in the issue**\n\n- `\"/foo/file/\"` on a regular file now raises `ENOTDIR` for all three calls.\n- A symlink to a regular file followed by a separator also raises `ENOTDIR`, because the resolved target is a regular file.\n- A trailing separator on a directory or a symlink to a directory is unaffected.\n- Windows behaviour is unchanged, since the helper returns early there.\n\n**Things to be aware of**\n\n- The full `pytest` run aborts in a `pytest_tests/hook_test/conftest.py` hook. That hook opens a path through the fake filesystem and fails because `/work` does not exist in the fake FS. I ran the two relevant test modules directly instead.\n- macOS also gets the check, because the existing helper treats it the same as other POSIX systems when `macos_handling` is off. This matches the issue's POSIX framing, but I did not verify it against real macOS behaviour.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 20,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

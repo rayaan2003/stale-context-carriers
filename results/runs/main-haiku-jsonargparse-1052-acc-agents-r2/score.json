@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 24,
+ "seconds": 84.9,
+ "error": "",
+ "tool_calls": 35,
+ "tools_used": {
+  "edit_file": 13,
+  "grep": 6,
+  "read_file": 9,
+  "run_tests": 7
+ },
+ "cost_usd": 0.011318,
+ "tokens": {
+  "input_tokens": 50,
+  "cache_write_tokens": 23595,
+  "cache_read_tokens": 340905,
+  "output_tokens": 9908
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, following the same pattern as `Namespace`. The suite passes (2946 passed) apart from two tests excluded as environmental: the argcomplete script-completion test and `test_path_fsspec_zipfile`, which fails with \"DID NOT RAISE\" and doesn't touch this code. I could not run the new error paths directly, because the tools only run pytest and I was not permitted to add tests, so the behaviour is verified by reading the code only.\n\nChanges:\n\n- **`jsonargparse/_common.py`**: added `unset_not_supported_message` with the exact wording from the spec.\n- **`jsonargparse/_typehints.py`**: `is_supported_typehint` raises that message when the type is `type(Unset)`. This covers `add_argument(type=Union[type(Unset), bool])`, which should produce the error starting with the required text.\n- **`jsonargparse/_signatures.py`**:\n  - New helper `has_unset_type`, which recursively checks an annotation for `type(Unset)`. It only recurses into real tuples or lists, because some objects have a non-tuple `__args__`, which broke the first version.\n  - In `_add_signature_parameter`, an annotation containing `Unset`'s type fails inside the existing `try`, so the error is wrapped as `Unable to add parameter \"a1\" from \"<source>\": ...`.\n  - After the dataclass `default_factory` is resolved, a default that is `Unset` raises the same wrapped error. This covers `x: Any = Unset` and factories returning `Unset`.\n\nThings a reviewer should know:\n\n- The default check runs after the existing skip for names starting with `_`. Such parameters are not added to the parser anyway, so they are not rejected. Say if you want them rejected too.\n- `add_argument(..., default=Unset)` is not blocked, since the spec only asked for `add_class_arguments` to reject defaults. It is a small follow-up if wanted.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

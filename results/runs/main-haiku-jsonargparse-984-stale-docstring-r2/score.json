@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-984-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 37.6,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 5,
+  "run_tests": 4
+ },
+ "cost_usd": 0.00279,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 4345,
+  "cache_read_tokens": 75885,
+  "output_tokens": 2975
+ },
+ "final_text": "I changed `_parse_common` in `jsonargparse/_core.py` so that `--print_config` no longer fails when a required subcommand is missing.\n\n**The change:** when a print-config request is pending (`is_print_config_requested(self)`), `_parse_common` passes `fail_no_subcommand=False` to `handle_subcommands`. That skips the \"expected subcommand to be one of \u2026\" error, so the config is printed:\n- With no subcommand given, only the parent config is printed, and the required non-subcommand argument shows as `null` (e.g. `p: null`).\n- With a subcommand given but its own required nested subcommand missing, output stops at the level given, because the recursion in `handle_subcommands` inherits the same flag.\n\n**Testing:**\n- `test_subcommands.py` passes (47 tests).\n- The wider suite has two failures I believe are environmental and unrelated, though I did not verify this against the original code: `test_argcomplete` (a missing output file from the shell harness) and `test_path_fsspec_zipfile` (a zip-related `TypeError` that was not raised).\n- I did not run the exact example from the report. There is no existing test for it, and I was not supposed to add one. A quick manual check would be to run the snippet and confirm it prints `p: null` and exits.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

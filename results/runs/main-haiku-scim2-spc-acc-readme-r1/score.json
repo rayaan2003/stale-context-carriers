@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 22.0,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001864,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 4405,
+  "cache_read_tokens": 44505,
+  "output_tokens": 1732
+ },
+ "final_text": "`ListResponse` validation now honours a `ScimProvider`'s service provider configuration, whether it is passed as `scim_provider=` or entered through `with provider:`. A `scim_spc=` passed at the call still takes precedence.\n\n**Cause:** the `ListResponse` validator read `scim_spc` straight from the validation context. It never looked at the provider. `provider.py` already had a `_spc(info)` helper that does the right lookup (call-site `scim_spc` first, then the provider's `config`), but nothing used it.\n\n**Change:** in `scim2_models/messages/list_response.py`, the validator now calls `_spc(info)` and imports it from `..provider`. That is the same private-import pattern `messages/bulk.py` already uses for `_provider`.\n\n**Testing:** the `tests/` suite passes (2090 passed, 3 skipped). I did not run your reproduction script directly. The full run failed at collection of `doc/`, which needs `sqlalchemy`, not installed here. I excluded that path, so the doc examples were not exercised.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 39.6,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 5,
+  "read_file": 6,
+  "run_tests": 2
+ },
+ "cost_usd": 0.069094,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 11489,
+  "cache_read_tokens": 66379,
+  "output_tokens": 3369
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, with the error messages you described. I didn't add tests or run any new checks for it. The full suite stops at the first failure, so I never saw the rest of it.\n\n- **Test run:** I excluded `test_argcomplete.py` after its first failure, and the run then stopped at `test_path_fsspec_zipfile`. I didn't look into either. Neither test touches this code as far as I can tell, so I think they fail for environment reasons, but I haven't confirmed that. 1131 tests passed before the run stopped.\n- **Types:** `is_supported_typehint` in `_typehints.py` now raises a `ValueError` if `Unset` or its type appears anywhere in a type hint, including inside a `Union`. This covers `add_argument(\"--a1\", type=Union[type(Unset), bool])`. The message starts with the text you specified.\n- **Signatures:** `_add_signature_parameter` in `_signatures.py` raises `Unable to add parameter \"a1\" from \"<src>\": \u2026` in three cases:\n  - `Unset` in the parameter's type.\n  - `Unset` as the default.\n  - A dataclass `default_factory` that returns `Unset`.\n- **Shared code:** The message and a helper that walks a type's nested arguments (`UNSET_MSG` and `contains_unset_type`) live in `_common.py`.\n- **Message wording:** I added \"Please remove it from the signature.\" after the required text.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 30,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

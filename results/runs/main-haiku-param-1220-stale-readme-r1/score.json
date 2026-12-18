@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 82.7,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 7,
+  "run_tests": 3
+ },
+ "cost_usd": 0.003359,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 9545,
+  "cache_read_tokens": 60481,
+  "output_tokens": 3121
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so it supports operators and `.rx.value` and updates when the condition changes.\n\n**The fix:** in `param/reactive.py`, `where` built its result with `bind(...)` but never converted it to an `rx`. I added `.rx()` to the return, matching what the `value` method already does. That was the only change.\n\n**Watcher behaviour:** the existing trigger logic already meets the requirement. Changes to `y` only fire a trigger while the condition is false, so with the condition true, a change to `y` doesn't notify watchers.\n\n**Verification:** the full test suite passes (1895 passed, 48 skipped, 2 xfailed). I didn't run the exact snippets from the issue or add a test for the watcher case, since I wasn't permitted to add test files.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

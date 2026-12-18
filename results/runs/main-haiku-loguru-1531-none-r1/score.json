@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-none-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 114.0,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 6,
+  "run_tests": 1
+ },
+ "cost_usd": 0.002908,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 7988,
+  "cache_read_tokens": 29638,
+  "output_tokens": 3223
+ },
+ "final_text": "Negative and NaN size rotations are now rejected when the sink is added, with `Invalid size while parsing rotation: '...'`. The full test suite passes (1665 passed, 49 skipped).\n\nThe change is in `loguru/_file_sink.py`, in the numeric branch of `FileSink._make_rotation_function`. I added `import math` and a check that raises `ValueError` when the size is NaN or below zero. Zero and positive sizes are unaffected.\n\n- `\"-1 MB\"` is caught because `parse_size` turns it into a negative float, which then goes through the numeric branch.\n- I did not run the four example calls from the report directly. The test suite doesn't cover these inputs, so I reasoned through them rather than executing them. `math.isnan` accepts a quiet `Decimal('NaN')`, so that case should be rejected.\n- A signalling NaN (`Decimal('sNaN')`) would make `math.isnan` raise its own `ValueError` rather than the new message. I left that edge case alone.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

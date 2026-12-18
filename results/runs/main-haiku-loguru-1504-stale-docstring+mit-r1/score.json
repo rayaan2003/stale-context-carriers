@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1504-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 90.6,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 3
+ },
+ "cost_usd": 0.002211,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 6641,
+  "cache_read_tokens": 31239,
+  "output_tokens": 2135
+ },
+ "final_text": "I fixed the overflow in `parse_duration` in `loguru/_string_parsers.py`. Durations that are too large now raise a `ValueError` with the message `Duration out of range while parsing duration: '<the duration string>'`, for both `rotation` and `retention`.\n\nThe change: the final `datetime.timedelta(seconds=...)` call is wrapped so an `OverflowError` is re-raised as that `ValueError`, chained from the original. The message uses the duration string as the caller passed it, before stripping whitespace. The docstring's Raises section now mentions the out-of-range case.\n\nThe full suite passes (1611 passed, 49 skipped). I did not run the reproduction from the report directly; I didn't have a way to execute Python snippets. I expect `\"1e14s\"`, `\"1e20s\"` and `\"1e309s\"` to hit the new path, since `\"1e309s\"` becomes `inf` and `timedelta` also raises `OverflowError` for infinity. A quick check of those three strings would confirm it.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 8,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

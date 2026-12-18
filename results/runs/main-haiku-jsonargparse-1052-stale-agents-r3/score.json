@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 19,
+ "seconds": 54.1,
+ "error": "",
+ "tool_calls": 28,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 7,
+  "read_file": 8,
+  "run_tests": 3,
+  "write_file": 3
+ },
+ "cost_usd": 0.008525,
+ "tokens": {
+  "input_tokens": 40,
+  "cache_write_tokens": 17095,
+  "cache_read_tokens": 206051,
+  "output_tokens": 8648
+ },
+ "final_text": "`Unset` is now rejected early, in the same way as `Namespace`, both as a type and as a signature default. I could not run an end-to-end check of the new error messages, so the behaviour is verified by reasoning and by the existing test suite.\n\n**Changes**\n- **`jsonargparse/_typehints.py`**\n  - Added `UNSET_NOT_SUPPORTED_MESSAGE` with the required text.\n  - Added `has_unset_type()`, which recursively checks whether a type hint is or contains the `Unset` type. It also walks `Callable` argument lists.\n  - `is_supported_typehint` raises `ValueError` with that message when given the `Unset` type. This covers `Union[type(Unset), bool]` and `Any`-style cases, and it is the path `add_argument` uses.\n- **`jsonargparse/_signatures.py`**\n  - In `_add_signature_parameter`, after dataclass `default_factory` is resolved, it raises `Unable to add parameter \"<name>\" from \"<src>\": jsonargparse.Unset is only intended ... not supported as a type or default. ...` when the default is `Unset` or the annotation contains the `Unset` type. This covers plain defaults and factories that return `Unset`.\n\n**Verification**\n- `test_signatures.py` (92 passed, 1 skipped) and `test_typehints.py` (732 passed) pass.\n- The full suite stops at an existing `test_argcomplete.py` failure (a missing output file during shell completion). I did not investigate it, and it is unrelated to this change.\n\n**For review**\n- I could not execute a scratch script, so the exact messages for the three class-argument cases (`Union` type, `Any = Unset` default, dataclass factory) are untested. The `add_argument` check is covered by the same mechanism as the existing `Namespace` test.\n- I created `check_unset_tmp.py` in the repo root during testing and could not delete it. It is now empty, so please remove it.\n- `add_argument(..., default=Unset)` is not rejected. The spec covered only types and signature defaults, so I left that alone.",
+ "files_changed": [
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

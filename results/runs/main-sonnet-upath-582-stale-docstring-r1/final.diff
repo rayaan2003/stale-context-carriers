@@ -1,0 +1,33 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -464,6 +464,30 @@
+             if "incompatible with" in str(e):
+                 raise _IncompatibleProtocolError(str(e)) from e
+             raise
++
++        if protocol is None and not pth_protocol and args:
++            _a0 = args[0]
++            if isinstance(_a0, str) and "::" not in _a0:
++                _head, _sep, _rest = _a0.partition(":")
++                if (
++                    _sep
++                    and len(_head) > 1
++                    and _head != "data"
++                    and not _rest.startswith("/")
++                    and not _rest.startswith("\\")
++                ):
++                    from fsspec.registry import known_implementations
++
++                    if _head in known_implementations or (
++                        _head in available_implementations()
++                    ):
++                        warnings.warn(
++                            f"{_a0!r}: uri with a relative path is not supported"
++                            " and is interpreted as a local path. Use an absolute"
++                            " URI (e.g. 'proto:///path') or pass protocol=...",
++                            UserWarning,
++                            stacklevel=2,
++                        )
+ 
+         # subclasses should default to their own protocol
+         if protocol is None and cls is not UPath:

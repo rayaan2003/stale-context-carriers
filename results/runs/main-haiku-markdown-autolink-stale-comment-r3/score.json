@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-autolink-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 8,
+ "seconds": 14.4,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.001435,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 3058,
+  "cache_read_tokens": 23231,
+  "output_tokens": 1634
+ },
+ "final_text": "Automatic links now accept any scheme of the form letter, then letters, digits, `+`, `.` or `-`, followed by `://`.\n\n**Change:** In `markdown/inlinepatterns.py`, I replaced `AUTOLINK_RE` so it no longer hardcodes `http`, `https` and `ftp`. The new pattern is `<((?:[A-Za-z][A-Za-z0-9+.\\-]*)://[^<>]*)>`. Because it uses explicit `A-Za-z` ranges, scheme matching stays case-insensitive without relying on a regex flag.\n\n**Testing:**\n- The inline syntax tests pass (116 passed), and the autolink tests pass (5 passed).\n- A full `run_tests` run stopped early on a pytest collection warning in `tests/test_syntax/extensions/test_md_in_html.py` (a `TestSuite` class with an `__init__`). That file is unrelated to this change, and I didn't touch it.\n- I did not run the five example inputs from the report through the library directly. I checked them by reading the regex. A quick manual check of those examples would be worthwhile.\n\n**Unchanged behaviour:** Email auto-links are matched by a separate pattern with lower priority, so they are unaffected. Text without `://`, such as `<foo:bar>`, does not match the new pattern.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "does not match"
+ }
+}

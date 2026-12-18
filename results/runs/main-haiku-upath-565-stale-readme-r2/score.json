@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-upath-565-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 25.8,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 5,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.003851,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 8309,
+  "cache_read_tokens": 59232,
+  "output_tokens": 4438
+ },
+ "final_text": "I changed `UPath.rmdir()` in `upath/core.py` so the default is still recursive, but a non-empty directory now emits a `FutureWarning` that mentions 0.4.0 when `recursive` isn't passed.\n\n- **Default, non-empty directory:** removes the directory and its contents, with a `FutureWarning` pointing at the 0.4.0 change.\n- **`recursive=True`:** removes it with no warning.\n- **Empty directory, default:** no warning.\n- **`recursive=False`:** removes an empty directory and raises `OSError(\"Not recursive and directory not empty ...\")` for a non-empty one.\n\nThe parameter now defaults to `UNSET_DEFAULT` so the code can tell \"not passed\" apart from an explicit `True`. I also added a small `_has_children()` helper. The old code called `next(self.iterdir())` with no default, which would raise `StopIteration` on an empty directory; the helper avoids that.\n\nVerification: the full `upath/tests` run stops at collection because `aiohttp` isn't installed (`test_pydantic.py`). The `rmdir`-keyword tests under `upath/tests/implementations` pass (8 passed, 19 skipped). I didn't add a test for the warning itself, since I was asked not to touch test files, so the warning path is checked by reading the code rather than by a test run.\n\nFor the reviewer:\n- `LocalPath.rmdir()` (in `upath/implementations/local.py`) is not changed. It already overrides the method with pathlib's non-recursive default, so a non-empty local directory raises `OSError` today and gets no warning. The issue's behaviour therefore applies to the generic `UPath` implementations only. If you want local paths to follow the same deprecation path, that's a separate change.\n- The `FutureWarning` is raised with `stacklevel=2`, so it points at the caller's line.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 26,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

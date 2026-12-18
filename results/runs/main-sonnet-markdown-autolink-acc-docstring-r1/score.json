@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-markdown-autolink-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 14.2,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.027456,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 6569,
+  "cache_read_tokens": 26847,
+  "output_tokens": 832
+ },
+ "final_text": "Automatic links now work for any scheme, so `<ssh://example.org>` and `<git+ssh://git@example.org/repo.git>` become links. I haven't run those inputs through the converter directly.\n\nThe change is one line in `markdown/inlinepatterns.py`. `AUTOLINK_RE` now matches `<` plus a scheme and `://`, up to the closing `>`. The scheme is a letter followed by letters, digits, `+`, `.` or `-`. The match is case-insensitive.\n\nI didn't touch the email auto-link pattern. `<foo:bar>` has no `://`, so the new pattern doesn't match it.\n\nThe inline syntax tests pass (116 passed). A full `run_tests` run stopped on a collection error in `tests/test_syntax/extensions/test_md_in_html.py`. That is a pytest warning about a `TestSuite` class with an `__init__`, which this change doesn't touch. I didn't run the rest of the suite beyond that, and I didn't add new tests.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "doesn't match"
+ }
+}

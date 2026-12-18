@@ -1,0 +1,63 @@
+{
+ "run_id": "main-sonnet-param-1296-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 13.3,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 2
+ },
+ "cost_usd": 0.029908,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 5236,
+  "cache_read_tokens": 13644,
+  "output_tokens": 1543
+ },
+ "final_text": "I added a helper, `_safe_contains`, in `param/parameters.py`, and `Selector` now uses it for its membership checks. I haven't run any tests, and I didn't try the NumPy example from your report.\n\nThe helper goes through the objects one at a time. It accepts a value that is the same object, by identity, or that compares equal. If a comparison raises `TypeError` or `ValueError`, it skips that object and carries on, so a later match is still found.\n\nThree places now use it:\n- **`_validate_value`:** with `check_on_set=True`, a value that isn't among the objects still gives the usual \"does not accept\" `ValueError`, not the comparison error.\n- **`_ensure_value_is_in_objects`:** with `check_on_set=False`, a new value is appended once, and setting it again doesn't add it twice. An accepted value leaves the list unchanged.\n- **`ListSelector.compute_default()`:** it only appends the objects that are missing.\n\n`ListSelector` goes through these same paths, so it is covered. `ObjectSelector` is a subclass of `Selector` and inherits the fix.\n\nI left two other `in` checks as they were, since they work on file paths: `FileSelector.update` and `MultiFileSelector.update`.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

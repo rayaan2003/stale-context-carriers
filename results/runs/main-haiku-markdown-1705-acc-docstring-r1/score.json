@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-1705-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 13.1,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001722,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 5093,
+  "cache_read_tokens": 26491,
+  "output_tokens": 1636
+ },
+ "final_text": "A valueless `id` on a heading is now treated as no id, so `toc` generates a slug for it. The fix is in `markdown/extensions/toc.py`.\n\n`attr_list` stores a bare `{id}` as `None`. The `toc` treeprocessor then added that `None` to the set of used ids and later passed it to `unescape()`, which raised the `TypeError`. I changed two checks to test for `None` rather than key presence:\n\n- **Collecting used ids:** a `None` id is no longer added to the set.\n- **Assigning ids:** a heading whose id is `None` gets a generated slug, the same as a heading with no id. A real id such as `{#custom}` is still kept.\n\nThe `toc` and `attr_list` test files pass (67 and 27 tests). I did not run the `#d {id}` example directly, and I did not run the full suite. The full run stopped on a pytest collection error in `tests/test_syntax/extensions/test_md_in_html.py`, which is unrelated to this change.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

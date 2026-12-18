@@ -1,0 +1,74 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import re
++import warnings
+ from collections import ChainMap
+ from pathlib import PurePath
+ from typing import TYPE_CHECKING
+@@ -28,6 +29,13 @@
+ _DATA_URI_RE = re.compile(r"^data:[^,]*,")
+ 
+ 
++# Matches URIs of the form "protocol:relative/path" (no slashes after the colon
++# and no chained "::" separator)
++_RELATIVE_URI_RE = re.compile(
++    r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![:/])(?P<path>.+)"
++)
++
++
+ def _match_protocol(pth: str) -> str:
+     if m := _PROTOCOL_RE.match(pth):
+         return m.group("protocol")
+@@ -37,6 +45,28 @@
+ 
+ 
+ _fsspec_registry_map = ChainMap(_registry, _known_implementations)
++
++
++def _check_relative_uri(pth: str) -> None:
++    """warn if a known fsspec protocol URI is given with a relative path
++
++    e.g. ``file:path/to/file.txt``, which is interpreted as a local path.
++    """
++    if not isinstance(pth, str) or _DATA_URI_RE.match(pth):
++        return
++    m = _RELATIVE_URI_RE.match(pth)
++    if m is None:
++        return
++    protocol = m.group("protocol")
++    if protocol not in _fsspec_registry_map:
++        return
++    warnings.warn(
++        f"{pth!r} is a uri with a relative path and is interpreted as a local"
++        f" path. Use an absolute uri (e.g. {protocol}:///{m.group('path')})"
++        f" or pass protocol={protocol!r} explicitly to silence this warning.",
++        UserWarning,
++        stacklevel=3,
++    )
+ 
+ 
+ def _fsspec_protocol_equals(p0: str, p1: str) -> bool:
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -37,6 +37,7 @@
+ from upath._flavour import upath_get_kwargs_from_url
+ from upath._flavour import upath_urijoin
+ from upath._info import UPathInfo
++from upath._protocol import _check_relative_uri
+ from upath._protocol import compatible_protocol
+ from upath._protocol import get_upath_protocol
+ from upath._stat import UPathStatResult
+@@ -451,6 +452,10 @@
+                 stacklevel=2,
+             )
+             protocol = storage_options.pop("scheme")
++
++        # warn about known protocol URIs with relative paths
++        if protocol is None and args and isinstance(args[0], str):
++            _check_relative_uri(args[0])
+ 
+         # determine the protocol
+         try:

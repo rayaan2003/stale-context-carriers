@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonpickle-660-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 4,
+ "seconds": 14.6,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.015253,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 3209,
+  "cache_read_tokens": 10105,
+  "output_tokens": 620
+ },
+ "final_text": "I added `py/b64` and `py/b85` to the `RESERVED` set in `jsonpickle/tags.py`. They were missing from it, while the other tags, including `py/bytes`, were already there. The encoder escapes reserved key names with `keys=True`, and the decoder drops them with `keys=False`. So these two keys now behave like `py/bytes`.\n\nI did not run your example directly, and I did not add a test for it. The existing suite passes (502 passed, 4 skipped).",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

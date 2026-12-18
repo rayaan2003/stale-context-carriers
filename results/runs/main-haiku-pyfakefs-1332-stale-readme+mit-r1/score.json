@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 15.0,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002469,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 7330,
+  "cache_read_tokens": 29503,
+  "output_tokens": 2512
+ },
+ "final_text": "`os.ftruncate` now works on open files in the fake filesystem.\n\n**Cause:** `ftruncate` checked `isinstance(file_object, FakeFileWrapper)` on the result of `get_open_file(fd).get_object()`. But `get_object()` returns the underlying `FakeFile`, never the wrapper, so the check always failed and every call raised `EBADF`.\n\n**Fix** (`pyfakefs/fake_os.py`, `ftruncate`): the type check now runs on the open-file wrapper returned by `get_open_file(fd)`, and the size is set on `open_file.get_object()`. An invalid descriptor still raises `EBADF` from `get_open_file`, and a descriptor that isn't a regular file wrapper still gets `EBADF`.\n\n**Verification:** `fake_os_test.py` passes (544 passed, 547 skipped). The skips are the existing real-filesystem and platform skips, and `test_ftruncate` ran. I didn't run the full suite.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

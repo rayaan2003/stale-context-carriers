@@ -1,0 +1,60 @@
+{
+ "run_id": "main-opus-param-1218-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 63.4,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 4,
+  "read_file": 5,
+  "run_tests": 2,
+  "write_file": 1
+ },
+ "cost_usd": 0.15609,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 12552,
+  "cache_read_tokens": 104723,
+  "output_tokens": 3614
+ },
+ "final_text": "I fixed it: setting a class-level default on a subclass now works even if the parameters were looked up before the assignment. The full test suite passes (2071 passed, 51 skipped, 2 xfailed). I couldn't run your example itself, though: I wasn't allowed to put a test file outside the repo or add one inside it. The reasoning below is why I expect it to pass.\n\n**Cause:** `B.p = {'x': 1}` copies the `Parameter` from `A`, puts the copy on `B`, and sets the new default on that copy. But `B`, and subclasses like `C`, had already saved their parameter lists during the earlier lookups. That saved list, plus the per-class lists used when creating instances, still pointed at `A`'s parameter. So new instances kept getting `A`'s default.\n\n**Fix:** in `param/parameterized.py` I added a `_clear_params_cache()` method to `ParameterizedMetaclass`. It clears the saved parameter lists on the class and on all its subclasses, so they are rebuilt from the class dictionaries the next time they're needed. It runs:\n- when `__setattr__` puts a copied parameter on a subclass (your case);\n- when a new `Parameter` object is assigned to a class attribute, which had the same stale-list problem.\n\nWith the lists rebuilt, `B` and `C` pick up `B`'s copy, `D` keeps its own parameter, and `A` is unchanged.\n\nFor review: the subclass walk uses `type.__subclasses__` recursively. Each class's saved list is replaced with a new empty dict rather than emptied in place, because the old dict might still be referenced somewhere. A test that does the lookups before the assignment, like your example, would be worth adding to the suite.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 22,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

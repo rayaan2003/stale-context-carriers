@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-jsonargparse-984-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 14,
+ "seconds": 37.9,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 5,
+  "read_file": 5,
+  "run_tests": 3,
+  "write_file": 1
+ },
+ "cost_usd": 0.004936,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 10469,
+  "cache_read_tokens": 118038,
+  "output_tokens": 4887
+ },
+ "final_text": "I changed `get_subcommands` in `jsonargparse/_subcommands.py` so a missing required subcommand no longer raises when `--print_config` was requested. I couldn't run your example directly: the sandbox only lets me run pytest and I couldn't write a scratch script outside the repo. So I checked the change by reading the code and ran the existing tests.\n\n**The change:** before raising the \"expected ... to be one of ...\" error, the code now checks whether print-config is requested anywhere up the parser chain. If it is and no subcommand was given, it returns no subcommand. The caller then skips the subcommand and the parent's config is printed with the missing required argument as `null`.\n\n- **No subcommand given:** only the parent's config is printed, so your example should print `p: null` and exit.\n- **Subcommand given, its nested required subcommand missing:** the nested check hits the same path, so output stops at the level that was given.\n\n**Verification:**\n- `jsonargparse_tests/test_subcommands.py` passes (47 passed).\n- The `print_config` tests in `test_core.py` pass (5 passed).\n- The full run stopped at one failure in `test_argcomplete.py::test_script_value_completion_after_space`. It's a missing output file during shell completion, which looks environmental and unrelated to this change, but I didn't confirm that.\n\n**For review:** the bypass only applies when `subcommand is None`, so an invalid subcommand name still raises. The check relies on `parent_parser` being set on subparsers, which `_subcommands.py` already does.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-989-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 45.9,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 6,
+  "read_file": 6,
+  "run_tests": 4
+ },
+ "cost_usd": 0.081412,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 14509,
+  "cache_read_tokens": 128837,
+  "output_tokens": 3220
+ },
+ "final_text": "I fixed both logging problems in `jsonargparse/_core.py`. I didn't write or run tests for your two examples. The existing subcommand tests pass.\n\n- **Duplicate errors:** `ArgumentParser.error()` now marks the error it raises as already logged. When an outer parser catches an error from a nested parse, it checks the cause/context chain for that mark and skips logging again. So `{\"int\": \"invalid\"}` under `--cfg` should log the `Parser key \"int\"` error once.\n- **Logger not reaching subcommands:** I added a `logger` property on `ArgumentParser` whose setter also sets the logger on every parser registered under `_subcommands_action`. That covers aliases and nested levels. Setting `parser.logger = logger` after `add_subcommand` should now give `subparser.logger is logger`. It should also log a `foo --int=invalid` error once.\n\nThe full suite stops at the first failure each time, so some tests after the failure points were not reached. I saw two failures, neither in code I touched:\n- `test_argcomplete.py::test_script_value_completion_after_space` fails because its output file `argcomplete.out` is never created. It fails inside the test's subprocess helper.\n- `test_paths.py::test_path_fsspec_zipfile` fails because an expected `TypeError` isn't raised.\n\nI didn't confirm they also fail without my change.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 22,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

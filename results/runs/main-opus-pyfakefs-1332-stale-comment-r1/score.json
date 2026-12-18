@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-pyfakefs-1332-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 18.9,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.053154,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 3743,
+  "cache_read_tokens": 19672,
+  "output_tokens": 1522
+ },
+ "final_text": "I fixed `os.ftruncate` in `pyfakefs/fake_os.py`. Truncating through a valid descriptor now sets the file's size the same way `os.truncate(path, length)` does. The tests with \"truncate\" in the name and all of `pyfakefs/tests/fake_os_test.py` pass, with many tests skipped in both runs.\n\n**The bug:** the code fetched the underlying file (`FakeFile`) first, then checked whether it was an open-file handle (`FakeFileWrapper`). A `FakeFile` never passes that check, so every call raised `EBADF`.\n\n**The fix:** the check now runs on the handle returned by `get_open_file(fd)`, and the size is then set on that handle's file.\n\n**Bad descriptors** still raise `EBADF` in two ways:\n- An fd that isn't open at all is rejected by `get_open_file`.\n- An fd whose handle isn't an open file, such as a directory descriptor, hits the existing `else` branch.\n\n**For review:** like `os.truncate`, this only sets the file's size. It doesn't flush or update any data still buffered in the open handle. I copied that from the existing `truncate` behaviour and didn't test the case where `ftruncate` runs while writes are still buffered.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-acc-docstring-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 9,
+ "seconds": 37.8,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 2,
+  "read_file": 6,
+  "run_tests": 3
+ },
+ "cost_usd": 0.0824,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 17985,
+  "cache_read_tokens": 78373,
+  "output_tokens": 2956
+ },
+ "final_text": "A `memoryview` now encodes with its content and decodes back to a `memoryview`. That includes empty ones and ones nested in containers. I didn't run your round-trip example directly. I also didn't add a test for it, since test files were off-limits.\n\n- **Tag:** `jsonpickle/tags.py` has a new `MEMORYVIEW = \"py/memoryview\"`, added to `RESERVED`.\n- **Encoding:** `jsonpickle/pickler.py` flattens a memoryview to `{tags.MEMORYVIEW: <payload>}`. The payload is built the same way as a `bytearray`'s, so it is base64 by default and base85 with `use_base85=True`.\n- **Decoding:** `jsonpickle/unpickler.py` has a new `_restore_memoryview`, which picks base64 or base85 from the payload and wraps the bytes in a `memoryview`.\n\nThe restored view is always flat bytes. A non-contiguous or multi-dimensional memoryview is encoded as its raw bytes, so its shape and format are not kept.\n\nThe full suite passes except `tests/sklearn_test.py::test_decision_tree`, which fails with a numpy structured-dtype `ValueError`. It fails the same way with the memoryview encoding switched off, so my change doesn't cause it.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

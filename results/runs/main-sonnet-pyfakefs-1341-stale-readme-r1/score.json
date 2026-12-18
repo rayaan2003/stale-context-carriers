@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 26.8,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 7,
+  "run_tests": 2
+ },
+ "cost_usd": 0.054989,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 12165,
+  "cache_read_tokens": 71822,
+  "output_tokens": 1735
+ },
+ "final_text": "Root can now rename files in a directory it doesn't own, even with mode `0o700`. Non-root users should still get `EACCES`. I didn't run your exact scenario, and I didn't add a test for it.\n\nThe cause was in `pyfakefs/fake_filesystem.py`. The lookup of an entry's parent directory checked read permission on that directory with no exception for root. I added an `is_root()` bypass to that check, so root skips it.\n\n`pyfakefs/tests/fake_os_test.py` passes: 544 passed, 547 skipped. Running the whole suite crashes in this environment, in the `pytest_tests/hook_test` conftest hook. That is why I only ran the one file.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

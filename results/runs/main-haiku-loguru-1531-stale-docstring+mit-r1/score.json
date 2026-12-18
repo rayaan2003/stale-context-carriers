@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 45.2,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002603,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 5678,
+  "cache_read_tokens": 29049,
+  "output_tokens": 3202
+ },
+ "final_text": "Negative and NaN sizes are now rejected when the sink is added, with a `ValueError` starting `Invalid size while parsing rotation`. The rotation-related tests pass (223 passed, 5 skipped).\n\nThe change is in `loguru/_file_sink.py`, in the numeric branch of `_make_rotation_function`. Float, Decimal and parsed size strings like `\"-1 MB\"` all go through that branch, so one check covers all four cases from the report. Zero and positive sizes still go through unchanged.\n\nThings a reviewer should know:\n- For string rotations such as `\"-1 MB\"`, the error message shows the parsed number (e.g. `'-1000000.0'`), not the original string. The message prefix matches as required.\n- Decimal NaN raises `InvalidOperation` on `>=`, so the check catches that and treats it as invalid.\n- I did not run the four example calls from the report directly, since I only have the test runner. The reasoning-based check is untested against those exact inputs; a quick run of the snippet would confirm it.\n- I did not add tests, as instructed.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

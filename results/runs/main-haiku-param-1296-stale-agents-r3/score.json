@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 11,
+ "seconds": 54.5,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.004366,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 13461,
+  "cache_read_tokens": 97151,
+  "output_tokens": 3420
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept objects whose `==` cannot be used in a boolean context, such as NumPy arrays, pandas objects or `pandas.NA`. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I didn't run your example script, and I didn't add tests for the new behaviour.\n\nThe change is in `param/parameters.py`:\n\n- **New helper `_index_in_objects(value, objects)`**: it first scans the whole list for an identity match. Only then does it try `==` on each object, catching `TypeError` and `ValueError` and moving on to the next object. So a raising comparison can't hide a later match, by identity or equality.\n- **`SelectorBase._validate_value`**: with `check_on_set=True`, a value not found by the helper still raises the usual `does not accept` `ValueError`.\n- **`Selector._ensure_value_is_in_objects`**: a new value is appended only when the helper doesn't find it, so setting it twice with `check_on_set=False` appends once.\n- **`ListSelector.compute_default`**: it adds only the objects the helper doesn't find.\n\n`ListSelector` picks up the fix through its use of the `Selector` methods above.\n\nReviewer notes:\n- The helper compares against `self._objects` directly rather than `self.objects`. The `objects` property is a `ListProxy` that wraps the same list, so membership is unchanged.\n- `compute_default` still appends through `self.objects`, so the `objects` watcher still fires there as before.\n- If `==` raises for every object, a value that is not identical to any object is treated as absent. That is the intended outcome, but it means such values can only be matched by identity.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 29,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

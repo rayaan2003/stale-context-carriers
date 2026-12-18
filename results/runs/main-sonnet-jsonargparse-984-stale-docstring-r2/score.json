@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-984-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 24.9,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 4,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.054956,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 11163,
+  "cache_read_tokens": 64597,
+  "output_tokens": 2055
+ },
+ "final_text": "`--print_config` no longer fails when a required subcommand is missing. The change is in `get_subcommands` in `jsonargparse/_subcommands.py`.\n\nIt now returns early when no subcommand was given and a print-config request is active. Before, it raised the \"expected subcommand\" error. The parent config is therefore printed as usual, so your example should print `p: null` and exit. If a subcommand is given but its own nested one isn't, the output stops at the level that was given.\n\nI ran `test_subcommands.py` and `test_core.py` and both pass. I did not run your example, and I did not add a test for the new behaviour. A full run stopped at the first failure, `test_script_value_completion_after_space` in `test_argcomplete.py`, which couldn't find its output file. I didn't investigate it; it looks unrelated to this change, but I didn't check against an unmodified tree. Because the run stopped there, the rest of the suite didn't run.\n\nThe early return only applies when no subcommand was given. A subcommand name that isn't valid still raises the usual error.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

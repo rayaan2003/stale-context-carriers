@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 61.6,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 4
+ },
+ "cost_usd": 0.002583,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 8275,
+  "cache_read_tokens": 50800,
+  "output_tokens": 2077
+ },
+ "final_text": "`.rx.where(x, y)` now returns a reactive expression, so it supports operators and `.rx.value` and updates when the condition changes.\n\n**The change:** in `param/reactive.py`, `reactive_ops.where` was returning the raw `bind(...)` result. I added `.rx()` to it, the same way `when` already does. That was the only code change needed; the existing trigger logic already skips notifications from the unselected branch.\n\n**Verification:** the full test suite passes (1895 passed, 48 skipped, 2 xfailed), including the `where`-specific tests in `tests/testreactive.py`.\n\n**Not verified directly:** I didn't run the snippet from the report as a standalone script, since I only had the test runner available. The \"only notify on selected-branch change\" behaviour rests on the existing tests and the code path, not a direct check of the `y`-change case.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

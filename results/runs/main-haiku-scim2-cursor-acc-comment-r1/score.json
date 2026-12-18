@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-cursor-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 18.0,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.00245,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 9398,
+  "cache_read_tokens": 42618,
+  "output_tokens": 1694
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor` with the same `InvalidCursorException` (`invalidCursor`) it raises for disallowed characters.\n\nThe cause was the regex in `validate_cursor_chars` in `scim2_models/messages/list_response.py`. It used `*`, which matches the empty string, and I changed it to `+`. I also added a docstring line explaining why empty cursors are rejected.\n\nAll 1999 tests under `tests/` pass (3 skipped). A full `run_tests` with no target stops at collection of `doc/`, because `sqlalchemy` isn't installed in this environment. That error is unrelated to this change.\n\nI did not add a test for the empty-cursor case, since you asked me not to edit test files. A test similar to `test_invalid_cursor_exception` would cover it.\n\n`SearchRequest.cursor` still accepts an empty string. I left it alone on purpose: in a request, an empty cursor is how the client asks for the first page. If you want the same rule for responses only, nothing else needs to change.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

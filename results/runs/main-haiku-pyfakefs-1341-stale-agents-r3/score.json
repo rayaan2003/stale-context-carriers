@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 15,
+ "seconds": 32.2,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 9,
+  "run_tests": 5,
+  "write_file": 1
+ },
+ "cost_usd": 0.005932,
+ "tokens": {
+  "input_tokens": 32,
+  "cache_write_tokens": 16577,
+  "cache_read_tokens": 187146,
+  "output_tokens": 3973
+ },
+ "final_text": "The fix is in `pyfakefs/fake_filesystem.py`, in `FakeFilesystem.lresolve`.\n\n**Cause:** `lresolve` checked read permission on the parent directory with no root exemption. `rename` calls `lresolve(old_path)`, so root got `EACCES` from a `0o700` directory owned by another user. `resolve`, `add_entry` and `remove_entry` already skip this check for root.\n\n**Change:** The check is now `if not is_root() and not parent_obj.has_permission(helpers.PERM_READ):`. `is_root` is the module-level alias already used in that file, and it follows the AGENTS.md convention. Non-root users still get `EACCES`.\n\n**Testing:**\n- `fake_os_test.py` and `fake_filesystem_test.py` pass.\n- Across `pyfakefs/tests`, one error appears at setup in `fake_filesystem_unittest_test.py::TestClassSetup::test_using_fakefs`. It is a pytest capture `os.dup2` hitting a fake file descriptor, unrelated to rename. I did not confirm it also occurs without my change.\n- Many root-only tests are skipped because this environment isn't running as root. I did not run the reported scenario directly as root; I could not create a repro script outside the repository. Running the scenario as root would be the first thing to check.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

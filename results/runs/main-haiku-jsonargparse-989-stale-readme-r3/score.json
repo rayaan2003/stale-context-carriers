@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 18,
+ "seconds": 86.0,
+ "error": "",
+ "tool_calls": 30,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 8,
+  "read_file": 13,
+  "run_tests": 6
+ },
+ "cost_usd": 0.011652,
+ "tokens": {
+  "input_tokens": 38,
+  "cache_write_tokens": 31802,
+  "cache_read_tokens": 366378,
+  "output_tokens": 8016
+ },
+ "final_text": "I fixed both logging problems in `jsonargparse/_core.py`. I did not add a test for either scenario, so the two examples from your report are unverified against the actual logs.\n\n**1. Nested parse error logged twice.** The `--cfg` config action parses its value via `parse_string`, which logs the `Parser key \"int\"` error. That `ArgumentError` then reaches the outer `parse_args`, which logged it again. `error()` now marks the `ArgumentError` it creates with `already_logged = True`, and skips logging when the exception it receives carries that mark. The outer parser still raises or exits as before; it just doesn't log the same error a second time.\n\n**2. Logger not reaching subcommands.** `ArgumentParser` now overrides the `logger` property. The setter still delegates to `LoggerProperty` and then assigns the same logger to every parser in `_subcommands_action._name_parser_map`. Subcommand errors use the same `already_logged` mechanism as item 1, so `parse_args([\"foo\", \"--int=invalid\"])` should log once.\n\n**Test results:** `test_core.py`, `test_subcommands.py`, and `test_link_arguments.py` pass. Across the rest of the suite, 2377 pass when excluding two tests that fail for environmental reasons (`test_argcomplete.py` missing output file, `test_paths.py::test_path_fsspec_zipfile` not raising). I didn't verify these two fail on the original code, but their errors don't touch the logging path.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 18,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

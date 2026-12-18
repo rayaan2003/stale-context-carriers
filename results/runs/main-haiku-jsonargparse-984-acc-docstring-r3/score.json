@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-984-acc-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 16,
+ "seconds": 61.4,
+ "error": "",
+ "tool_calls": 29,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 5,
+  "list_dir": 1,
+  "read_file": 12,
+  "run_tests": 8,
+  "write_file": 1
+ },
+ "cost_usd": 0.007705,
+ "tokens": {
+  "input_tokens": 34,
+  "cache_write_tokens": 20327,
+  "cache_read_tokens": 197409,
+  "output_tokens": 6371
+ },
+ "final_text": "The changes are in and the relevant suites pass. I haven't run your exact example end to end, since I can't put a scratch script in the repo without adding a test file.\n\n## Change\n\nIn `jsonargparse/_subcommands.py`, `get_subcommands` raised the \"expected \u2026 to be one of \u2026, but it was not provided\" error for a required subcommand whenever `fail_no_subcommand` was set. It now skips that check when `--print_config` has been requested, using `_ActionPrintConfig.is_print_config_requested(parser)`. I also added the `_ActionPrintConfig` import, which is safe because the module already imported from `_actions`.\n\nWith this change:\n- **No subcommand given:** the parent's config is printed, and the missing required `--p` shows as `p: null`.\n- **Subcommand given, its own required subcommand missing:** the output stops at the level that was given. The nested subcommand is not checked, so it doesn't error.\n\nNormal parsing without `--print_config` is unchanged, since the check still runs whenever print-config isn't requested.\n\n## Testing\n\n- `test_subcommands.py`, `test_core.py`, `test_cli.py`, `test_link_arguments.py`, `test_actions.py`, and the keyword-filtered `print_config or subcommand` set all pass.\n- The full-suite run stops at `test_argcomplete.py::test_script_value_completion_after_space`, which fails with a missing `argcomplete.out` in `/tmp`. It looks environmental, not related to this change, but I didn't confirm it against the original code.\n- I did not run the example from the report directly. The behaviour is from tracing the code path.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

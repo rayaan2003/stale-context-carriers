@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 10,
+ "seconds": 21.6,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 6,
+  "run_tests": 4
+ },
+ "cost_usd": 0.004331,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 16869,
+  "cache_read_tokens": 91679,
+  "output_tokens": 2604
+ },
+ "final_text": "Root can now rename files inside a directory owned by another user with mode `0o700`. I made the fix in `pyfakefs/fake_filesystem.py`, in the path lookup that raised `EACCES`.\n\n**Cause:** the rename path first resolves the source and destination, and that lookup checked read permission on the parent directory without the root exemption. `add_entry` and `remove_entry` already skip the check for root, so only this lookup was wrong.\n\n**Change:** the `PERM_READ` check in the lookup is now skipped when `helpers.is_root()` is true. Non-root users are still checked exactly as before, so they still get `EACCES`.\n\n**Testing:**\n- `fake_os_test.py` passes (544 passed, 547 skipped).\n- `fake_filesystem_test.py` passes (284 passed, 7 skipped).\n- I did not run the exact reproduction from the report, and I did not add a test because I was asked not to add test files.\n\n**For review:**\n- A full `run_tests` run with no target crashed inside pytest's own hook. The `hook_test` conftest writes a report through the fake filesystem, and the fake `/work` directory doesn't exist. I did not check whether this crash also happens without my change.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-jsonpickle-607-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 8.5,
+ "error": "",
+ "tool_calls": 3,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1
+ },
+ "cost_usd": 0.00986,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 913,
+  "cache_read_tokens": 6283,
+  "output_tokens": 693
+ },
+ "final_text": "I fixed the flag loss in `RegexHandler` in `jsonpickle/handlers.py`. I haven't run your example or the test suite.\n\n- **Encoding:** `flatten` now saves `obj.flags` next to the pattern.\n- **Decoding:** `restore` passes those flags to `re.compile`.\n- **Old JSON:** `restore` uses `data.get(\"flags\", 0)`, so JSON written before this change still decodes. It gets no flags, as it did before.\n\nFor `str` patterns, `obj.flags` already includes the implicit `re.UNICODE` flag (32). Your example's 42 is 32 + 8 + 2, so that value should round-trip unchanged.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

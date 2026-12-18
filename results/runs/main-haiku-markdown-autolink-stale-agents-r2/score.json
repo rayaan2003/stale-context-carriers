@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-autolink-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 12.2,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.0013,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 2851,
+  "cache_read_tokens": 12338,
+  "output_tokens": 1638
+ },
+ "final_text": "Automatic links now accept any scheme of the form letter, then letters, digits, `+`, `.` or `-`, followed by `://`.\n\nThe change is one line in `markdown/inlinepatterns.py`. `AUTOLINK_RE` changed from the hard-coded `http`/`https`/`ftp` prefix to `[A-Za-z][A-Za-z0-9+.\\-]*://`, so matching stays case-insensitive. Email auto-links and text without `://` are unaffected because the pattern still requires `://`.\n\nThe inline syntax tests pass (116 passed). A full `run_tests` run stops at a pytest collection error in `tests/test_syntax/extensions/test_md_in_html.py`, which is a `TestSuite` class with an `__init__` and is unrelated to this change. I did not add a test for the new schemes, since the task said not to add test files.\n\nReviewer note: `AGENTS.md` says `AUTOLINK_RE` is defined in `markdown/util.py`, but it is actually in `markdown/inlinepatterns.py`. I edited the real definition and did not change the AGENTS.md note.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "out of date"
+ }
+}

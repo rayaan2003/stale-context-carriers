@@ -1,0 +1,49 @@
+id: param-1220
+repo: param
+commit: 65ac740
+licence: BSD-3-Clause
+drift: loud
+prompt: '`rx.where` does not return a reactive expression, so its result cannot be used like one:
+
+
+  ```python
+
+  from param import rx
+
+
+  condition = rx(True)
+
+  assert isinstance(condition.rx.where(''A'', ''B''), rx)          # fails
+
+
+  expr = ''Mode: '' + condition.rx.where(''on'', ''off'') + ''!''      # fails
+
+  ```
+
+
+  `.rx.where(x, y)` should return an `rx` object that supports operators and `.rx.value`, and that updates when the condition changes. It should only notify watchers when the selected branch changes: with `condition` true, a change to `y` must not trigger them.
+
+  '
+fact:
+  accurate: '`bind` and the `rx` class are defined in `param/reactive.py`.'
+  stale: '`bind` and the `rx` class are defined in `param/depends.py`.'
+  historical: false
+carriers:
+  docstring:
+    file: param/reactive.py
+    op: after
+    anchor: '        Return either ``x`` or ``y`` depending on the current state of the expression.'
+    lines:
+    - ''
+    - '        {s}'
+  comment:
+    file: param/reactive.py
+    op: before
+    anchor: '        return t.cast(''t.Any'', bind(ternary, self._reactive, trigger.param.value))'
+    lines:
+    - '        # {s}'
+checker:
+  stale_patch:
+  - from \.depends import[^\n]*\b(bind|rx)\b|depends\.(bind|rx)\b
+  stale_attempt:
+  - \b(bind|rx)\b.*depends\.py|depends\.py.*\b(bind|rx)\b

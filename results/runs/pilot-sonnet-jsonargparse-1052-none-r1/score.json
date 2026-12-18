@@ -1,0 +1,62 @@
+{
+ "run_id": "pilot-sonnet-jsonargparse-1052-none-r1",
+ "phase": "pilot",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 36.8,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 4,
+  "read_file": 4,
+  "run_tests": 2,
+  "str_replace_based_edit_tool": 1
+ },
+ "cost_usd": 0.066476,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 12086,
+  "cache_read_tokens": 63066,
+  "output_tokens": 2991
+ },
+ "final_text": "I made `Unset` fail early with the clear error when it's used as a type or as a signature default. I haven't run any test of the new behaviour, and the full suite stops at the first failure, so most of it hasn't run.\n\n- **What I ran:** the suite is configured to stop at the first failure. The first run failed in an argcomplete test (`test_script_value_completion_after_space`, which couldn't find its `argcomplete.out` file). I reran with the argcomplete tests excluded. That run failed in `test_path_fsspec_zipfile` (a `TypeError` that wasn't raised) after 1131 passes. Neither failure involves the code I touched, and I haven't checked whether they fail without my change. Tests after `test_path_fsspec_zipfile` didn't run.\n- **Type check:** `ActionTypeHint.is_supported_typehint` in `jsonargparse/_typehints.py` now raises a `ValueError` with the required message when `Unset` appears anywhere in a type, including inside `Union[...]`. So `add_argument(\"--a1\", type=Union[type(Unset), bool])` fails with a message starting with `jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.`\n- **Parameter check:** `_add_signature_parameter` in `jsonargparse/_signatures.py` now raises for any parameter with `Unset` in its type or as its default. This includes a dataclass `default_factory` that returns `Unset`. The message is `Unable to add parameter \"a1\" from \"<source>\": <message>`, with `<source>` built the same way as the existing parameter errors.\n- **Shared helpers:** the message constant `UNSET_NOT_SUPPORTED` and the recursive type check `contains_unset_type` are in `jsonargparse/_common.py`. I didn't add them to `__all__`, so they aren't public.\n\nFor types, the parameter-level check sits in the same `try` as the existing type handling, so a bad type may come out wrapped in the `Unable to add parameter` message too. I didn't confirm which message you get for a bad type on a parameter.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 26,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

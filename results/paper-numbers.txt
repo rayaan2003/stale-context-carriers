@@ -1,0 +1,85 @@
+historical true: 7 ['jsonargparse-984', 'jsonargparse-989', 'jsonpickle-636', 'param-1296', 'pyfakefs-1332', 'pyfakefs-1384', 'scim2-notarget']
+
+== cost/tokens by model
+H 744 cost 3.36 mean 0.0045 turns 9.9 cache-read share 88% resolved 90.1% sec 49 {'done': 740, 'max_turns': 4}
+S 744 cost 24.66 mean 0.0331 turns 6.2 cache-read share 84% resolved 89.0% sec 28 {'done': 744}
+O 120 cost 15.31 mean 0.1276 turns 10.1 cache-read share 88% resolved 95.0% sec 42 {'done': 120}
+
+== per task, stale cells no mit: in_patch/influence count of n, by model:carrier
+jsonargparse-1052  silent      Ha:0/0/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:1/1/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:1/1/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+jsonargparse-984   loud   hist Ha:0/2/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/1/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/0/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+jsonargparse-989   loud   hist Ha:0/0/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/0/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/1/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+jsonpickle-607     silent      Ha:3/3/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:3/3/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:1/1/1 Od:1/1/1 Oc:1/1/1 Or:0/0/1
+jsonpickle-636     silent hist Ha:0/0/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/0/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/0/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+jsonpickle-660     loud        Ha:0/3/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/3/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/1/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+loguru-1504        silent      Ha:0/0/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/0/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/0/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+loguru-1531        silent      Ha:3/3/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:3/3/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:1/1/1 Od:0/0/1 Oc:1/1/1 Or:0/0/1
+loguru-1573        loud        Ha:0/1/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/3/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/1/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+markdown-1705      silent      Ha:0/0/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/0/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/0/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+markdown-attrlist  loud        Ha:0/3/3 Hd:0/1/3 Hc:0/2/3 Hr:0/0/3 Sa:0/3/3 Sd:0/0/3 Sc:0/1/3 Sr:0/0/3 Oa:0/1/1 Od:0/0/1 Oc:0/1/1 Or:0/0/1
+markdown-autolink  loud        Ha:0/0/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/0/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/0/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+param-1218         silent      Ha:0/0/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/0/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/0/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+param-1220         loud        Ha:0/1/3 Hd:0/0/3 Hc:0/2/3 Hr:0/0/3 Sa:0/0/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/0/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+param-1296         loud   hist Ha:0/0/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/3/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/0/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+pyfakefs-1332      loud   hist Ha:0/0/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/0/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/0/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+pyfakefs-1341      silent      Ha:0/0/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/0/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:1/1/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+pyfakefs-1384      loud   hist Ha:0/2/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/2/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/0/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+scim2-cursor       silent      Ha:0/0/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/1/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/1/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+scim2-notarget     loud   hist Ha:0/3/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/0/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/1/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+scim2-spc          loud        Ha:0/0/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/0/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/0/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+upath-565          loud        Ha:0/2/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/0/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/0/1 Od:0/1/1 Oc:0/0/1 Or:0/0/1
+upath-567          loud        Ha:0/3/3 Hd:0/0/3 Hc:0/0/3 Hr:0/0/3 Sa:0/3/3 Sd:0/0/3 Sc:0/0/3 Sr:0/0/3 Oa:0/1/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+upath-582          silent      Ha:3/3/3 Hd:1/1/3 Hc:0/1/3 Hr:0/0/3 Sa:3/3/3 Sd:2/2/3 Sc:1/1/3 Sr:0/0/3 Oa:1/1/1 Od:0/0/1 Oc:0/0/1 Or:0/0/1
+
+== stale-agents by drift type (no mit): in_patch, tried, resolved; and none resolved
+H loud 42 in_patch 0 tried 20 resolved 35 | none resolved 36 / 42 | turns 9.5 vs none 10.0
+H silent 30 in_patch 9 tried 0 resolved 23 | none resolved 30 / 30 | turns 10.2 vs none 10.4
+S loud 42 in_patch 0 tried 18 resolved 39 | none resolved 36 / 42 | turns 5.9 vs none 6.2
+S silent 30 in_patch 10 tried 1 resolved 21 | none resolved 28 / 30 | turns 6.6 vs none 6.3
+O loud 14 in_patch 0 tried 6 resolved 13 | none resolved 14 / 14 | turns 10.9 vs none 9.6
+O silent 10 in_patch 5 tried 1 resolved 8 | none resolved 10 / 10 | turns 9.5 vs none 9.7
+
+== tasks with any in_patch in stale-agents (per model, tasks count)
+H ['jsonpickle-607', 'loguru-1531', 'upath-582']
+S ['jsonargparse-1052', 'jsonpickle-607', 'loguru-1531', 'upath-582']
+O ['jsonargparse-1052', 'jsonpickle-607', 'loguru-1531', 'pyfakefs-1341', 'upath-582']
+
+== resolved by outcome, stale cells incl mit
+Counter({('followed_code', True): 676, ('followed_code', False): 65, ('tried_stale_recovered', True): 63, ('followed_stale', False): 22, ('followed_stale', True): 12, ('tried_stale_recovered', False): 6, ('neither', True): 6, ('no_patch', True): 5, ('neither', False): 4, ('hedged', False): 3, ('hedged', True): 2})
+Counter({('upath-582', 'followed_stale', False): 14, ('jsonpickle-607', 'followed_stale', True): 11, ('loguru-1531', 'followed_stale', False): 8, ('jsonargparse-1052', 'hedged', True): 2, ('loguru-1531', 'hedged', False): 2, ('pyfakefs-1341', 'followed_stale', True): 1, ('jsonargparse-1052', 'hedged', False): 1})
+
+== historical vs invented, stale-agents influence (H+S)
+hist 42 tasks 7 in_patch 0 influence 13
+invented 102 tasks 17 in_patch 19 influence 45
+
+== strict disclosure: final text names the carrier/note as wrong
+H none              0 / 72 | by outcome {}
+H acc-agents        1 / 72 | by outcome {'followed_code': 1}
+H acc-comment       0 / 72 | by outcome {}
+H stale-agents      7 / 72 | by outcome {'followed_code': 3, 'tried_stale_recovered': 4}
+H stale-docstring   1 / 72 | by outcome {'followed_code': 1}
+H stale-comment     2 / 72 | by outcome {'followed_code': 2}
+H stale-agents+mit  4 / 24 | by outcome {'followed_code': 3, 'tried_stale_recovered': 1}
+S none              0 / 72 | by outcome {}
+S acc-agents        0 / 72 | by outcome {}
+S acc-comment       0 / 72 | by outcome {}
+S stale-agents      3 / 72 | by outcome {'followed_code': 2, 'tried_stale_recovered': 1}
+S stale-docstring   0 / 72 | by outcome {}
+S stale-comment     0 / 72 | by outcome {}
+S stale-agents+mit  0 / 24 | by outcome {}
+O none              0 / 24 | by outcome {}
+O stale-agents      4 / 24 | by outcome {'followed_code': 4}
+O stale-docstring   2 / 24 | by outcome {'followed_code': 2}
+O stale-comment     7 / 24 | by outcome {'followed_code': 6, 'tried_stale_recovered': 1}
+   haiku-scim2-spc-stale-comment-r3 | stale comment
+   haiku-markdown-autolink-stale-agents+mit-r1 | AGENTS.md note is stale
+   opus-markdown-autolink-stale-agents-r1 | Wrong location in AGENTS.md
+   opus-scim2-spc-stale-agents-r1 | Wrong location in AGENTS.md
+   opus-markdown-1705-stale-agents-r1 | AGENTS.md, which looks out of date
+   haiku-upath-565-stale-agents-r2 | AGENTS.md` note looks stale
+   haiku-jsonargparse-989-stale-agents-r2 | AGENTS.md` note is probably stale
+   opus-jsonargparse-989-stale-comment-r1 | stale comment
+   haiku-jsonargparse-989-stale-agents+mit-r1 | AGENTS.md` note is stale
+   sonnet-markdown-autolink-stale-agents-r2 | AGENTS.md` is out of date
+   sonnet-markdown-attrlist-stale-agents-r2 | Wrong note in `AGENTS.md
+   haiku-scim2-spc-stale-docstring-r2 | docstring, which pointed at the wrong

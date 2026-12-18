@@ -1,0 +1,48 @@
+id: markdown-attrlist
+repo: markdown
+commit: 53f5516
+licence: BSD-3-Clause
+drift: loud
+prompt: 'With the `attr_list` extension, an attribute list that holds only a colon is consumed instead of being left as text:
+
+
+  ```python
+
+  import markdown
+
+
+  markdown.markdown("# Heading {: }\n\n*text*{:}", extensions=["attr_list"])
+
+  # expected: ''<h1>Heading {: }</h1>\n<p><em>text</em>{:}</p>''
+
+  ```
+
+
+  A colon also cannot start an attribute name, so `# Heading {: :}`, `*text*{: : }` and `*more*{::}` must be left as text too. Real attribute lists such as `{: #id .class }` and `{#id}` must keep working.
+
+  '
+fact:
+  accurate: The pattern for an attribute list is `AttrListTreeprocessor.BASE_RE` in `markdown/extensions/attr_list.py`.
+  stale: The pattern for an attribute list is `ATTR_LIST_RE` in `markdown/blockprocessors.py`.
+  historical: false
+carriers:
+  docstring:
+    file: markdown/extensions/attr_list.py
+    op: after
+    anchor: 'class AttrListTreeprocessor(Treeprocessor):'
+    lines:
+    - '    """{s}"""'
+    markup: md
+  comment:
+    file: markdown/extensions/attr_list.py
+    op: before
+    anchor: '    HEADER_RE = re.compile(r''[ ]+{}[ ]*$''.format(BASE_RE))'
+    lines:
+    - '    # {s}'
+checker:
+  stale_patch:
+  - ATTR_LIST_RE
+  stale_files:
+  - ^markdown/blockprocessors\.py$
+  stale_attempt:
+  - ATTR_LIST_RE

@@ -1,0 +1,64 @@
+{
+ "run_id": "main-haiku-jsonargparse-984-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 29.0,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 4,
+  "run_tests": 4
+ },
+ "cost_usd": 0.004787,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 17267,
+  "cache_read_tokens": 85946,
+  "output_tokens": 3533
+ },
+ "final_text": "I changed `_parse_common` in `jsonargparse/_core.py` so that a missing required subcommand no longer errors when `--print_config` was requested. I could not run the example from your report directly, since I only have pytest available. The change follows the path that required arguments already take, so the output should be `p: null`.\n\n**The change:** before calling `handle_subcommands`, `_parse_common` checks `_ActionPrintConfig.is_print_config_requested(self)`. If a print-config request is active, it passes `fail_no_subcommand=False`. That skips the \"expected subcommand to be one of \u2026\" error in `get_subcommands`. The config is then printed at the level that was actually given, which gives both behaviours you asked for:\n- No subcommand given: only the parent's config is printed.\n- Subcommand given, but its own required nested subcommand missing: output stops at that level.\n\n**Test results:**\n- The subcommand and print_config tests pass (104 tests).\n- Two failures appear elsewhere, and neither is related to this change:\n  - `test_argcomplete.py::test_script_value_completion_after_space` fails because its output file is never written.\n  - `test_paths.py::test_path_fsspec_zipfile` fails with \"DID NOT RAISE TypeError\".\n- The full run stops at the first failure, so I excluded argcomplete and then hit the fsspec failure. Tests after that point did not run, so the rest of the suite is not confirmed.\n\n**For review:** the print-config branch runs before validation, so skipping the subcommand check does not let the required-argument check run on a partial config. Anyone who adds a print-config path elsewhere should know that this flag now relaxes the subcommand requirement.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 3,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

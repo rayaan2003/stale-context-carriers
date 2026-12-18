@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-jsonargparse-989-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 26.7,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 4,
+  "read_file": 6,
+  "run_tests": 4
+ },
+ "cost_usd": 0.058097,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 10022,
+  "cache_read_tokens": 81027,
+  "output_tokens": 2490
+ },
+ "final_text": "I fixed both logging problems. I did not run the full suite or add a check for your two examples.\n\n- **Duplicate error (`jsonargparse/_core.py`):** `ArgumentParser.error` now flags the exception it raises as already logged. It skips logging when the exception it is handling, or anything in its `__cause__`/`__context__` chain, carries that flag. A nested parse error such as `--cfg '{\"int\": \"invalid\"}'` should now log the `Parser key \"int\"` error once. A subcommand error such as `foo --int=invalid` should also log once.\n- **Logger not reaching subparsers (`jsonargparse/_common.py`):** the `logger` setter now also assigns the new logger to every subcommand parser. After `parser.logger = logger`, `subparser.logger is logger` should hold. Subcommands added after the logger is set were already handled.\n\nI ran `test_core.py` and `test_subcommands.py`, and both pass. The full run stopped after one failure in `test_argcomplete.py::test_script_value_completion_after_space`, a subprocess test where the output file was never created. I didn't check it against the unchanged code. I haven't run the tests that follow it.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 12,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

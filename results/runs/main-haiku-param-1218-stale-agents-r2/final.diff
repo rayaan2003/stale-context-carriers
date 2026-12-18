@@ -1,0 +1,33 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -2240,12 +2240,24 @@
+             return
+         if owner is None:
+             return
+-        private = owner._param__private
+-        if not hasattr(private, 'params_to_deepcopy'):
+-            return
+-        private.params_to_deepcopy = None
+-        private.params_to_ref = None
+-        private.params_with_default_factory = None
++        # Setting a parameter on a class can shadow an inherited Parameter
++        # on that class, so the cached parameters of the class and all of
++        # its subclasses may be stale and must be rebuilt on next use.
++        pending = [owner]
++        seen = set()
++        while pending:
++            cls = pending.pop()
++            if cls in seen:
++                continue
++            seen.add(cls)
++            pending.extend(cls.__subclasses__())
++            private = vars(cls).get('_param__private')
++            if private is None:
++                continue
++            # An empty ``params`` dict makes ``_cls_parameters`` rebuild the cache.
++            private.params_to_deepcopy = None
++            private.params_to_ref = None
++            private.params_with_default_factory = None
+ 
+     def __getattribute__(self, key: str) -> t.Any:
+         """

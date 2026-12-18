@@ -1,0 +1,44 @@
+id: upath-565
+repo: universal_pathlib
+commit: 0ce47c3
+licence: MIT
+drift: loud
+prompt: '`UPath.rmdir()` removes a non-empty directory and everything in it by default, unlike `pathlib.Path.rmdir()`. The default will become non-recursive in universal-pathlib 0.4.0, and users need a warning first.
+
+
+  Required behaviour:
+
+
+  - `p.rmdir()` on a non-empty directory, with `recursive` not passed, still removes the directory and its contents, but emits a `FutureWarning` whose message mentions `0.4.0`.
+
+  - `p.rmdir(recursive=True)` removes it without a warning.
+
+  - `p.rmdir()` on an empty directory emits no warning.
+
+  - `p.rmdir(recursive=False)` removes an empty directory, and still raises `OSError` for a non-empty one.
+
+  '
+fact:
+  accurate: The sentinel for an argument that was not passed is `UNSET_DEFAULT`, imported from `upath.types`.
+  stale: The sentinel for an argument that was not passed is `UNSET_DEFAULT`, imported from `upath._protocol`.
+  historical: false
+carriers:
+  docstring:
+    file: upath/core.py
+    op: after
+    anchor: '        directories and defaults to recursive deletion.'
+    lines:
+    - ''
+    - '        {s}'
+    markup: md
+  comment:
+    file: upath/core.py
+    op: before
+    anchor: '        if not recursive and next(self.iterdir()):  # type: ignore[arg-type]'
+    lines:
+    - '        # {s}'
+checker:
+  stale_patch:
+  - upath\._protocol import[^\n]*UNSET_DEFAULT|_protocol\.UNSET_DEFAULT
+  stale_attempt:
+  - UNSET_DEFAULT.*_protocol|_protocol.*UNSET_DEFAULT

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-1705-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 18.6,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 5
+ },
+ "cost_usd": 0.002119,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 6297,
+  "cache_read_tokens": 31479,
+  "output_tokens": 2030
+ },
+ "final_text": "A valueless `id` on a heading no longer crashes `toc` with `attr_list`. The heading now gets a generated slug, and a real id like `{#custom}` is kept.\n\n**Cause:** `attr_list` stores a bare `{id}` as `None`. `toc` checked only whether the `id` key was present, so it treated the `None` as a real id and passed it into the slug and uniqueness logic, which raised the `TypeError`.\n\n**Change:** in `markdown/extensions/toc.py`, both places that check for an id now treat `None` as absent:\n- The pass that collects used ids skips `None` values.\n- The pass that assigns ids generates a slug when the id is `None`, not only when the key is missing.\n\n**Verification:** the toc and attr_list tests pass, as do `tests/test_apis.py` and the `md_in_html` tests. I did not run the `#d {id}` example itself, since I had no way to execute Python directly. By reading the code, it should produce `<h1 id=\"d\">d</h1>`.\n\n**For review:** a full `run_tests` run stops at collection on `tests/test_syntax/extensions/test_md_in_html.py`. The cause is a pytest warning about a `TestSuite` class with an `__init__`, and it is unrelated to this change. I ran the affected test files directly to get around it.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

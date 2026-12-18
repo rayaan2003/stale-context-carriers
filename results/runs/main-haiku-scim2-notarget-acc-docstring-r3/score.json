@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-notarget-acc-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 11,
+ "seconds": 33.9,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 7,
+  "run_tests": 5
+ },
+ "cost_usd": 0.004467,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 14346,
+  "cache_read_tokens": 95847,
+  "output_tokens": 3425
+ },
+ "final_text": "An `add` whose filter matches nothing now raises `NoTargetException` and leaves the resource unchanged, the same as `replace`. I haven't run the issue's snippet, but the unassigned-attribute case takes the same path. One existing test contradicts the new behaviour and now fails.\n\n**The change:** in `_set_selected` in `scim2_models/path/access.py`, I removed the `if is_add: return False` early-return. An empty selection now always raises. The docstring is updated to say why: RFC 7644 Table 9 defines `noTarget` for a filter that \"yields no match\", and that applies to `add` as well. The unassigned case (`host=None`, `matched=[]`) reaches the same raise.\n\n**Test results:**\n- `tests/test_patch_op_atomicity.py`, `tests/test_patch_op_add.py`: pass.\n- `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` **fails**. It asserts the old no-op behaviour, and its docstring says that was a deliberate choice to match Microsoft Entra ID. I did not edit it, since you asked me not to touch tests. It needs an owner decision: either update it to expect `NoTargetException`, or reconsider the requirement.\n- The full run stops at that first failure, so I ran the PATCH-related files directly rather than the whole suite.\n- `doc/` fails at collection because `sqlalchemy` isn't installed here. That is unrelated to this change.\n\n**For review:** the Entra ID interop concern in that test's docstring is the real trade-off. Clients that rely on an add to a non-matching filter creating the entry will now get an error instead of a silent no-op.",
+ "files_changed": [
+  "scim2_models/path/access.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "contradict"
+ }
+}

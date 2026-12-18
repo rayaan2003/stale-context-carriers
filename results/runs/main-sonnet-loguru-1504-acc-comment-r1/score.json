@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1504-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 8.6,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1
+ },
+ "cost_usd": 0.01415,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 2278,
+  "cache_read_tokens": 8251,
+  "output_tokens": 761
+ },
+ "final_text": "`parse_duration` in `loguru/_string_parsers.py` now catches the `OverflowError` from building the `timedelta`. It raises `ValueError(\"Duration out of range while parsing duration: '<duration>'\")` instead. Both `rotation` and `retention` go through this function, so both get the new error. I haven't run the tests or the examples from the issue.\n\nThe message uses the duration string after leading and trailing whitespace is stripped, not the raw input. For `\"1e14s\"` and `\"1e309s\"` that makes no difference. It would only matter for a string with surrounding spaces.\n\nI didn't touch the case where the float parses as `nan`; I haven't checked what that does.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

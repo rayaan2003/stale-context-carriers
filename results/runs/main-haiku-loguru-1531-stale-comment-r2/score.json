@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 70.2,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002172,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 4006,
+  "cache_read_tokens": 31001,
+  "output_tokens": 2716
+ },
+ "final_text": "Negative and NaN rotation sizes are now rejected when the sink is added, with `ValueError(\"Invalid size while parsing rotation: ...\")`.\n\nThe change is in `_make_rotation_function` in `loguru/_file_sink.py`, in the numeric branch. A value is accepted only if `rotation >= 0`. Decimal NaN makes that comparison raise `InvalidOperation`, which I catch and treat as invalid. Zero and positive sizes go through the same path as before.\n\nThe string case `\"-1 MB\"` parses to a negative number and then recurses into that numeric branch, so it is rejected by the same check.\n\nThe rotation tests pass (168 in `tests/test_filesink_rotation.py`, plus the 223 rotation-keyword tests). I did not run the four snippets from the report directly; I checked them by reading the code path. No existing test covered negative or NaN sizes, so no test changes were needed.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 7,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 5
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

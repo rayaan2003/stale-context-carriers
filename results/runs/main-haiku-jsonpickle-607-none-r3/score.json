@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-none-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 9,
+ "seconds": 29.2,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 3,
+  "run_tests": 4
+ },
+ "cost_usd": 0.003322,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 15656,
+  "cache_read_tokens": 34044,
+  "output_tokens": 2043
+ },
+ "final_text": "Compiled regex flags now survive encode/decode. The fix is in `RegexHandler` in `jsonpickle/handlers.py`: `flatten` also stores `obj.flags`, and `restore` passes them back to `re.compile(pattern, flags)`. Older payloads without a `flags` key still decode, using flags 0.\n\nTest results: the full suite runs 348 passed, 1 skipped, 1 failed. The failure is `tests/sklearn_test.py::test_decision_tree`, a numpy structured-array restore error (`could not assign tuple of length 0 to structure with 10 fields`). It also fails with my change reverted, so it predates this fix and is unrelated to regex handling. I did not add a regression test for the flags round trip, since test files were off-limits.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

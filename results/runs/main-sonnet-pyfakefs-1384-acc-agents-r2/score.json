@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1384-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 27.1,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 1
+ },
+ "cost_usd": 0.047861,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 7412,
+  "cache_read_tokens": 31394,
+  "output_tokens": 2616
+ },
+ "final_text": "On the POSIX fake filesystem, `os.chmod`, `os.utime` and `os.truncate` now raise `ENOTDIR` for a regular file (or a symlink to one) when the path ends with a separator. I ran `pyfakefs/tests/fake_os_test.py` and it passes. I didn't add tests, and I didn't run your `/foo/file/` examples directly, so the new behaviour has no test coverage yet.\n\n- **Helper:** I added `FakeFilesystem.check_trailing_sep_on_file(path, file_object)` in `pyfakefs/fake_filesystem.py`. It does nothing under the Windows fake filesystem, so Windows behaviour is unchanged. It also does nothing for file descriptors.\n- **Where it's called:**\n  - `chmod` and `utime` call it after resolving the path, and only when `follow_symlinks=True`.\n  - `FakeOsModule.truncate` in `pyfakefs/fake_os.py` calls it right after resolving the path, before the permission check and before the size changes. So a rejected truncate leaves the file at its original size.\n- **Not covered:** with `follow_symlinks=False`, a path like `link/` is not rejected. Real POSIX would follow the link there, so I left that case alone.\n\nI also didn't use `os.chmod`'s other entry points, such as `pathlib`'s `chmod`. I didn't check whether they go through the same code.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 20,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

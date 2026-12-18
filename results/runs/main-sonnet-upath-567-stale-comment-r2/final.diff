@@ -1,0 +1,13 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -279,6 +279,10 @@
+                     )
+                 # update the storage_options
+                 segment.storage_options.update(root_so.pop(proto, {}))
++                nested = storage_options.get(proto)
++                if isinstance(nested, dict):
++                    segment.storage_options.update(nested)
++                t_so = {k: v for k, v in t_so.items() if k != proto or k == "protocol"}
+                 segment.storage_options.update(t_so)
+ 
+         return segments

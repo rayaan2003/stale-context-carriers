@@ -1,0 +1,56 @@
+--- a/param/parameters.py
++++ b/param/parameters.py
+@@ -2392,6 +2392,26 @@
+         raise NotImplementedError("get_range() must be implemented in subclasses.")
+ 
+ 
++def _is_in_objects(value, objects) -> bool:
++    """
++    Return True if value is in objects, by identity or equality.
++
++    Comparisons that raise TypeError or ValueError (e.g. NumPy arrays,
++    pandas objects, pandas.NA) or produce ambiguous truth values are
++    treated as non-matching rather than propagating the error.
++    """
++    for item in objects:
++        if item is value:
++            return True
++    for item in objects:
++        try:
++            if bool(item == value):
++                return True
++        except (TypeError, ValueError):
++            continue
++    return False
++
++
+ class ListProxy(list):
+     """
+     Container that supports both list-style and dictionary-style
+@@ -2750,7 +2770,7 @@
+     def _validate_value(self, value, allow_None=None):
+         if allow_None is None:
+             allow_None = self.allow_None
+-        if self.check_on_set and not (allow_None and value is None) and value not in self.objects:
++        if self.check_on_set and not (allow_None and value is None) and not _is_in_objects(value, self.objects):
+             items = []
+             limiter = ']'
+             length = 0
+@@ -2774,7 +2794,7 @@
+         Subclasses can override if they support multiple items on a list,
+         to check each item instead.
+         """
+-        if val not in self.objects:
++        if not _is_in_objects(val, self.objects):
+             self._objects.append(val)
+ 
+     def get_range(self) -> dict[str, t.Any]:
+@@ -2918,7 +2938,7 @@
+         if self.default is None and callable(self.compute_default_fn):
+             self.default = self.compute_default_fn()
+             for o in self.default:
+-                if o not in self.objects:
++                if not _is_in_objects(o, self.objects):
+                     self.objects.append(o)
+ 
+     def _validate(self, val):

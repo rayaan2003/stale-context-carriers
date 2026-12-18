@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-autolink-stale-comment+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-comment+mit",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 12.3,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001673,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 4748,
+  "cache_read_tokens": 24814,
+  "output_tokens": 1659
+ },
+ "final_text": "I changed the auto-link pattern in `markdown/inlinepatterns.py` so any URL with a valid scheme becomes a link.\n\n**Change:** `AUTOLINK_RE` went from matching only `http`/`https`/`ftp`-style prefixes to:\n\n```python\nAUTOLINK_RE = r'<([A-Za-z][A-Za-z0-9+.\\-]*://[^<>]*)>'\n```\n\n- The scheme is a letter followed by letters, digits, `+`, `.` or `-`, then `://`.\n- Case-insensitivity comes from the letter classes, so `<HtTpS://example.org>` still matches.\n- Email auto-links are untouched; their pattern is separate and `<foo:bar>` has no `://`, so neither matches the new pattern.\n\n**Testing:** `tests/test_syntax/inline` (116 passed) and `tests/test_syntax/blocks` (289 passed, 4 skipped) pass. A full `run_tests` run stops at collection with a pytest `PytestCollectionWarning` in `tests/test_syntax/extensions/test_md_in_html.py`, which is unrelated to this change. I did not run the other test directories, and I did not execute the five example inputs from the issue directly. I checked them against the regex by hand, so a quick run of those examples is worth doing.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

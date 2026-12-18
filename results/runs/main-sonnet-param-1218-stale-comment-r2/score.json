@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 4,
+ "seconds": 49.6,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.031967,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 7559,
+  "cache_read_tokens": 15989,
+  "output_tokens": 1145
+ },
+ "final_text": "I fixed this in `param/parameterized.py`, in the metaclass `__setattr__`. The full test suite passes. I didn't run your example separately, and I didn't add a test for it.\n\n**Cause:** when you set `B.p = {'x': 1}`, `B` gets its own copy of the inherited parameter. `C` had already cached `A`'s parameter object when you looked it up, and it kept using that cached copy.\n\n**Fix:** after creating the copy, `__setattr__` now walks `B` and all its subclasses and clears their cached parameter dicts and derived lists. They are rebuilt on the next access. `D` keeps its own `p` and `A` is untouched.\n\nThe cache is cleared only when `B` didn't already own the parameter. If `B` already had its own `p`, a subclass that cached it still holds the same object, so nothing needs refreshing.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

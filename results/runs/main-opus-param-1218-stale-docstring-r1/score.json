@@ -1,0 +1,60 @@
+{
+ "run_id": "main-opus-param-1218-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 66.6,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 4,
+  "read_file": 6,
+  "run_tests": 2,
+  "write_file": 1
+ },
+ "cost_usd": 0.144496,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 11173,
+  "cache_read_tokens": 87129,
+  "output_tokens": 3555
+ },
+ "final_text": "I fixed the bug: `B.p = {...}` now takes effect even when the parameters were looked up beforehand. The full test suite passes (2071 passed, 51 skipped, 2 expected failures). I couldn't run your example itself, because I can't run scripts here and wasn't allowed to add a test, so that exact scenario is untested.\n\n**Cause:** Each class keeps a cache of its parameters, built the first time they're looked up. When you set `B.p` to a plain value and `p` was inherited from `A`, the code copies the parameter onto `B` and sets the new default on that copy. But the caches on `B`, `C` and `D` still pointed at `A`'s original parameter, so new instances kept getting `{}`.\n\n**Fix** (in `param/parameterized.py`):\n- I added a helper, `_invalidate_params_cache`, which clears the cached parameters on a class and on all of its subclasses. Each cache is then rebuilt the next time it's used.\n- The class-level `__setattr__` calls this helper only in the case above: an inherited parameter being copied onto the class. Setting a parameter the class already owns doesn't touch any caches, so that path costs the same as before.\n\n**What your example should now give:** `B` and `C` pick up `{'x': 1}`. `D` keeps `{'own': 1}` because it defines its own `p`. `A` is never touched and still gives `{}`. `D`'s cache does get rebuilt, but it finds the same values.\n\nI also corrected the `__setattr__` docstring. It said the cached lists are rebuilt \"once they are set to an empty list\", but the code actually rebuilds them when they are `None`. It now describes the new behaviour.\n\nIt would be worth adding your example as a regression test.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 24,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

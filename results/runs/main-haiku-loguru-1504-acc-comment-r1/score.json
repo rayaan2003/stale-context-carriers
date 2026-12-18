@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1504-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 88.0,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.00148,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 3629,
+  "cache_read_tokens": 12967,
+  "output_tokens": 1788
+ },
+ "final_text": "Oversized durations now raise the requested `ValueError` instead of leaking an `OverflowError`. The full test suite passes (1611 passed, 49 skipped), but I did not run the `1e14s` / `1e20s` / `1e309s` examples directly.\n\nThe change is in `parse_duration` in `loguru/_string_parsers.py`:\n\n- The `datetime.timedelta(seconds=seconds)` call is wrapped so that an `OverflowError` is re-raised as `ValueError(\"Duration out of range while parsing duration: '<input>'\")`.\n- The message uses the original argument, before `.strip()`. For inputs with no surrounding whitespace, like the ones in the report, this is the same string.\n\n`rotation` and `retention` both go through this function, so both get the new error. `\"1e309s\"` becomes `inf` after `float()`, and it is caught by the same path.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

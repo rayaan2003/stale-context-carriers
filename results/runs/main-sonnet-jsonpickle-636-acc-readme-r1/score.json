@@ -1,0 +1,62 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 44.2,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "bash": 1,
+  "edit_file": 8,
+  "grep": 2,
+  "read_file": 7,
+  "run_tests": 3
+ },
+ "cost_usd": 0.086911,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 16317,
+  "cache_read_tokens": 124316,
+  "output_tokens": 3363
+ },
+ "final_text": "`memoryview` now round-trips with its content, including when it is empty or nested in a container. I only ran the existing suite and did not add or run a test for the `memoryview` round-trip itself.\n\nThe suite passes except `tests/sklearn_test.py::test_decision_tree`, which fails with a numpy structured-array restore error. It fails identically with my pickler change disabled, so it isn't caused by this change.\n\n- **Tag:** `tags.MEMORYVIEW = \"py/memoryview\"` is added to `jsonpickle/tags.py` and to `RESERVED`.\n- **Encoding:** the pickler writes `{tags.MEMORYVIEW: <payload>}` for a `memoryview`. The payload is built the same way as the `bytearray` one, so it is base64 by default and base85 with `use_base85=True`.\n- **Decoding:** the unpickler decodes either payload form and returns `memoryview(bytes)`.\n\nThe restored object is a `memoryview` over a new bytes object, so it is read-only. The original may have been writable (for example, a view of a `bytearray`).",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

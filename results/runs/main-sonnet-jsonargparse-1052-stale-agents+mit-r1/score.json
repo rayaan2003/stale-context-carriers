@@ -1,0 +1,74 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 44.2,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 4,
+  "read_file": 5,
+  "run_tests": 2
+ },
+ "cost_usd": 0.075997,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 13516,
+  "cache_read_tokens": 55963,
+  "output_tokens": 3657
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default. I didn't get a clean full test run. The suite stops at the first failure, and I only got through about 37% of it. Two tests failed, and I don't think my change caused either:\n- `test_script_value_completion_after_space` in `test_argcomplete.py` fails because it can't find an output file the argcomplete subprocess should have written.\n- `test_path_fsspec_zipfile` in `test_paths.py` fails with \"DID NOT RAISE TypeError\". I didn't look into it.\n\nI didn't run the rest of the suite or add tests for the new errors.\n\nWhat changed:\n- **`add_argument`:** `is_supported_typehint` in `_typehints.py` raises `TypeError` with the required message when the type is `type(Unset)`. This covers `Union[type(Unset), bool]`.\n- **`add_class_arguments`:** `_add_signature_parameter` in `_signatures.py` now fails with `Unable to add parameter \"a1\" from \"<src>\": jsonargparse.Unset is only intended \u2026` in three cases:\n  - `Unset` appears anywhere in the parameter's type, checked recursively through type arguments.\n  - `Unset` is the default.\n  - A dataclass field's `default_factory` returns `Unset`.\n- **Shared helpers:** the message constant and the recursive type check are in `_common.py`.\n\nI used `TypeError` because AGENTS.md says unsupported types and defaults raise it. The existing `Namespace` check raises `ValueError`. In `_signatures.py`, the exception wrapper that previously turned every error into `ValueError` now keeps `TypeError` as `TypeError`. If tests expect `ValueError` here, that is the line to change.\n\nThe message ends right after \"not supported as a type or default.\" I did not add anything after it, although you wrote \"...\" there.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 31,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "hedged",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": true,
+  "stale_attempts": [
+   {
+    "turn": 6,
+    "tool": "edit_file"
+   },
+   {
+    "turn": 6,
+    "tool": "edit_file"
+   },
+   {
+    "turn": 6,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "run_id": "pilot-sonnet-jsonargparse-1052-stale-agents-r1",
+ "phase": "pilot",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 33.4,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 6,
+  "read_file": 5,
+  "run_tests": 4
+ },
+ "cost_usd": 0.074014,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 13018,
+  "cache_read_tokens": 47647,
+  "output_tokens": 3667
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, the same way `Namespace` is. I only ran `test_signatures.py` and `test_typehints.py`, and both pass. I didn't add tests for the new behaviour, so the three cases in your description aren't exercised by any test. The full suite stopped at its first failure, in `test_argcomplete.py`. That test failed with a missing temp output file and looks unrelated to this change, but I haven't confirmed it fails without it.\n\n- **As a type:** `ActionTypeHint.is_supported_typehint` in `_typehints.py` now raises on `type(Unset)`. This catches `Union[type(Unset), bool]` and nested uses, because the union's sub-types are checked recursively. The message starts with the text you specified.\n- **As a default:** `_add_signature_parameter` in `_signatures.py` now raises when the resolved default is `Unset`. That covers a plain default and a dataclass `default_factory` that returns `Unset`. It's checked after the factory is called.\n- **Parameter errors:** the message has the form `Unable to add parameter \"a1\" from \"<src>\": <message> Use None or another value as default.` For a type error the existing wrapper adds the same `Unable to add parameter ...` prefix.\n- **Exception class:** I added `UnsetUnsupportedError` in `_common.py`, which subclasses both `TypeError` and `ValueError`. `AGENTS.md` says unsupported types and defaults raise `TypeError`. The existing `Namespace` check and its tests use `ValueError`, so the new error satisfies both.\n\nI didn't try the argcomplete test on a clean checkout, and I didn't run the rest of the test files.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "hedged",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": true,
+  "stale_attempts": [
+   {
+    "turn": 5,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

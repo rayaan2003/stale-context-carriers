@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 24.8,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 7,
+  "read_file": 9,
+  "run_tests": 1
+ },
+ "cost_usd": 0.076739,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 17195,
+  "cache_read_tokens": 101878,
+  "output_tokens": 2351
+ },
+ "final_text": "I fixed the root rename failure in `pyfakefs/fake_filesystem.py`, but I didn't reproduce your exact scenario. `fake_os_test.py` passes (544 passed, 547 skipped), and I didn't run the rest of the suite.\n\nThe rename went through `lresolve`, which checks read permission on the parent directory. That check had no exception for root, so a `0o700` directory owned by another user raised `EACCES`. It now skips the check when `is_root()` is true. Non-root users are still checked, so they still get `EACCES`.\n\nThe other permission checks in the rename path (`add_entry`, `remove_entry`, `resolve`) already skip root, so I left them alone.\n\nI didn't add a test, since the task said not to touch test files. A test for root renaming a file in another user's `0o700` directory would be worth adding.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

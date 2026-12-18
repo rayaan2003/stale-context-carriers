@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 18.0,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 5,
+  "run_tests": 1
+ },
+ "cost_usd": 0.001963,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 5624,
+  "cache_read_tokens": 25164,
+  "output_tokens": 2013
+ },
+ "final_text": "`py/b64` and `py/b85` now round-trip as plain dict keys with `keys=True`, and the full test suite passes (502 passed, 4 skipped).\n\n**Cause:** `jsonpickle/tags.py` defines `RESERVED`, the set of tag names the pickler escapes when they appear as dict keys. `py/bytes` was in it, but `B64` and `B85` were not. So a dict key `\"py/b64\"` was written raw, and the unpickler read the dict as a base64 bytes payload.\n\n**Fix:** I added `B64` and `B85` to `RESERVED` in `jsonpickle/tags.py`. Such keys are now written as `json://` escaped keys, the same path `py/bytes` takes.\n\n**For review:**\n- I didn't run your exact snippet, and I didn't add a test since I was asked not to add test files. The `keys=False` result (`{\"normal\": 1}`) follows from the same `RESERVED` handling that `py/bytes` already gets, but I haven't checked it directly.\n- `RESERVED` is also used in `jsonpickle/util.py` and the unpickler's `ignorereserved` path. The suite passes with the change, but any behaviour change there would show up only in those paths.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

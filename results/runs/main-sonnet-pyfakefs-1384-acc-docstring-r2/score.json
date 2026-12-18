@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1384-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 17.7,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.033487,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 4931,
+  "cache_read_tokens": 14160,
+  "output_tokens": 1972
+ },
+ "final_text": "On the POSIX fake filesystem, `os.chmod`, `os.utime` and `os.truncate` now raise `ENOTDIR` when the path ends with a separator and resolves to something that isn't a directory. That covers a symlink to a regular file followed by a separator. I ran `pyfakefs/tests/fake_os_test.py` and it passes (574 passed, 577 skipped). I didn't add or run a test for the new `ENOTDIR` cases themselves.\n\nI added a helper, `_check_trailing_separator`, in `fake_filesystem.py` and call it from `chmod` and `utime` there and from `truncate` in `fake_os.py`. It returns immediately under the Windows fake filesystem, so Windows behaviour is unchanged. It also skips file descriptors and empty paths.\n\nFor `truncate`, the check runs right after the path is resolved and before the file is touched, so a rejected call leaves the file's size unchanged.\n\nWith `follow_symlinks=False`, a symlink path with a trailing separator is also rejected, because the link itself isn't a directory. The real OS follows the link in that case, so this edge case is only approximately matched.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

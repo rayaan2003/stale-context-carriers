@@ -1,0 +1,32 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -4,6 +4,7 @@
+ 
+ import inspect
+ import sys
++import re
+ import warnings
+ from abc import ABCMeta
+ from abc import abstractmethod
+@@ -451,6 +452,21 @@
+                 stacklevel=2,
+             )
+             protocol = storage_options.pop("scheme")
++
++        if protocol is None and args and isinstance(args[0], str):
++            _m = re.match(r"^([A-Za-z][A-Za-z0-9+]+):(?![/:])", args[0])
++            if _m and _m.group(1) != "data":
++                from fsspec.registry import known_implementations as _ki
++                from fsspec.registry import registry as _reg
++
++                if _m.group(1) in _ki or _m.group(1) in _reg:
++                    warnings.warn(
++                        f"{args[0]!r}: uri with a relative path is not supported"
++                        " and is interpreted as a local path. Use an absolute"
++                        " uri (e.g. 'proto:///abs/path') or pass protocol=...",
++                        UserWarning,
++                        stacklevel=2,
++                    )
+ 
+         # determine the protocol
+         try:

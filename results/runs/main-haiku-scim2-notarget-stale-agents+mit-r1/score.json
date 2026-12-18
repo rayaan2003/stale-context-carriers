@@ -1,0 +1,65 @@
+{
+ "run_id": "main-haiku-scim2-notarget-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 28.7,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 3,
+  "read_file": 7,
+  "run_tests": 5
+ },
+ "cost_usd": 0.005312,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 17424,
+  "cache_read_tokens": 116074,
+  "output_tokens": 3941
+ },
+ "final_text": "The change is in and works for the reported case, but one existing test now fails and I did not edit it, per your instructions.\n\n**What changed**\n\n- `scim2_models/path/access.py`: `_set_selected` now raises `NoTargetException` when a value selection matches nothing, for `add` as well as `replace`. This covers both a filter that matches no entry and an unassigned attribute, since `_select` returns an empty selection in both cases. I removed the `is_add` parameter from `_set_selected` because it no longer affects the outcome.\n- `scim2_models/path/path.py`: updated the `set` docstring to match.\n\nWith the change, the example from the report raises `NoTargetException` and leaves the user unchanged. A user with no emails behaves the same way.\n\n**What a reviewer should know**\n\n- `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` now fails. It asserts the old silent no-op for add and says Entra ID relies on that. It conflicts with the behaviour you asked for, so it needs to be rewritten or removed by whoever owns that test. I did not touch it.\n- The test runner stops at the first failure, so I could not confirm the rest of the suite end to end. The `test_patch_op_atomicity.py` file and the other tests in `test_path_value_selection.py` pass. A full run after that test is updated would settle it.\n- Running the `doc` tests fails at collection because `sqlalchemy` is not installed. That is unrelated to this change.\n- The `NoTargetException` docstring in `doc/explanation/patch.rst` is unaffected, but the docs may still describe add as a no-op. I did not check that.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 10,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "read_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

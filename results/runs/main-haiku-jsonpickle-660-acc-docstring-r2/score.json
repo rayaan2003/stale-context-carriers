@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 11.8,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.001781,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 6733,
+  "cache_read_tokens": 16276,
+  "output_tokens": 1552
+ },
+ "final_text": "I added `py/b64` and `py/b85` to `tags.RESERVED` in `jsonpickle/tags.py`. The full test suite passes (502 passed, 4 skipped).\n\n**Why it failed:** `py/bytes` was already in `RESERVED`, but `B64` and `B85` were not. The pickler escapes a dict key as `json://...` only when the key is reserved, so a user key named `py/b64` was written raw. On decode it looked like a bytes tag and the dict was turned into bytes. Now those keys get the same escaping as `py/bytes`, so `keys=True` round-trips and `keys=False` drops them like any other tag.\n\n**Not verified directly:** I didn't run your exact snippet, since I added no test files. The fix follows the existing `py/bytes` path, which the issue says already works. A reviewer may want to run the snippet once to confirm.\n\n**Side effect to note:** any dict containing a `py/b64` or `py/b85` key is now written with the `json://` escape when `keys=True`. That changes the encoded output for such dicts, though not for ordinary data.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

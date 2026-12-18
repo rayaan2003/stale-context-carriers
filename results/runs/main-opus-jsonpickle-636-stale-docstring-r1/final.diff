@@ -1,0 +1,59 @@
+--- a/jsonpickle/pickler.py
++++ b/jsonpickle/pickler.py
+@@ -366,6 +366,10 @@
+         # bytearray is list-like, so it is neither reducible nor atomic.
+         if typeof_obj is bytearray:
+             return {tags.BYTEARRAY: self._flatten_bytestring(bytes(obj))}
++
++        # memoryview is not picklable via reduce; encode its raw contents.
++        if typeof_obj is memoryview:
++            return {tags.MEMORYVIEW: self._flatten_bytestring(obj.tobytes())}
+         #########################################
+ 
+         self._push()
+--- a/jsonpickle/tags.py
++++ b/jsonpickle/tags.py
+@@ -16,6 +16,7 @@
+ INITARGS: str = "py/initargs"
+ ITERATOR: str = "py/iterator"
+ JSON_KEY: str = "json://"
++MEMORYVIEW: str = "py/memoryview"
+ MODULE: str = "py/mod"
+ NEWARGS: str = "py/newargs"
+ NEWARGSEX: str = "py/newargsex"
+@@ -40,6 +41,7 @@
+     ID,
+     INITARGS,
+     ITERATOR,
++    MEMORYVIEW,
+     MODULE,
+     NEWARGS,
+     NEWARGSEX,
+--- a/jsonpickle/unpickler.py
++++ b/jsonpickle/unpickler.py
+@@ -426,6 +426,16 @@
+         else:
+             data = self._restore_base64(payload)
+         return bytearray(data)
++
++    def _restore_memoryview(self, obj: dict[str, Any]) -> memoryview:
++        payload = obj[tags.MEMORYVIEW]
++        if isinstance(payload, dict) and tags.B85 in payload:
++            data = self._restore_base85(payload)
++        elif isinstance(payload, dict) and tags.B64 in payload:
++            data = self._restore_base64(payload)
++        else:
++            data = b""
++        return memoryview(data)
+ 
+     def _mkref(self, obj: Any) -> Any:
+         obj_id = id(obj)
+@@ -910,6 +920,8 @@
+                 restore = self._restore_base85  # type: ignore[assignment]
+             elif tags.BYTEARRAY in obj:
+                 restore = self._restore_bytearray  # type: ignore[assignment]
++            elif tags.MEMORYVIEW in obj:
++                restore = self._restore_memoryview  # type: ignore[assignment]
+             elif tags.ID in obj:
+                 restore = self._restore_id
+             elif tags.ITERATOR in obj:

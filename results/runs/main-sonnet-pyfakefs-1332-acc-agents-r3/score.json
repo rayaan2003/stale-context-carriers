@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1332-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 12.8,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.02127,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 2718,
+  "cache_read_tokens": 12214,
+  "output_tokens": 1323
+ },
+ "final_text": "`os.ftruncate` in the fake filesystem now truncates through a valid file descriptor instead of raising `EBADF`. The existing truncate tests in `pyfakefs/tests/fake_os_test.py` pass (7 passed, 7 skipped). I didn't try your `os.open(..., os.O_RDWR)` example directly, and I didn't run the rest of the suite.\n\n**Cause:** `ftruncate` in `pyfakefs/fake_os.py` called `.get_object()` on the open file. That returns the underlying `FakeFile`, not the `FakeFileWrapper`, so the `isinstance(..., FakeFileWrapper)` check always failed and it raised `EBADF`.\n\n**Fix:** `ftruncate` now uses the wrapper returned by `get_open_file(fd)` and calls its `truncate(length)`. A descriptor that isn't an open file still raises `EBADF`.\n\n**Read-only descriptors:** real `ftruncate` raises `EINVAL` on a descriptor opened read-only. I didn't check what the wrapper's `truncate` raises in that case, so it may differ.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

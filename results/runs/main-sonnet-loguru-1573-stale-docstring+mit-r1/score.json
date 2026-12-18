@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1573-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1573",
+ "repo": "loguru",
+ "drift": "loud",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 8.8,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 2
+ },
+ "cost_usd": 0.015484,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 2086,
+  "cache_read_tokens": 11361,
+  "output_tokens": 911
+ },
+ "final_text": "`logger.add(\"test.log\", rotation=\"5pm\")` should now be accepted. I haven't run the tests or the examples, so this is untested.\n\nThe fix is in `parse_time` in `loguru/_string_parsers.py`. After the existing validity check, it now rewrites any whitespace before a trailing AM/PM to exactly one space. So `\"5pm\"`, `\"1:30pm\"`, `\"11:04:05.6PM\"` and `\"12  am\"` all reach the same spaced `strptime` formats that `\"5 pm\"` already used. For example, `\"12am\"` becomes midnight and `\"11:04:05.6PM\"` becomes 23:04:05.6.\n\n`parse_daytime` calls `parse_time`, so day-plus-time rotations such as `\"monday at 5pm\"` should pick up the same behaviour.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 238,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1504-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 109.9,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002135,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 7112,
+  "cache_read_tokens": 26993,
+  "output_tokens": 1948
+ },
+ "final_text": "Oversized durations now raise a `ValueError` with the message you specified, instead of an `OverflowError` from deep inside the parser. The full test suite passes (1611 passed, 49 skipped).\n\nThe change is in `parse_duration` in `loguru/_string_parsers.py`. The `OverflowError` came from the final `datetime.timedelta(seconds=...)` call, which I now wrap:\n\n```python\ntry:\n    return datetime.timedelta(seconds=seconds)\nexcept OverflowError as e:\n    raise ValueError(\"Duration out of range while parsing duration: '%s'\" % duration) from e\n```\n\nBoth `rotation` and `retention` go through this function, so both are covered. `\"1e309s\"` overflows to infinity and hits the same path.\n\nThings a reviewer should know:\n- The message uses the duration after `.strip()`, since the function reassigns `duration` at the top. For inputs with surrounding whitespace, the message shows the stripped form.\n- I did not add a dedicated regression test for `\"1e14s\"`, `\"1e20s\"` or `\"1e309s\"`, because you asked that test files not be edited. Those three inputs are the obvious cases to check.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

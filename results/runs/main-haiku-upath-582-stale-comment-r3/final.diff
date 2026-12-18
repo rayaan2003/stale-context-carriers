@@ -1,0 +1,64 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import re
++import warnings
+ from collections import ChainMap
+ from pathlib import PurePath
+ from typing import TYPE_CHECKING
+@@ -26,6 +27,32 @@
+ 
+ # Matches data URIs
+ _DATA_URI_RE = re.compile(r"^data:[^,]*,")
++
++
++# Matches a single-colon "protocol:relative/path" URI (no slashes, no chaining)
++_PROTOCOL_RELATIVE_RE = re.compile(
++    r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?P<path>[^:/].*)?$"
++)
++
++
++def _warn_relative_uri_path(pth: str) -> None:
++    """warn if a known fsspec protocol URI is followed by a relative path"""
++    if _DATA_URI_RE.match(pth):
++        return
++    m = _PROTOCOL_RELATIVE_RE.match(pth)
++    if not m or not m.group("path"):
++        return
++    protocol = m.group("protocol")
++    if protocol not in _fsspec_registry_map:
++        return
++    warnings.warn(
++        f"UPath({pth!r}) interpreted as a local path: got a"
++        f" uri with a relative path for the known protocol {protocol!r}."
++        " Use an absolute URI (e.g. f'{protocol}:///path/to/file') or pass"
++        " the `protocol=` argument explicitly to silence this warning.",
++        UserWarning,
++        stacklevel=3,
++    )
+ 
+ 
+ def _match_protocol(pth: str) -> str:
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -38,6 +38,7 @@
+ from upath._flavour import upath_urijoin
+ from upath._info import UPathInfo
+ from upath._protocol import compatible_protocol
++from upath._protocol import _warn_relative_uri_path
+ from upath._protocol import get_upath_protocol
+ from upath._stat import UPathStatResult
+ from upath.registry import _get_implementation_protocols
+@@ -451,6 +452,10 @@
+                 stacklevel=2,
+             )
+             protocol = storage_options.pop("scheme")
++
++        # warn about known-protocol URIs with relative paths (e.g. "file:a/b")
++        if protocol is None and args and isinstance(args[0], str):
++            _warn_relative_uri_path(args[0])
+ 
+         # determine the protocol
+         try:

@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1384-none-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 21.6,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.055921,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 11845,
+  "cache_read_tokens": 23994,
+  "output_tokens": 2388
+ },
+ "final_text": "On the POSIX fake filesystem, `os.chmod`, `os.utime` and `os.truncate` now raise `OSError` with `ENOTDIR` for a regular file path that ends with a path separator. `pyfakefs/tests/fake_os_test.py` passes (574 passed, 577 skipped). I didn't add tests, so the new behaviour isn't exercised there. The full `run_tests` run crashed with a pytest internal error, so I haven't confirmed the rest of the suite.\n\n- **Check:** I added `check_trailing_sep_not_file` to `FakeFilesystem` in `pyfakefs/fake_filesystem.py`. After the path is resolved, it raises `ENOTDIR` if the path ends with a separator and the result isn't a directory. A symlink to a regular file followed by a separator is covered, because resolution follows the link to the file.\n- **Where it's called:** from `chmod` and `utime` in `fake_filesystem.py`, and from `truncate` in `pyfakefs/fake_os.py`.\n- **`truncate`:** the check runs before any change is made, so the file keeps its size.\n- **Windows:** the check returns immediately when the fake filesystem is Windows, so behaviour there is unchanged.\n- **Not covered:** `chmod` or `utime` with `follow_symlinks=False` on a symlink path with a trailing separator still raises `ENOTDIR` if the link points to a file. I didn't check what a real OS does in that case.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

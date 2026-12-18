@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonpickle-636-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 33.0,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 2,
+  "read_file": 7,
+  "run_tests": 2
+ },
+ "cost_usd": 0.005362,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 18271,
+  "cache_read_tokens": 64957,
+  "output_tokens": 4856
+ },
+ "final_text": "`memoryview` now round-trips with its contents, flattened as `{\"py/memoryview\": {\"py/b64\": ...}}` (or `py/b85` with `use_base85=True`). Empty and nested values go through the same path as `bytearray`.\n\nChanges:\n- **`jsonpickle/tags.py`**: added `MEMORYVIEW = \"py/memoryview\"` and included it in `RESERVED`.\n- **`jsonpickle/pickler.py`**: `_flatten_impl` has a fast path for `memoryview` that emits `{tags.MEMORYVIEW: self._flatten_bytestring(obj.tobytes())}`, next to the `bytearray` one. It runs before the reduce path, which is what produced the empty stub.\n- **`jsonpickle/unpickler.py`**: added `_restore_memoryview`, which reads base64 or base85 the same way `_restore_bytearray` does, and wired it into the dispatch.\n\nTests: the suite passes with `-k \"not sklearn\"` (458 passed, 4 skipped). I did not run the full suite to completion, because `tests/sklearn_test.py::test_decision_tree` fails first with `ValueError: could not assign tuple of length 0 to structure with 10 fields` inside numpy's structured-array restore. That path doesn't touch `memoryview` tags, so it looks like a numpy version incompatibility rather than something this change caused, but I did not confirm it against the original code. I also did not add a test for the new `memoryview` behaviour, since I was asked not to add test files. The round-trip examples from the request were not executed directly; the change is verified only by the existing suite.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 38.2,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 2,
+  "read_file": 5,
+  "run_tests": 3
+ },
+ "cost_usd": 0.077869,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 17507,
+  "cache_read_tokens": 65958,
+  "output_tokens": 2747
+ },
+ "final_text": "`memoryview` objects now round-trip with their content. Your example's `decoded == data` assertion and the `isinstance(decoded, memoryview)` check should both hold, but I didn't run it, and I added no memoryview test. Empty or nested views take the same code path.\n\nThe test suite passes (459 passed, 4 skipped) except `tests/sklearn_test.py::test_decision_tree`, which I deselected. It fails in the numpy handler's restore with \"could not assign tuple of length 0 to structure with 10 fields\". It fails the same way with my pickler change disabled, so it isn't caused by this change.\n\n- **Tag:** `tags.MEMORYVIEW = \"py/memoryview\"`, added to `tags.RESERVED`.\n- **Pickler:** a `memoryview` is flattened to `{tags.MEMORYVIEW: <payload>}`. The payload is built the same way as a `bytearray`'s, so it is base64 by default and base85 with `use_base85=True`.\n- **Unpickler:** a new `_restore_memoryview` decodes either payload form and returns a `memoryview`. It's checked right after the `bytearray` case.\n\nA restored `memoryview` wraps a fresh read-only `bytes` object. It doesn't keep the original's writability, shape, format or memory sharing.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

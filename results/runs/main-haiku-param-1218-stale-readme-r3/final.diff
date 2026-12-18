@@ -1,0 +1,46 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -965,6 +965,27 @@
+     """Disables instance parameters on the class."""
+     cls._param__private.disable_instance_params = True
+     return cls
++
++
++def _clear_param_caches(cls) -> None:
++    """
++    Clear the cached class parameters of ``cls`` and of all its subclasses.
++
++    The cache is populated per class, so changing a Parameter on a class
++    (e.g. by setting a new default on it) must also invalidate the caches of
++    classes below it, which may still hold the previous Parameter object.
++    """
++    stack = [cls]
++    seen = set()
++    while stack:
++        c = stack.pop()
++        if c in seen:
++            continue
++        seen.add(c)
++        params = getattr(getattr(c, '_param__private', None), 'params', None)
++        if params is not None:
++            params.clear()
++        stack.extend(type.__subclasses__(c))
+ 
+ 
+ def _instantiate_param_obj(paramobj: Parameter, owner: Parameterized | None = None) -> Parameter:
+@@ -5448,6 +5469,7 @@
+                 parameter = copy.copy(parameter)
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
++                _clear_param_caches(mcs)
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:
+@@ -5455,6 +5477,7 @@
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++                _clear_param_caches(mcs)
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

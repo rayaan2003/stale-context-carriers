@@ -1,0 +1,62 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 12,
+ "seconds": 67.5,
+ "error": "",
+ "tool_calls": 23,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 2,
+  "read_file": 9,
+  "run_tests": 4,
+  "write_file": 1
+ },
+ "cost_usd": 0.136089,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 26816,
+  "cache_read_tokens": 156066,
+  "output_tokens": 5339
+ },
+ "final_text": "A `memoryview` now round-trips with its content, including when it's empty or nested in a container. Your example hasn't been run directly, and I added no tests for the new tag. The existing suite passes except `tests/sklearn_test.py::test_decision_tree`. That test failed the same way when I temporarily disabled the new pickler branch, so it doesn't come from this change.\n\n- **Tag:** `tags.MEMORYVIEW = \"py/memoryview\"` is in `jsonpickle/tags.py` and added to `RESERVED`.\n- **Encoding:** `Pickler._flatten_impl` writes `{tags.MEMORYVIEW: <payload>}` using `obj.tobytes()`. The payload goes through the same encoder as `bytearray`, so it is base64 by default and base85 with `use_base85=True`. A non-contiguous view is stored as its logical bytes.\n- **Decoding:** `Unpickler._restore_memoryview` handles both payload forms and returns a `memoryview` of the decoded bytes. It's dispatched from the dict-restore branch next to `bytearray`.\n\nA decoded `memoryview` is read-only because it wraps `bytes`. A `memoryview` that was over a writable `bytearray` loses its writability, and it no longer shares memory with the original.\n\nI couldn't run scripts here, so I didn't look into why `test_decision_tree` fails.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

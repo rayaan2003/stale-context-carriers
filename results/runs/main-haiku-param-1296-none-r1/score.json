@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-none-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 54.7,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.003597,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 13096,
+  "cache_read_tokens": 49343,
+  "output_tokens": 2929
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept values whose `==` comparison raises `TypeError` or `ValueError`. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I did not run the NumPy reproduction from the report directly, since I have no way to execute ad-hoc Python here. I didn't add a test for it either.\n\nThe change is in `param/parameters.py`:\n\n- **New helper `Selector._contains_object(val)`**: checks identity across all objects first, so an identical object is always found. Then it checks equality item by item, skipping any comparison that raises `TypeError` or `ValueError`. A failing comparison therefore cannot hide a later match.\n- **`_validate_value`**: the `check_on_set=True` check uses the helper. A value that isn't among the objects still raises the usual `does not accept` `ValueError`.\n- **`_ensure_value_is_in_objects`**: uses the helper, so with `check_on_set=False` a value is appended only if it isn't already present. Setting the same object twice appends it once.\n- **`ListSelector.compute_default()`**: now calls `_ensure_value_is_in_objects` for each default item, so only missing objects are added.\n\nOne limitation: with `check_on_set=False`, two distinct but equal objects whose comparison raises (for example two separate NumPy arrays with the same contents) are not recognised as duplicates. Each distinct object gets appended. Only identity dedupes them, which matches the \"same object, by identity\" wording in the request.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 23,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

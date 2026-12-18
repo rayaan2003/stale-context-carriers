@@ -1,0 +1,45 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import inspect
++import re
+ import sys
+ import warnings
+ from abc import ABCMeta
+@@ -37,6 +38,7 @@
+ from upath._flavour import upath_get_kwargs_from_url
+ from upath._flavour import upath_urijoin
+ from upath._info import UPathInfo
++from upath._protocol import _fsspec_registry_map
+ from upath._protocol import compatible_protocol
+ from upath._protocol import get_upath_protocol
+ from upath._stat import UPathStatResult
+@@ -55,6 +57,8 @@
+ from upath.types import WritablePath
+ from upath.types import WritablePathLike
+ 
++_RELATIVE_URI_RE = re.compile(r"^([A-Za-z][A-Za-z0-9+]+):(?![:/])")
++
+ if sys.version_info >= (3, 13):
+     from pathlib import UnsupportedOperation
+ else:
+@@ -451,6 +455,17 @@
+                 stacklevel=2,
+             )
+             protocol = storage_options.pop("scheme")
++
++        if protocol is None and args and isinstance(args[0], str):
++            _m = _RELATIVE_URI_RE.match(args[0])
++            if _m and _m.group(1) != "data" and _m.group(1) in _fsspec_registry_map:
++                warnings.warn(
++                    f"{args[0]!r} is treated as a local path: a uri with a relative"
++                    " path is not supported. Use an absolute URI"
++                    f" ({_m.group(1)}://...) or pass protocol= explicitly.",
++                    UserWarning,
++                    stacklevel=2,
++                )
+ 
+         # determine the protocol
+         try:

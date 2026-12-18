@@ -1,0 +1,11 @@
+--- a/pyfakefs/fake_os.py
++++ b/pyfakefs/fake_os.py
+@@ -1022,7 +1022,7 @@
+         `FakeFileWrapper`, the class of open file handles, is defined in `pyfakefs/fake_file.py`.
+         """
+         file_object = self.filesystem.get_open_file(fd).get_object()
+-        if isinstance(file_object, FakeFileWrapper):
++        if isinstance(file_object, FakeFile):
+             file_object.size = length
+         else:
+             self.filesystem.raise_os_error(errno.EBADF)

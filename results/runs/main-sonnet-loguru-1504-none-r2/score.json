@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1504-none-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 4,
+ "seconds": 8.5,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1
+ },
+ "cost_usd": 0.01844,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 3690,
+  "cache_read_tokens": 6254,
+  "output_tokens": 857
+ },
+ "final_text": "Both `rotation` and `retention` call `parse_duration`, so I fixed it there. An oversized duration now raises `ValueError(\"Duration out of range while parsing duration: '<duration>'\")` instead of an `OverflowError`. I haven't run the tests or the examples from your report.\n\nThe change is in `loguru/_string_parsers.py`. The `datetime.timedelta(...)` call is now wrapped in a `try`/`except OverflowError`. This also covers `\"1e309s\"`, which parses to infinity and overflows in the same call.\n\nThe message uses the stripped duration string, so surrounding whitespace is dropped. For a multi-part duration like `\"1h 1e20s\"`, it quotes the whole string rather than just the part that overflowed.\n\nI used `ValueError` because the parser's other invalid-value errors are `ValueError`. I didn't check how `_file_sink.py` handles `ValueError` from the parser.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

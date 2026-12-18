@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 38.7,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 5,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.058014,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 10261,
+  "cache_read_tokens": 46636,
+  "output_tokens": 2766
+ },
+ "final_text": "`Unset` is now rejected as a type and as a signature default, but I didn't write or run any test for the new errors. I ran the existing suite, and it stops at the first failure each time.\n\n- **Test runs:** the full run stopped at `test_script_value_completion_after_space` in `test_argcomplete.py`. A second run without the argcomplete tests stopped at `test_path_fsspec_zipfile` in `test_paths.py`. Neither looks related to this change, but I didn't check against a clean checkout. The second run stopped about 37% of the way through, so the later tests were never run.\n- **Type check:** in `_typehints.py`, `is_supported_typehint` now raises `ValueError` when the type is `Unset` or its class, next to the existing `Namespace` check. That covers `Union[type(Unset), bool]`. For `add_argument`, the message starts with the text you specified. For `add_class_arguments`, the existing handling in `_signatures.py` wraps it as `Unable to add parameter \"a1\" from \"<src>\": \u2026`.\n- **Default check:** in `_add_signature_parameter` (`_signatures.py`), the default is checked for `Unset` after dataclass `default_factory` values are resolved. A plain default and a factory returning `Unset` both raise the same wrapped message.\n- **Message constant:** the shared message is `UNSET_UNSUPPORTED_MESSAGE` in `_common.py`.\n- **Not covered:** I haven't verified that `x: Any = Unset` is rejected via the default check. I also haven't checked that the default check fires for the pydantic and attrs field paths. It reads whatever default the parameter resolver returns.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

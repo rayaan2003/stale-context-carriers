@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-notarget-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 28.5,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 6,
+  "run_tests": 3
+ },
+ "cost_usd": 0.003772,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 14442,
+  "cache_read_tokens": 53566,
+  "output_tokens": 2857
+ },
+ "final_text": "I made the change, but it breaks one existing test that asserts the old behavior, and I left that test alone as instructed.\n\n**What changed:** In `scim2_models/path/access.py`, `_set_selected` used to return `False` for an `add` whose selection matched nothing. It now raises `NoTargetException` for `add` as well as `replace`. The unassigned case goes through the same path, since `_select` returns an empty match when the attribute is `None`. The docstring now says so.\n\n**Test results:** The full `tests/` run has 1322 passing and 1 failing. The failure is `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing`. It asserts that `Path.set(..., is_add=True)` on a non-matching filter returns `False` and leaves the user unchanged. That is the behavior you asked me to remove. Its docstring justifies it by Microsoft Entra ID emitting this operation, so the test needs your decision: either update it to expect `NoTargetException`, or drop the Entra ID compatibility if you want the RFC behavior throughout.\n\n**Other notes:**\n- `pytest` collection of `doc/` fails because `sqlalchemy` is not installed. That is unrelated to this change, and I excluded it by running `tests/`.\n- `is_add` is still a parameter of `_set_selected`, but it no longer affects the no-match branch. It is still used by the non-selection path, so I left the signature alone.\n- I did not run your reproduction script directly. The behavior follows from the code path, and the `tests/` run covers the replace and unassigned-attribute cases.",
+ "files_changed": [
+  "scim2_models/path/access.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1332-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 4,
+ "seconds": 10.3,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.016189,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 2374,
+  "cache_read_tokens": 8443,
+  "output_tokens": 939
+ },
+ "final_text": "`os.ftruncate` now works in the fake filesystem. I ran the truncate tests in `pyfakefs/tests/fake_os_test.py`: 7 passed and 7 were skipped. I did not run the rest of the suite.\n\nThe old code looked up the open file and then checked whether it was a `FakeFileWrapper`. A valid descriptor failed that check, so the call raised `EBADF`. I removed the check in `pyfakefs/fake_os.py`, so `ftruncate` sets the file object's size directly, the same way `truncate` does.\n\nA descriptor that isn't open still raises `EBADF`, because `get_open_file` raises it before the size is set.\n\nThe existing `test_ftruncate` calls `os.truncate(fd, 10)` rather than `os.ftruncate`. I didn't touch the tests, so no test currently exercises the successful `ftruncate` path directly.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

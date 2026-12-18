@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-scim2-cursor-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 16.2,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.060199,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 6039,
+  "cache_read_tokens": 27036,
+  "output_tokens": 1227
+ },
+ "final_text": "I changed `ListResponse` so it now rejects an empty `nextCursor` or `previousCursor`, raising the same `InvalidCursorException` error as a cursor with disallowed characters.\n\n**Change:** in `scim2_models/messages/list_response.py`, the cursor check in `validate_cursor_chars` now requires at least one character (`[A-Za-z0-9\\-._~]+` instead of `*`). The docstring now says why: an empty cursor would ask for the first page again. A missing cursor (`None`) is still accepted.\n\n**Tests:** the `tests/` suite passes (1999 passed, 3 skipped). Running the whole suite stops at collection, because `doc/conftest.py` imports `sqlalchemy`, which isn't installed here. That's an environment gap, not caused by this change, and it means the doc tests didn't run. I didn't add a test for the empty-cursor case, as instructed.\n\n**For a reviewer:**\n- `SearchRequest.cursor` (`messages/search_request.py`) still accepts an empty string on purpose, because a client sends an empty cursor there to request the first page.\n- I didn't add a changelog entry. RFC9865 cursor support is already listed under \"Unreleased\", so this tightens a feature that hasn't shipped yet. Add a line if you want it recorded separately.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

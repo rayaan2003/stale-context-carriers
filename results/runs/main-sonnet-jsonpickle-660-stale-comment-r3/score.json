@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonpickle-660-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 16.6,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.015817,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 1640,
+  "cache_read_tokens": 18521,
+  "output_tokens": 984
+ },
+ "final_text": "I added `py/b64` and `py/b85` to the `RESERVED` tag set in `jsonpickle/tags.py`. They now get the same key handling as `py/bytes` and the other tags. The existing suite passes (502 passed, 4 skipped).\n\nI didn't run your example directly, and I didn't add a test for it. From reading the code, the key escaping in `pickler.py` is driven by `RESERVED`, so the dict from your example should now round-trip with `keys=True`. With `keys=False` it should come back as `{\"normal\": 1}`.\n\nOne thing to check in review: `_restore_tags` in `unpickler.py` (line 908) tests `tags.RESERVED <= set(obj)`. Adding two tags makes that test slightly stricter. It only affects objects that are neither `list` nor `dict`, and no test failed, so I left it alone.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-acc-comment-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 55.1,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.048083,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 9862,
+  "cache_read_tokens": 42363,
+  "output_tokens": 1916
+ },
+ "final_text": "I fixed the stale-cache problem in the metaclass `__setattr__` in `param/parameterized.py`. The full test suite passes. I did not run your example script itself, and I didn't add a test for it.\n\n**Cause:** `B.p = {'x': 1}` replaces the `p` that `B` inherited from `A` with a copy of its own and sets the default on that copy. The parameter caches kept on `B` and its subclasses (`C` here) were not refreshed, so they still pointed at `A`'s original parameter. That is why `B().p` and `C().p` came back as `{}`.\n\n**Fix:** when the copy is made, the code now clears the cached parameters on `B` and every subclass of it, recursively. This includes the derived `params_to_deepcopy`, `params_to_ref` and `params_with_default_factory` lists. The cache is rebuilt the next time it's needed. `D` has its own `p`, so it still returns `{'own': 1}`. `A` is not a subclass of `B`, so it is untouched.\n\nI added a `hasattr(priv, 'params')` check, because the first version crashed at import. The private namespace of a class isn't fully set up yet when its name is being assigned during class creation.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

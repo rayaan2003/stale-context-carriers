@@ -1,0 +1,41 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5448,6 +5448,7 @@
+                 parameter = copy.copy(parameter)
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
++                mcs.__invalidate_params_cache()
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:
+@@ -5455,6 +5456,30 @@
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++                mcs.__invalidate_params_cache()
++
++    def __invalidate_params_cache(mcs):
++        """
++        Clear the cached parameter dictionaries of this class and of all
++        its subclasses, so that they are rebuilt from the class hierarchy
++        on next use. Needed because a parameter set on a class may replace
++        or shadow the object cached by a class or one of its subclasses.
++        """
++        pending = [mcs]
++        seen = set()
++        while pending:
++            cls = pending.pop()
++            if id(cls) in seen:
++                continue
++            seen.add(id(cls))
++            ns = cls.__dict__.get('_param__private')
++            private = getattr(ns, 'class_ns', None)
++            if private is not None:
++                private.params.clear()
++                private.params_to_deepcopy = None
++                private.params_to_ref = None
++                private.params_with_default_factory = None
++            pending.extend(type.__subclasses__(cls))
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

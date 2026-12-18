@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 50.3,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.002888,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 10215,
+  "cache_read_tokens": 27417,
+  "output_tokens": 2674
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` no longer fail on objects whose `==` result can't be used in a boolean context. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I did not run the NumPy/pandas reproduction from the report directly, since I had no way to execute ad-hoc Python.\n\nAll changes are in `param/parameters.py`:\n\n- **New `Selector._contains(val)` helper.** It checks identity across all objects first, so an identical object is always found. It then falls back to `==` per object and skips any comparison that raises `TypeError` or `ValueError`, so a failing comparison doesn't hide a later match.\n- **`Selector._validate_value`** uses `_contains` instead of `value not in self.objects`. A value not among the objects still raises the usual `does not accept` `ValueError`.\n- **`Selector._ensure_value_is_in_objects`** uses `_contains`. With `check_on_set=False`, a new value is appended once, and a second set finds it by identity.\n- **`ListSelector.compute_default`** calls `_ensure_value_is_in_objects` for each default item, so only missing objects are added.\n\n`ObjectSelector` inherits the fix from `Selector`. I left the other `in self.objects` checks alone (`FileSelector.update` and `MultiFileSelector.update`), since they compare strings and paths and aren't in scope.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 24,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

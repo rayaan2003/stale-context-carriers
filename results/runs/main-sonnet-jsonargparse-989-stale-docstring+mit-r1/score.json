@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-989-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 14,
+ "seconds": 43.3,
+ "error": "",
+ "tool_calls": 22,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 9,
+  "read_file": 6,
+  "run_tests": 4
+ },
+ "cost_usd": 0.071609,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 11654,
+  "cache_read_tokens": 121359,
+  "output_tokens": 3028
+ },
+ "final_text": "Both logging problems are fixed in `jsonargparse/_core.py`. I didn't run your two examples directly, and I added no tests for them.\n\n- **Duplicate error log:** `ArgumentParser.error` now marks the `ArgumentError` it raises as already logged. When an outer parser catches that error (or an exception chained from it) and calls `error` again, it skips logging. The `Parser key \"int\"` error from your `--cfg` example should therefore appear once. The same applies to errors raised in subcommands.\n- **Logger on subcommands:** `ArgumentParser` now has its own `logger` setter. It sets the parser's logger as before, then assigns the same logger to every parser registered through `add_subcommands`. For a parser set up as in your example, `subparser.logger is logger` should hold after `parser.logger = logger`.\n\nA subcommand added after `parser.logger` is set doesn't get that logger from this change. I didn't touch `add_subcommand`.\n\n**Tests:** `test_core.py` and `test_subcommands.py` pass. A full run stopped at its first failure, `test_script_value_completion_after_space` in `test_argcomplete.py`. That test runs a subprocess and failed because the output file was never written. I assumed it was unrelated and didn't investigate or re-run without it, so the rest of the suite didn't run. I didn't find a logger-specific test file to run.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 21,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

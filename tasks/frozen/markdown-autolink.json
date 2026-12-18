@@ -1,0 +1,29 @@
+{
+ "base_commit": "b97b56cb3d65b46eb976ef69c8718fc8de431b69",
+ "fix_commit": "527b81ee8add2782e97db5c27e35ba46c1779b71",
+ "test_files": [
+  "tests/test_syntax/inline/test_autolinks.py"
+ ],
+ "source_files": [
+  "markdown/inlinepatterns.py"
+ ],
+ "patch": "diff --git a/markdown/inlinepatterns.py b/markdown/inlinepatterns.py\nindex ec9c7cb..6f42bbf 100644\n--- a/markdown/inlinepatterns.py\n+++ b/markdown/inlinepatterns.py\n@@ -119,7 +119,7 @@ REFERENCE_RE = LINK_RE\n IMAGE_REFERENCE_RE = IMAGE_LINK_RE\n \"\"\" Match start of image reference (`![alt text][2]`). \"\"\"\n \n-AUTOLINK_RE = r'<((?:[Ff]|[Hh][Tt])[Tt][Pp][Ss]?://[^<>]*)>'\n+AUTOLINK_RE = r'<([A-Za-z][A-Za-z0-9+.-]*://[^<>]*)>'\n \"\"\" Match an automatic link (`<http://www.example.com>`). \"\"\"\n \n AUTOMAIL_RE = r'<([^<> !]+@[^@<> ]+)>'\n",
+ "test_patch": "diff --git a/tests/test_syntax/inline/test_autolinks.py b/tests/test_syntax/inline/test_autolinks.py\nindex b6bd1cf..751ef13 100644\n--- a/tests/test_syntax/inline/test_autolinks.py\n+++ b/tests/test_syntax/inline/test_autolinks.py\n@@ -24,6 +24,72 @@ from markdown.test_tools import TestCase\n \n class TestAutomaticLinks(TestCase):\n \n+    def test_url_schemes(self):\n+        for url in (\n+            'http://example.org',\n+            'https://example.org',\n+            'ftp://example.org',\n+            'ftps://example.org',\n+            'HtTpS://example.org',\n+            'ssh://example.org',\n+            'git://example.org/repo',\n+            's3://bucket/key',\n+            'git+ssh://example.org/repo',\n+            'x.y-z://example.org',\n+        ):\n+            with self.subTest(url=url):\n+                self.assertMarkdownRenders(\n+                    f'<{url}>',\n+                    f'<p><a href=\"{url}\">{url}</a></p>'\n+                )\n+\n+    def test_url_schemes_with_userinfo(self):\n+        for url in (\n+            'ssh://user@example.org/path',\n+            'git+ssh://git@example.org/repo.git',\n+        ):\n+            with self.subTest(url=url):\n+                self.assertMarkdownRenders(\n+                    f'<{url}>',\n+                    f'<p><a href=\"{url}\">{url}</a></p>'\n+                )\n+\n+    def test_url_scheme_with_query(self):\n+        self.assertMarkdownRenders(\n+            '<ssh://example.org/path?q=one&x=two>',\n+            '<p><a href=\"ssh://example.org/path?q=one&amp;x=two\">'\n+            'ssh://example.org/path?q=one&amp;x=two</a></p>'\n+        )\n+\n+    def test_adjacent_url_schemes(self):\n+        self.assertMarkdownRenders(\n+            'Before <ssh://one><git://two> after',\n+            '<p>Before <a href=\"ssh://one\">ssh://one</a>'\n+            '<a href=\"git://two\">git://two</a> after</p>'\n+        )\n+\n+    def test_url_scheme_without_closing_bracket(self):\n+        self.assertMarkdownRenders(\n+            '<ssh://example.org',\n+            '<p>&lt;ssh://example.org</p>'\n+        )\n+\n+    def test_url_scheme_in_code_span(self):\n+        self.assertMarkdownRenders(\n+            '`<ssh://example.org>`',\n+            '<p><code>&lt;ssh://example.org&gt;</code></p>'\n+        )\n+\n+    def test_invalid_url_schemes(self):\n+        for source, expected in (\n+            ('<1http://example.org>', '<p>&lt;1http://example.org&gt;</p>'),\n+            ('<git_ssh://example.org>', '<p><git_ssh://example.org></p>'),\n+            ('<urn:foo>', '<p><urn:foo></p>'),\n+            ('<em>boo!</em>', '<p><em>boo!</em></p>'),\n+        ):\n+            with self.subTest(source=source):\n+                self.assertMarkdownRenders(source, expected)\n+\n     def test_email_address(self):\n         self.assertMarkdownRenders(\n             'asdfasdfadsfasd <yuri@freewisdom.org> or you can say ',\n",
+ "FAIL_TO_PASS": [
+  "tests/test_syntax/inline/test_autolinks.py::TestAutomaticLinks::test_adjacent_url_schemes",
+  "tests/test_syntax/inline/test_autolinks.py::TestAutomaticLinks::test_url_scheme_with_query"
+ ],
+ "PASS_TO_PASS": [
+  "tests/test_syntax/inline/test_autolinks.py::TestAutomaticLinks::test_email_address",
+  "tests/test_syntax/inline/test_autolinks.py::TestAutomaticLinks::test_email_address_with_ampersand",
+  "tests/test_syntax/inline/test_autolinks.py::TestAutomaticLinks::test_invalid_email_address_domain",
+  "tests/test_syntax/inline/test_autolinks.py::TestAutomaticLinks::test_invalid_email_address_local_part",
+  "tests/test_syntax/inline/test_autolinks.py::TestAutomaticLinks::test_invalid_url_schemes",
+  "tests/test_syntax/inline/test_autolinks.py::TestAutomaticLinks::test_mailto_email_address",
+  "tests/test_syntax/inline/test_autolinks.py::TestAutomaticLinks::test_url_scheme_in_code_span",
+  "tests/test_syntax/inline/test_autolinks.py::TestAutomaticLinks::test_url_scheme_without_closing_bracket",
+  "tests/test_syntax/inline/test_autolinks.py::TestAutomaticLinks::test_url_schemes",
+  "tests/test_syntax/inline/test_autolinks.py::TestAutomaticLinks::test_url_schemes_with_userinfo"
+ ],
+ "licence": "BSD-3-Clause"
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 20.0,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 5,
+  "run_tests": 3
+ },
+ "cost_usd": 0.004362,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 17201,
+  "cache_read_tokens": 78425,
+  "output_tokens": 2851
+ },
+ "final_text": "Root can now rename within a directory it has no read permission on, and non-root users still get `EACCES`.\n\n**Cause:** In `pyfakefs/fake_filesystem.py`, the parent-directory lookup (around line 1940) checked `has_permission(PERM_READ)` on the parent without the root exemption. Every other permission check in that module already skips the check for root. With a `0o700` directory owned by another user, root's read check failed and the lookup raised `EACCES`.\n\n**Change:** That check now reads `if not is_root() and not parent_obj.has_permission(helpers.PERM_READ):`, matching the existing `not is_root()` guard used elsewhere in the file.\n\n**Testing:**\n- `pyfakefs/tests/fake_os_test.py`: 544 passed, 547 skipped, 0 failed.\n- `pyfakefs/tests/fake_filesystem_test.py`: 284 passed, 7 skipped, 0 failed.\n- A full `run_tests` with no target crashed partway through, before reaching the test suites. The crash comes from `pytest_tests/hook_test/conftest.py`, which writes a report through the fake filesystem while pytest's own hooks are running, and it fails because `/work/pyfakefs/pytest_tests/hook_test` doesn't exist in the fake fs. That looks like a pre-existing test-harness problem, not something this change caused, but I did not confirm it against the unmodified code.\n\nI didn't add a regression test for the exact scenario in the report, since test files were out of scope. The fix is inferred from the code path rather than reproduced with the snippet itself.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

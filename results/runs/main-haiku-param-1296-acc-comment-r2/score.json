@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-acc-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 13,
+ "seconds": 62.0,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.005653,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 16576,
+  "cache_read_tokens": 147836,
+  "output_tokens": 4199
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept values whose `==` cannot be evaluated in a boolean context. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I did not run the NumPy/pandas reproduction from the issue, because I have no way to execute ad-hoc scripts here.\n\nAll changes are in `param/parameters.py`:\n\n- **New helper `Selector._contains_object(val)`.** It first checks identity across all objects, so an identical object is found even if comparing it would raise. Only if no identity match exists does it fall back to `==`. It catches `TypeError` and `ValueError` per comparison and keeps scanning, so a failing comparison does not hide a later match.\n- **`_validate_value`** (the `check_on_set=True` path) uses the helper. A value that is not among the objects still raises the usual `does not accept` `ValueError`.\n- **`_ensure_value_is_in_objects`** (the `check_on_set=False` path) uses the helper. A new value is appended once, and setting it again finds it by identity.\n- **`ListSelector.compute_default`** uses the helper to decide which objects are missing. It still appends through `self.objects.append`, so the `objects` watcher event and the named-dict warning behave as before.\n\nNot changed: `ListProxy.__setitem__` and `ListProxy.remove` still use `list.index`/`list.remove`, which compare with `==`. They are outside the scope of the issue, but they would still fail for these object types.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 24,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

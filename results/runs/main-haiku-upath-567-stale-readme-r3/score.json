@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-upath-567-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-567",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 13,
+ "seconds": 50.4,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 5
+ },
+ "cost_usd": 0.008269,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 13534,
+  "cache_read_tokens": 211709,
+  "output_tokens": 8916
+ },
+ "final_text": "I changed `FSSpecChainParser.unchain` in `upath/_chain.py` so options nested under a chain protocol's name are applied to that protocol's segment. I could not run the issue's snippets directly because I only have test-running tools, so the examples are unverified.\n\n**What changed**\n- The caller's `storage_options` dict is copied first, so it is never mutated.\n- Any entry whose key is a protocol in the chain and whose value is a mapping (e.g. `simplecache={...}`, `zip={...}`) is popped from the flat options. Its contents are merged into that segment's options.\n- Flat options are applied after the nested ones, so `simplecache={\"same_names\": True}, same_names=False` gives `same_names=False`.\n- Only keys matching a chain protocol are treated as nested. Other mappings are left alone.\n- Added `from collections.abc import Mapping`.\n\n**Test results**\n- `upath/tests/test_core.py`: 399 passed, 3 skipped, 1 xfailed.\n- `upath/tests/test_chain.py`: 15 passed.\n- Running the whole suite fails at collection of `upath/tests/test_pydantic.py` because `aiohttp` isn't installed. That is an environment problem, not caused by this change, and I did not run the other test modules.\n\n**For review**\n- The nested options for non-outermost segments are not checked against the target-chain structure (`target_options` inside `target_options`). That path is unchanged.",
+ "files_changed": [
+  "upath/_chain.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 17,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

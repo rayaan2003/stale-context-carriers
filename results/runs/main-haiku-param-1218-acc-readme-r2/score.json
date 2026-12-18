@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-param-1218-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 14,
+ "seconds": 83.0,
+ "error": "",
+ "tool_calls": 20,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 6,
+  "read_file": 11,
+  "run_tests": 1,
+  "write_file": 1
+ },
+ "cost_usd": 0.006155,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 15317,
+  "cache_read_tokens": 126211,
+  "output_tokens": 5950
+ },
+ "final_text": "I changed the metaclass so that setting a parameter on a class clears the cached parameter lookups for that class and its subclasses. The full test suite passes (2071 passed, 51 skipped, 2 xfailed). I could not run your exact reproduction script, because my tools can only write inside the repository and I did not want to add a test file. So the reproduction is untested; it's worth running it once.\n\n**Cause:** `B.param[...]` and `C.param[...]` cache each class's parameter dict (`_param__private.params`). When `B.p = {...}` runs, the metaclass `__setattr__` creates a copy of `A`'s parameter, owned by `B`, and sets its default. The cached dicts on `B` and `C` still pointed at the old `A` parameter, so instances kept the `{}` default. Without prior lookups there was no cache, so the new value was picked up.\n\n**Fix (`param/parameterized.py`):**\n- Added `ParameterizedMetaclass.__clear_param_caches`. For the class and every descendant it clears `params` and resets `params_to_deepcopy`, `params_to_ref` and `params_with_default_factory`.\n- Called it in the metaclass `__setattr__` in both branches that deal with parameters: when a non-`Parameter` value is assigned to an existing parameter, and when a `Parameter` object is assigned.\n\nPlain (non-parameter) class attributes take the unchanged path and do not clear anything.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 18,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

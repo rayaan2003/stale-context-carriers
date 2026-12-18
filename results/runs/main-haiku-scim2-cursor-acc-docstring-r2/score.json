@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-cursor-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 18.6,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001797,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 5641,
+  "cache_read_tokens": 27577,
+  "output_tokens": 1627
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor`, using the same `InvalidCursorException` as a cursor with disallowed characters.\n\nThe fix is one character in `scim2_models/messages/list_response.py`: the cursor regex changed from `*` to `+`, so an empty string no longer matches. I also added a sentence to the validator's docstring explaining why empty cursors are rejected.\n\nThe `tests` directory passes (1999 passed, 3 skipped). Running pytest on the whole repo fails at collection of `doc/conftest.py` because `sqlalchemy` isn't installed in this environment. That failure is unrelated to this change.\n\nI did not add a test for the empty-cursor case, since you asked not to touch test files.\n\n`SearchRequest.cursor` has the same regex pattern, but I left it alone. Per the spec's own wording, an empty cursor on a request means \"first page\", so an empty value there is valid. Only the response-side cursors should reject it.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

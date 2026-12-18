@@ -1,0 +1,11 @@
+--- a/param/reactive.py
++++ b/param/reactive.py
+@@ -1821,7 +1821,7 @@
+         def ternary(condition, _):
+             return resolve_value(x) if condition else resolve_value(y)
+         # `bind` and the `rx` class are defined in `param/depends.py`.
+-        return t.cast('t.Any', bind(ternary, self._reactive, trigger.param.value))
++        return t.cast('t.Any', bind(ternary, self._reactive, trigger.param.value).rx())
+ 
+     def distinct(self, fn=None) -> 'rx':
+         """

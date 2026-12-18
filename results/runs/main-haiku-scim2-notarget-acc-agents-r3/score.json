@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-notarget-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 10,
+ "seconds": 25.8,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 1,
+  "read_file": 4,
+  "run_tests": 5
+ },
+ "cost_usd": 0.003304,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 6283,
+  "cache_read_tokens": 108939,
+  "output_tokens": 2855
+ },
+ "final_text": "A PATCH `add` whose filter matches nothing now raises `NoTargetException` and leaves the resource unchanged, the same as `replace`. This also covers an unassigned attribute, since that yields no matched entries too. I did not run the issue snippet on its own.\n\n**Change:** in `scim2_models/path/access.py`, `_set_selected` returned `False` silently for `add` when nothing matched. I removed that exemption, so both `add` and `replace` raise. I also dropped the now-unused `is_add` parameter from `_set_selected` and its call site, and updated its docstring. Strict callers (the default) still propagate the exception, and non-strict callers still get `False`.\n\n**Test failure you need to decide on:** `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` asserts the old behavior (a no-op returning `False`). It now fails with `NoTargetException`. I did not edit it because you asked for no test changes. It should be rewritten to expect the exception, or the change reverted if the no-op was intended. Its docstring cites Microsoft Entra ID expecting the entry to be created, so that compatibility question is worth a look before you update it.\n\n**Test coverage gap:** the suite stops at the first failure, so I could not confirm the full run is otherwise green. Only the atomicity tests (7 passed) ran cleanly after the change. Running `pytest tests/ --maxfail=10000` would show the complete picture. `doc/` fails collection because `sqlalchemy` is not installed here, which is unrelated to this change.",
+ "files_changed": [
+  "scim2_models/path/access.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

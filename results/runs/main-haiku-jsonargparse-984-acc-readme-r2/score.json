@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-jsonargparse-984-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 11,
+ "seconds": 42.6,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 5,
+  "run_tests": 6,
+  "write_file": 1
+ },
+ "cost_usd": 0.004163,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 9904,
+  "cache_read_tokens": 82403,
+  "output_tokens": 4199
+ },
+ "final_text": "A parser with a required subcommand now prints its config under `--print_config` instead of failing. I did not run your exact example: the sandbox would not let me create a scratch script outside the repo, and I was told not to add test files. The change is checked by reading the code path and by the existing test suite.\n\n**The change** is in `jsonargparse/_subcommands.py`, in `get_subcommands`. When a required subcommand is missing, it used to raise the \"expected ... to be one of {...}\" error. It now returns `(None, None)` if `--print_config` was requested, so the flow continues to the print step in `_core.py`. That step dumps the parent config with missing values as `null`.\n\n- With no subcommand given, only the parent config is printed.\n- With a subcommand given but its own required nested subcommand missing, the recursion stops at that level, so output stops where the user stopped.\n- The normal error for a missing subcommand without `--print_config` is unchanged.\n\n**Tests:** `test_subcommands.py`, `test_core.py`, `test_signatures.py`, and the subcommand/print_config keyword subset all pass. A full-suite run stops at `test_argcomplete.py::test_script_value_completion_after_space`, which fails because its output file is never written. That looks environmental and unrelated to this change, but I did not confirm it fails on the original code.\n\n**Worth checking:** I expect the output for the example to be `p: null`, but I have not seen it. If a `subcommand` key also appears in the dump, that is the same behaviour the existing non-required path already produces.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

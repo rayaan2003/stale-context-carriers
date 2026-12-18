@@ -1,0 +1,32 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5448,13 +5448,29 @@
+                 parameter = copy.copy(parameter)
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
++                mcs.__invalidate_params_cache()
+             mcs.__dict__[attribute_name].__set__(None,value)
+ 
+         else:
+             type.__setattr__(mcs,attribute_name,value)
+ 
+             if isinstance(value,Parameter):
++                mcs.__invalidate_params_cache()
+                 mcs.__param_inheritance(attribute_name,value)
++
++    def __invalidate_params_cache(mcs):
++        """
++        Clear the cached class parameters of this class and all of its
++        subclasses, since they may now refer to stale Parameter objects.
++        """
++        stack = [mcs]
++        while stack:
++            cls = stack.pop()
++            private = cls.__dict__.get('_param__private')
++            params = getattr(private, 'params', None) if private is not None else None
++            if params is not None:
++                params.clear()
++            stack.extend(cls.__subclasses__())
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

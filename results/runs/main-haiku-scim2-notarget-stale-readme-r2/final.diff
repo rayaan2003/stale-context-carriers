@@ -1,0 +1,54 @@
+--- a/scim2_models/path/access.py
++++ b/scim2_models/path/access.py
+@@ -255,14 +255,14 @@
+     return values if target.multivalued else values[0]
+ 
+ 
+-def _set_selected(
+-    path: "Path[Any]", selection: "_Selection", value: Any, *, is_add: bool = False
+-) -> bool:
++def _set_selected(path: "Path[Any]", selection: "_Selection", value: Any) -> bool:
+     """Apply a value to every entry matched by a value selection.
+ 
+-    A selection matching nothing raises NoTargetException. RFC7644 §3.5.2.3
+-    requires it for replace, and Table 9 of §3.12 defines noTarget for a filter
+-    that "yields no match", which applies to add too.
++    A selection matching nothing raises NoTargetException, whether the operation
++    is an add or a replace. A filter only selects existing entries, so an
++    unassigned attribute or a filter matching none leaves no target. RFC7644
++    §3.5.2.3 requires it for replace, and Table 9 of §3.12 defines noTarget for
++    a filter that "yields no match", which applies to add too.
+ 
+     Without a sub-attribute, each matched entry is replaced in place, so it
+     stays the same object. Entries have no identity other than the object.
+@@ -270,8 +270,6 @@
+     host, field_name, matched, sub_attr = selection
+ 
+     if not matched:
+-        if is_add:
+-            return False
+         raise NoTargetException(
+             detail=f"no value of '{field_name}' matches the path filter"
+         )
+@@ -345,7 +343,7 @@
+ ) -> bool:
+     """Write a value where a path designates on a resource."""
+     if (selection := _select(path, resource)) is not None:
+-        return _set_selected(path, selection, value, is_add=is_add)
++        return _set_selected(path, selection, value)
+ 
+     # Nothing is created to hold a null value: it would only unassign what the
+     # new container holds, which is nothing.
+--- a/scim2_models/path/path.py
++++ b/scim2_models/path/path.py
+@@ -389,8 +389,8 @@
+         :raises InvalidPathException: If strict and the path does not exist or is invalid.
+         :raises InvalidFilterException: If strict and a value selection does not
+             apply to the attribute it selects from.
+-        :raises NoTargetException: If strict, ``is_add`` is false and a value
+-            selection matches nothing.
++        :raises NoTargetException: If strict and a value selection matches
++            nothing, including when the attribute is unassigned.
+         """
+         try:
+             return _set_value(self, resource, value, is_add=is_add)

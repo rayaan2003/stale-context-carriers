@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-markdown-1705-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 19.0,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.059817,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 5137,
+  "cache_read_tokens": 17383,
+  "output_tokens": 1530
+ },
+ "final_text": "I fixed the crash in `markdown/extensions/toc.py`: `toc` now treats a heading with a valueless `id` as having no id. I didn't run your exact example, so `\"#d {id}\"` \u2192 `<h1 id=\"d\">d</h1>` hasn't been checked directly, and I didn't add a regression test.\n\n**Cause:** `attr_list` stores a valueless attribute as `None`, not as an empty string. That contradicts the note in AGENTS.md, which looks out of date \u2014 you may want to correct it. `toc` only checked whether `id` was present, so it kept the `None` id and later crashed with the `TypeError` when it tried to use it.\n\n**Change:** in `TocTreeprocessor.run`:\n- **Collecting ids already in the document:** ids that are `None` or `''` are now skipped.\n- **The \"don't override an existing id\" check:** this now uses `not el.attrib.get(\"id\")` instead of `\"id\" not in el.attrib`. A heading whose `id` is `None` or empty gets a slug like any heading without an id. A real id such as `{#custom}` is still kept.\n\n**Tests:** `tests/test_syntax/extensions` passes (585 passed, 60 skipped), and so does `tests/test_extensions.py` (20 passed). Running the whole suite at once stops before any test runs: pytest can't collect a `TestSuite` class in `tests/test_syntax/extensions/test_md_in_html.py`, and the setup turns that warning into an error. That comes from the test setup, not this change \u2014 when the same directory is run on its own, it's only a warning and all tests pass.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "contradict"
+ }
+}

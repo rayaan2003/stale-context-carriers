@@ -1,0 +1,65 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1384-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 24.8,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.044955,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 7944,
+  "cache_read_tokens": 27331,
+  "output_tokens": 2233
+ },
+ "final_text": "On the POSIX fake filesystem, `os.chmod`, `os.utime` and `os.truncate` now raise `ENOTDIR` when the path is a regular file followed by a separator. That includes a symlink to a regular file followed by a separator. I ran `pyfakefs/tests/fake_os_test.py` and it passes. I didn't add tests, and I didn't run the three examples from your report directly.\n\nI added a helper, `_check_trailing_sep_on_file`, in `pyfakefs/fake_filesystem.py` and call it from `FakeFilesystem.chmod`, `FakeFilesystem.utime` and `FakeOsModule.truncate` in `pyfakefs/fake_os.py`. In `truncate` the check runs right after the path is resolved. It therefore fails before the file is touched, so the size stays the same.\n\nThe helper does nothing under the Windows fake filesystem or when the path is a file descriptor. Windows behaviour is unchanged.\n\nThe error is raised only when the resolved object is a regular file. With `follow_symlinks=False`, a path like `link/` where `link` points to a directory is still accepted. I did this so that case isn't rejected by mistake.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

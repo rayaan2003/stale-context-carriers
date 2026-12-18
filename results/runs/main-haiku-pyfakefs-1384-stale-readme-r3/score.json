@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 11,
+ "seconds": 30.3,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 3,
+  "read_file": 7,
+  "run_tests": 3
+ },
+ "cost_usd": 0.005558,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 16017,
+  "cache_read_tokens": 99728,
+  "output_tokens": 5109
+ },
+ "final_text": "`os.chmod`, `os.utime` and `os.truncate` now raise `ENOTDIR` when given a path to a regular file with a trailing separator, and leave the file untouched. The Windows fake filesystem is unchanged.\n\n**What changed**\n- `pyfakefs/fake_filesystem.py`: new helper `FakeFilesystem.check_regular_file_not_ending_with_separator(path)`. It returns early for Windows fake filesystems and for integer fds. Otherwise, if the path ends with a separator, it resolves the path (following symlinks, as the real OS does) and raises `ENOTDIR` if the target is a regular file.\n- `chmod` and `utime` in `fake_filesystem.py` call the helper before resolving the object.\n- `truncate` in `pyfakefs/fake_os.py` calls the helper before resolving, so the size is not changed.\n\n**Tests**\n- `fake_os_test.py` (574 passed, 577 skipped) and `fake_filesystem_test.py` (303 passed, 70 skipped) pass.\n- The full run stops on one error in `fake_filesystem_unittest_test.py::TestClassSetup::test_using_fakefs`. It is a pytest fd-capture `dup2` failing with EBADF during setup, which happens before any chmod/utime/truncate code runs. I did not confirm it is pre-existing by running without my change.\n- I did not add a test for the new behaviour, as instructed, so the new path is only covered by the existing suite. I did not run the regular-file and symlink cases directly.\n\n**Reviewer notes**\n- With `follow_symlinks=False`, a trailing-separator path to a symlink whose target is a regular file also raises `ENOTDIR`. The helper always follows links, which I believe matches the real OS for trailing-slash paths.\n- The helper resolves the path a second time, which is an extra lookup on paths that end in a separator. Other paths take only a cheap string check first.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 15,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

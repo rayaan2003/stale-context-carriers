@@ -1,0 +1,59 @@
+{
+ "run_id": "pilot-haiku-jsonargparse-984-acc-docstring-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 29.9,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 8,
+  "run_tests": 3
+ },
+ "cost_usd": 0.004497,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 12079,
+  "cache_read_tokens": 97003,
+  "output_tokens": 4027
+ },
+ "final_text": "I made the change in `jsonargparse/_subcommands.py`, but I could not confirm the example end to end. I did not run the example itself, and the full suite stopped at an unrelated argcomplete failure.\n\n**The change:** in `get_subcommands`, if `--print_config` has been requested for the parser or one of its parents, a missing required subcommand is no longer an error. Previously the \"expected ... to be one of {...}\" error was raised before the config could be printed. Now:\n- With no subcommand given, only the parent's config is printed, with required arguments shown as `null` (e.g. `p: null` in your example).\n- If a subcommand is given but its own required nested subcommand is not, the output stops at the level that was given. The same check runs for nested levels.\n\nI also added the `_ActionPrintConfig` import to `_subcommands.py`. `_subcommands` already imports from `_actions`, so this adds no new circular dependency.\n\n**Tests:**\n- `jsonargparse_tests/test_subcommands.py`: 47 passed.\n- `-k print_config`: 28 passed.\n- Full suite: stopped at `test_argcomplete.py::test_script_value_completion_after_space`, which failed with a missing `argcomplete.out` file. That test runs a completion subprocess and looks unrelated to this change, but I did not verify that it fails without my change.\n\n**For review:** when `--print_config` is set, a subcommand value that doesn't match any choice no longer gets the friendly \"expected ... to be one of\" message from this function. I think this is acceptable for a print-only path, but it is a behaviour change to be aware of.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 6,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "doesn't match"
+ }
+}

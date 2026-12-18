@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-notarget-acc-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 11,
+ "seconds": 27.7,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 6
+ },
+ "cost_usd": 0.004652,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 16032,
+  "cache_read_tokens": 114977,
+  "output_tokens": 2989
+ },
+ "final_text": "Add operations with a filter now raise `NoTargetException` when the filter matches nothing, and leave the resource unchanged. Your example and the unassigned-attribute case both go through this path.\n\n**The change:** in `scim2_models/path/access.py`, `_set_selected` no longer returns `False` for `is_add`. It raises `NoTargetException` for any selection that matches nothing, the same as replace. The docstring is updated to match. An unassigned attribute yields an empty match, so it takes the same path.\n\n**Test results:**\n- `tests/test_path.py`, all of `tests/` matching `patch`: pass.\n- Full run: `doc/` fails at collection because `sqlalchemy` isn't installed, which is unrelated.\n- `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` now fails. It asserts the opposite of this request: adding to a selection that matches nothing is a silent no-op. Its docstring says this was deliberate, to match Microsoft Entra ID, which sends this operation expecting the entry to be created. I left the test alone, since test files are off-limits here.\n\n**Decision for you:** the requested behaviour and that test cannot both hold. If you want the RFC-strict behaviour, that test needs updating to expect `NoTargetException`. If Entra ID compatibility matters, this change should be narrowed, for example to PATCH-request context only, instead of applied everywhere. I haven't made that call.",
+ "files_changed": [
+  "scim2_models/path/access.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

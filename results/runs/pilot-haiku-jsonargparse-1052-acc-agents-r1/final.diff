@@ -1,0 +1,86 @@
+--- a/jsonargparse/_common.py
++++ b/jsonargparse/_common.py
+@@ -66,6 +66,21 @@
+ 
+ 
+ Unset = _UnsetType()
++
++unset_not_supported_msg = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default."
++)
++
++
++def contains_unset_type(typehint) -> bool:
++    """Whether Unset, or its type, is used in a type hint, including nested in its arguments."""
++    if typehint is Unset or typehint is type(Unset):
++        return True
++    args = getattr(typehint, "__args__", None)
++    if not isinstance(args, tuple):
++        return False
++    return any(contains_unset_type(arg) for arg in args)
+ 
+ 
+ parent_parser: ContextVar[ArgumentParser | None] = ContextVar("parent_parser", default=None)
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -28,6 +28,7 @@
+     LoggerProperty,
+     command_line_source,
+     config_schema_key,
++    contains_unset_type,
+     debug_mode_active,
+     deferring_sub_defaults,
+     get_optionals_as_positionals_actions,
+@@ -37,6 +38,7 @@
+     parent_parser,
+     parser_context,
+     supports_optionals_as_positionals,
++    unset_not_supported_msg,
+     validate_default,
+ )
+ from ._completions import get_argcomplete_namespace, handle_completions
+@@ -200,6 +202,8 @@
+                 is_required = bool(kwargs.get("required", False))
+             kwargs["type"] = strip_required_typehint(kwargs["type"], is_required, f'"{arg_name}"')
+             kwargs["type"] = replace_type_vars(kwargs["type"])
++            if contains_unset_type(kwargs["type"]):
++                raise ValueError(unset_not_supported_msg)
+             if is_subclasses_disabled(kwargs["type"]):
+                 nested_key = args[0].lstrip("-")
+                 self.add_class_arguments(kwargs.pop("type"), nested_key, sub_configs=sub_configs, **kwargs)
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -11,11 +11,14 @@
+ from ._actions import _ActionConfigLoad
+ from ._common import (
+     LoggerProperty,
++    Unset,
++    contains_unset_type,
+     get_generic_origin,
+     get_unaliased_type,
+     is_final_class,
+     is_subclass,
+     is_subclasses_disabled,
++    unset_not_supported_msg,
+ )
+ from ._instantiation import (
+     CallLayout,
+@@ -441,6 +444,8 @@
+         try:
+             annotation = replace_type_vars(annotation)  # before the check of what can be validated
+             register_pydantic_types(annotation)
++            if contains_unset_type(annotation):
++                raise ValueError(unset_not_supported_msg)
+             unvalidatable_replaced = replace_unvalidatable_typehints(annotation, unvalidated)
+         except Exception as ex:
+             raise ValueError(f'Unable to add parameter "{name}" from "{src}": {ex}') from ex
+@@ -497,6 +502,8 @@
+             return
+         if is_factory_class(default):
+             default = param.parent.__dataclass_fields__[name].default_factory()
++        if default is Unset:
++            raise ValueError(f'Unable to add parameter "{name}" from "{src}": {unset_not_supported_msg}')
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(

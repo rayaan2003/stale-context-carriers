@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 12.0,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001879,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 5655,
+  "cache_read_tokens": 30950,
+  "output_tokens": 1721
+ },
+ "final_text": "`os.ftruncate` now sets the size of the open file in the fake filesystem. The fix is in `pyfakefs/fake_os.py`.\n\n**Cause:** `ftruncate` fetched the open file's object and then checked `isinstance(..., FakeFileWrapper)`. That object is the underlying `FakeFile`, not the wrapper, so the check failed for every valid descriptor and the code raised `EBADF`.\n\n**Change:** I removed that check and set `size` on the object directly, matching `truncate`. A bad descriptor still raises `EBADF`, because `get_open_file` already raises it for unknown fds.\n\n**Tests:** `fake_os_test.py` passes (544 passed, 547 skipped). The skips are the real-filesystem variants, which don't run in the fake-only suite. I did not add a test for the valid-fd case; the existing `test_ftruncate` already covers it and passes.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

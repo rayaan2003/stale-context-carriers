@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 18,
+ "seconds": 67.9,
+ "error": "",
+ "tool_calls": 30,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 6,
+  "read_file": 12,
+  "run_tests": 5
+ },
+ "cost_usd": 0.009146,
+ "tokens": {
+  "input_tokens": 38,
+  "cache_write_tokens": 19330,
+  "cache_read_tokens": 226724,
+  "output_tokens": 8917
+ },
+ "final_text": "`Unset` is now rejected as a type or a signature default, with the two error messages from the spec. The signatures, typehints and dataclass-related test modules pass (732 and 92 tests). The full suite run stopped on one argcomplete subprocess test (`test_script_value_completion_after_space`) that could not find its output file. It is unrelated to this change, but I did not check it against the original code.\n\nI could not run ad-hoc Python here, so the new error paths are verified by reading the code, not by running them. No tests were added.\n\nChanges:\n\n- **`jsonargparse/_common.py`**: added `unset_not_supported_message` holding the shared message text.\n- **`jsonargparse/_typehints.py`**: `is_supported_typehint` raises that message when the type is `type(Unset)`. This also covers `Union[type(Unset), bool]`, because the full check recurses into union members. `add_argument` therefore fails with a message starting with the required text.\n- **`jsonargparse/_signatures.py`**:\n  - A new helper, `contains_unset_type`, walks `__args__` recursively. It runs inside the existing try block in `_add_signature_parameter`, so the error is wrapped as `Unable to add parameter \"a1\" from \"<src>\": ...`.\n  - After the dataclass `default_factory` is resolved, a default that is `Unset` raises the same wrapped error.\n\nKnown gaps:\n- A type alias that hides `Unset` is not caught by the signature walk. It would still hit the typehint-level check later, so it fails with the unwrapped message rather than the \"Unable to add parameter\" form.\n- `add_argument(..., default=Unset)` is not checked. The spec only covered signatures.\n- Parameters whose names start with `_` and are not required are skipped before the default check, so an `Unset` default on them is silently ignored.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

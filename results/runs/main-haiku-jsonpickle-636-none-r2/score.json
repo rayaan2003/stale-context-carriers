@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonpickle-636-none-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 35.0,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 3,
+  "read_file": 5,
+  "run_tests": 5
+ },
+ "cost_usd": 0.005801,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 19199,
+  "cache_read_tokens": 79795,
+  "output_tokens": 5205
+ },
+ "final_text": "`memoryview` now round-trips with its contents, using the `py/memoryview` tag. I did not run the reported snippet directly, since I only have pytest available. The existing `jsonpickle` and `numpy` suites pass, but nothing in the repo tests memoryview yet.\n\nChanges:\n- **`jsonpickle/tags.py`**: added `MEMORYVIEW = \"py/memoryview\"` and included it in `RESERVED`.\n- **`jsonpickle/pickler.py`**: in `_flatten_impl`, a `memoryview` flattens to `{tags.MEMORYVIEW: payload}`. The payload is built from `obj.tobytes()` with the same encoder as `bytearray`, so it is base64 by default and base85 with `use_base85=True`. The check sits next to the `bytearray` fast path, so nested values are covered too.\n- **`jsonpickle/unpickler.py`**: added `_restore_memoryview`, which decodes the payload and returns `memoryview(data)`, and dispatches on the `py/memoryview` key.\n\nThings to know:\n- **Restored format**: the decoded object is a plain byte view (format `'B'`). A `memoryview` over a multi-byte or non-contiguous buffer comes back as its raw bytes, not its original shape or format. The request only asked for content, so I kept it that way.\n- **Pre-existing failure**: `tests/sklearn_test.py::test_decision_tree` fails with a numpy structured-array error (`could not assign tuple of length 0 to structure with 10 fields`). The traceback goes through the numpy extension's structured-dtype restore and never touches memoryview. The numpy extension only flattens `bytes` bases, so my change can't reach that path, but I did not revert to confirm the failure predates my edit.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

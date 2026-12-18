@@ -1,0 +1,60 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -118,6 +118,31 @@
+     return protocol or pth_protocol or ""
+ 
+ 
++_RELATIVE_URI_RE = re.compile(r"^(?P<protocol>[A-Za-z][A-Za-z0-9+.-]+):(?![/:])")
++
++
++def _warn_relative_protocol_uri(pth: str, stacklevel: int = 3) -> None:
++    """warn if pth looks like a known-protocol uri with a relative path"""
++    m = _RELATIVE_URI_RE.match(pth)
++    if not m:
++        return
++    proto = m.group("protocol")
++    if proto == "data" or _DATA_URI_RE.match(pth):
++        return
++    if proto not in _fsspec_registry_map:
++        return
++    import warnings
++
++    warnings.warn(
++        f"UPath({pth!r}) looks like a {proto!r} uri with a relative path,"
++        " which is not supported. It is interpreted as a local path."
++        f" Use an absolute uri (e.g. '{proto}:///...') or pass the"
++        " `protocol=` argument explicitly to silence this warning.",
++        UserWarning,
++        stacklevel=stacklevel,
++    )
++
++
+ def normalize_empty_netloc(pth: str) -> str:
+     if m := _PROTOCOL_RE.match(pth):
+         if m.group("slashes") == "/":
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -37,6 +37,7 @@
+ from upath._flavour import upath_get_kwargs_from_url
+ from upath._flavour import upath_urijoin
+ from upath._info import UPathInfo
++from upath._protocol import _warn_relative_protocol_uri
+ from upath._protocol import compatible_protocol
+ from upath._protocol import get_upath_protocol
+ from upath._stat import UPathStatResult
+@@ -463,6 +464,15 @@
+             if "incompatible with" in str(e):
+                 raise _IncompatibleProtocolError(str(e)) from e
+             raise
++
++        # warn about uris with a known protocol and a relative (rootless) path
++        if (
++            protocol is None
++            and not pth_protocol
++            and args
++            and isinstance(args[0], str)
++        ):
++            _warn_relative_protocol_uri(args[0])
+ 
+         # subclasses should default to their own protocol
+         if protocol is None and cls is not UPath:

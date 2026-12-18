@@ -1,0 +1,62 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -5,6 +5,7 @@
+ from collections import defaultdict
+ from collections import deque
+ from collections.abc import Iterator
++from collections.abc import Mapping
+ from collections.abc import MutableMapping
+ from collections.abc import Sequence
+ from collections.abc import Set
+@@ -254,21 +255,34 @@
+                 next_path_overwrite = None
+             segments.append(ChainSegment(path_bit, proto, extra_so))
+ 
+-        root_so = segments[0].storage_options
+-        for segment, proto_fo_so in zip_longest(
+-            segments,
++        def _nested_so(name: str) -> dict[str, Any]:
++            # options given under the protocol's own name, e.g. memory={...}
++            # (mirrors fsspec's kwargs.get(protocol, {}))
++            value = storage_options.get(name)
++            return dict(value) if isinstance(value, Mapping) else {}
++
++        layers = list(
+             _iter_fileobject_protocol_options(
+                 path_bit if segments else None,
+                 protocol or "",
+                 storage_options,
+-            ),
+-        ):
++            )
++        )
++        # keys named after a protocol in the chain hold nested options and must
++        # not leak into the flat options of a segment
++        chain_protocols = {seg.protocol for seg in segments} | {
++            proto for _, proto, _ in layers
++        }
++        for segment, proto_fo_so in zip_longest(segments, layers):
+             t_fo, t_proto, t_so = proto_fo_so or (None, "", {})
++            t_so = {k: v for k, v in t_so.items() if k not in chain_protocols}
+             if segment is None:
+                 if next_path_overwrite is not None:
+                     t_fo = next_path_overwrite
+                     next_path_overwrite = None
+-                segments.append(ChainSegment(t_fo, t_proto, t_so))
++                # precedence: nested by protocol name < flat/target options
++                merged_so = {**_nested_so(t_proto), **t_so}
++                segments.append(ChainSegment(t_fo, t_proto, merged_so))
+             else:
+                 proto = segment.protocol
+                 # check if protocol is consistent with storage options
+@@ -276,8 +290,8 @@
+                     raise ValueError(
+                         f"protocol {proto!r} collides with target_protocol {t_proto!r}"
+                     )
+-                # update the storage_options
+-                segment.storage_options.update(root_so.pop(proto, {}))
++                # precedence: URL-derived < nested by protocol name < flat/target
++                segment.storage_options.update(_nested_so(proto))
+                 segment.storage_options.update(t_so)
+ 
+         return segments

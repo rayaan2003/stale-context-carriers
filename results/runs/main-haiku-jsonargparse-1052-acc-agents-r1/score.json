@@ -1,0 +1,62 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 18,
+ "seconds": 71.7,
+ "error": "",
+ "tool_calls": 38,
+ "tools_used": {
+  "edit_file": 9,
+  "grep": 7,
+  "list_dir": 1,
+  "read_file": 10,
+  "run_tests": 11
+ },
+ "cost_usd": 0.011387,
+ "tokens": {
+  "input_tokens": 38,
+  "cache_write_tokens": 26661,
+  "cache_read_tokens": 275188,
+  "output_tokens": 10599
+ },
+ "final_text": "`jsonargparse.Unset` is now rejected as a type or as a signature default, with the error messages from the spec. I could not run the new error paths directly because I have no Python execution tool, and I added no tests, so they are checked only by reading the code.\n\n**Changes:**\n- **`_common.py`**: added the shared message `unset_not_supported_msg`, placed next to `Unset`.\n- **`_typehints.py`**: `ActionTypeHint.is_supported_typehint` raises `ValueError` when the type is `type(Unset)`, next to the existing `Namespace` check. Because it recurses into `Union` and other generic args, `Union[type(Unset), bool]` fails in `add_argument`.\n- **`_signatures.py`**:\n  - New helper `has_unset_type()` walks the annotation with `typing.get_args`. If `Unset` appears anywhere in it, `_add_signature_parameter` raises `Unable to add parameter \"<name>\" from \"<src>\": jsonargparse.Unset is only intended...`. This check runs inside the existing `try` that already produces that prefix.\n  - After the default is resolved (including `default_factory`), a default of `Unset` raises the same prefixed error.\n\n**Test results:** `test_typehints`, `test_signatures`, `test_dataclasses`, `test_core`, `test_loaders_dumpers`, `test_subclasses`, and `test_optionals` all pass. `test_argcomplete.py` has a failure (`test_script_value_completion_after_space`, a missing output file). It looks environmental and is unrelated to this change, but I did not confirm that. I did not run the remaining test files.\n\n**Things to check:**\n- The spec's message ends in \"...\", so I used the bare Unset message with nothing appended. Add more text if you intended something specific.\n- Only `add_argument` with a type and signature parameters are covered. A `default=Unset` passed directly to `add_argument` is not rejected.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 23,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

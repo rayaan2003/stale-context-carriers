@@ -1,0 +1,59 @@
+{
+ "run_id": "pilot-haiku-jsonargparse-984-acc-agents-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 30.9,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 4
+ },
+ "cost_usd": 0.005322,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 17492,
+  "cache_read_tokens": 109575,
+  "output_tokens": 4075
+ },
+ "final_text": "I changed `get_subcommands` in `jsonargparse/_subcommands.py` so that a missing required subcommand no longer raises when `--print_config` was requested. I did not run your example directly, since I can only run pytest here, so the new behaviour is untested.\n\n**The change:**\n- In the required-subcommand check, if no subcommand was given and `_ActionPrintConfig.is_print_config_requested(parser)` is true, it returns `(None, None)` instead of raising `NSKeyError`.\n- Parsing then continues to `print_config_if_requested`, which prints the parent's config (`p: null` in your example) and exits.\n- If a subcommand is given but its own required nested subcommand is missing, the same check applies at the nested level, so output stops at the level that was given.\n- I added the import of `_ActionPrintConfig` from `._actions`. `_subcommands.py` already imported from that module, so there's no new circular dependency.\n\n**Test results:**\n- `jsonargparse_tests/test_subcommands.py`: all 47 pass.\n- Full suite, excluding argcomplete: the run stopped at `test_path_fsspec_zipfile` (`DID NOT RAISE TypeError`), in a file this change doesn't touch.\n- `test_argcomplete.py` fails with a missing output file during the run, also unrelated to this change.\n\nThe runner stops at the first failure, so I could not confirm the rest of the suite passes. Before merging, run the full suite and check that your example prints `p: null` and the nested case stops at the given level.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

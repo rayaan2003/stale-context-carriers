@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 11,
+ "seconds": 43.6,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 8,
+  "run_tests": 6,
+  "write_file": 1
+ },
+ "cost_usd": 0.007916,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 24185,
+  "cache_read_tokens": 134181,
+  "output_tokens": 7102
+ },
+ "final_text": "I've made the change, and the POSIX cases behave as the issue asks in my reading of the code. I couldn't execute a scenario script (the tool only writes inside the repo, and I didn't want to leave a scratch file there), so the behaviour is verified by reasoning plus the existing tests.\n\n**What changed**\n\n- `pyfakefs/fake_filesystem.py`: new method `check_regular_file_with_trailing_separator(path)`. On POSIX only, if the path ends with a separator and the followed target is a regular file, it raises `OSError(ENOTDIR)`. It returns immediately under the Windows fake filesystem, so Windows behaviour is unchanged.\n- The helper is called at the start of `FakeFilesystem.chmod`, `FakeFilesystem.utime`, and before the write-permission check and size change in `FakeOS.truncate` (`pyfakefs/fake_os.py`). Because the error is raised before anything is modified, the file keeps its size on `truncate`.\n\n**Behaviour to be aware of**\n\n- Symlinks: the helper always follows the link to check the target, even for `chmod(..., follow_symlinks=False)`/`lchmod`. So `\"/foo/link/\"` pointing at a regular file raises `ENOTDIR`, matching the OS path walk.\n- Directories and dangling links are unaffected. A trailing separator on a directory still works, and a missing target still raises `ENOENT` from the subsequent resolve, as before.\n- The extra resolve only happens when the path ends with a separator on POSIX, so there is no cost for ordinary paths.\n\n**Test results**\n\n- `fake_os_test.py`, `fake_filesystem_test.py`, `fake_open_test.py`, and `fake_filesystem_unittest_test.py` (excluding one class, see below) all pass.\n- The full run in `pyfakefs/tests` stops with one error, `TestClassSetup::test_using_fakefs`. It fails in pytest's own capture setup (`os.dup2` on a fd that the fake fs doesn't know about), which is unrelated to this change. A run at the repository root also crashes inside a pytest hook test (`pytest_tests/hook_test`) for the same kind of reason. I didn't confirm these failures against a pre-change baseline, since I had no way to stash the change, so they're probably pre-existing harness issues.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 12,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

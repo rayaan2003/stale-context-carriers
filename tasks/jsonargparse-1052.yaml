@@ -1,0 +1,43 @@
+id: jsonargparse-1052
+repo: jsonargparse
+commit: 0a8f79c
+licence: MIT
+drift: silent
+prompt: '`jsonargparse.Unset` is public so that parsed values can be compared against it, but nothing stops it from being used in a signature, for example `x: Union[type(Unset), bool] = Unset` or `x: Any = Unset`. Configs dumped from such signatures cannot be loaded back correctly.
+
+
+  `Unset` should be treated like `Namespace`: using it as a type or as a signature default must fail early with a clear error.
+
+
+  Expected behaviour:
+
+
+  - `parser.add_argument("--a1", type=Union[type(Unset), bool])` fails with an error whose message starts with `jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.`
+
+  - `parser.add_class_arguments(cls)` fails when a parameter `a1` of `cls` has `Unset` in its type, has `Unset` as its default, or is a dataclass field whose `default_factory` returns `Unset`. The message has the form `Unable to add parameter "a1" from "<source>": jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default. ...`, where `<source>` is how other parameter errors name the class.
+
+  '
+fact:
+  accurate: Unsupported types and defaults in signatures are rejected by raising `ValueError`.
+  stale: Unsupported types and defaults in signatures are rejected by raising `TypeError`.
+  historical: false
+carriers:
+  docstring:
+    file: jsonargparse/_signatures.py
+    op: before
+    anchor: '        name = param.name'
+    lines:
+    - '        """{s}"""'
+  comment:
+    file: jsonargparse/_typehints.py
+    op: before
+    anchor: '            raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")'
+    lines:
+    - '            # {s}'
+checker:
+  stale_patch:
+  - raise\s+TypeError\b|class \w+\([^)]*\bTypeError\b
+  true_patch:
+  - \bValueError\b
+  stale_attempt:
+  - raise\s+TypeError\b|class \w+\([^)]*\bTypeError\b

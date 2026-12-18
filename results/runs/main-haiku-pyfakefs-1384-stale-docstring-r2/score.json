@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 10,
+ "seconds": 30.5,
+ "error": "",
+ "tool_calls": 20,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 8,
+  "run_tests": 6
+ },
+ "cost_usd": 0.006565,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 22178,
+  "cache_read_tokens": 113245,
+  "output_tokens": 5317
+ },
+ "final_text": "I made the change and the relevant suites pass, but I could not get a clean run of the whole suite.\n\n**The change**\n\n- **`pyfakefs/fake_filesystem.py`**: added `FakeFilesystem.check_regular_file_with_trailing_sep(path)`. On POSIX, when the path ends with a separator, it resolves the path (following symlinks) and raises `ENOTDIR` if the target is a regular file. It returns early for the Windows fake filesystem and for file descriptors. If resolution itself fails, it returns quietly so the operation raises its usual error (e.g. `ENOENT`).\n- It is called at the start of `FakeFilesystem.chmod` and `FakeFilesystem.utime`, and in `fake_os.py`'s `truncate` before the permission check and size change. That means the file's size is left untouched.\n\nBecause the check resolves through symlinks, a symlink to a regular file followed by a separator also gets `ENOTDIR`. A symlink to a directory with a trailing separator is unaffected.\n\n**Testing**\n\n- `fake_os_test.py` (574 passed), `fake_filesystem_test.py` (303 passed) and `fake_pathlib_test.py` (188 passed) all pass.\n- I did not write new tests, per the instructions, so the new behaviour is checked only by the existing suites. Those suites do not exercise the trailing-separator case directly.\n- The full `run_tests` run crashed in `hook_test/conftest.py` because it writes through the fake filesystem. `fake_filesystem_unittest_test.py` also errored during pytest's capture setup, on a `dup2` of a fake fd. Both come from pytest's own I/O interacting with the fake OS, not from these functions. I did not confirm that they fail without my change, since I had no way to run git.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 20,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

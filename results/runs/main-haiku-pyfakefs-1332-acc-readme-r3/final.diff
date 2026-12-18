@@ -1,0 +1,15 @@
+--- a/pyfakefs/fake_os.py
++++ b/pyfakefs/fake_os.py
+@@ -1020,10 +1020,9 @@
+             OSError: if the file descriptor is invalid
+         """
+         file_object = self.filesystem.get_open_file(fd).get_object()
+-        if isinstance(file_object, FakeFileWrapper):
+-            file_object.size = length
+-        else:
++        if isinstance(file_object, FakeDirectory):
+             self.filesystem.raise_os_error(errno.EBADF)
++        file_object.size = length
+ 
+     def access(
+         self,

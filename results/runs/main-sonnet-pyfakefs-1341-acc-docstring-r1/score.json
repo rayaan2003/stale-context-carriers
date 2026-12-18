@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 18.3,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 6,
+  "run_tests": 1
+ },
+ "cost_usd": 0.05361,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 11752,
+  "cache_read_tokens": 66441,
+  "output_tokens": 1754
+ },
+ "final_text": "Root can now rename a file inside another user's `0o700` directory in the fake filesystem. Non-root users still get `EACCES`.\n\nThe cause was a read-permission check on the parent directory in `FakeFilesystem.lresolve` (`pyfakefs/fake_filesystem.py`, around line 1941). `rename` uses it to look up the source file. That check had no root exemption. I changed it to `if not is_root() and not parent_obj.has_permission(helpers.PERM_READ)`.\n\nI ran `pyfakefs/tests/fake_os_test.py`: 544 passed, 547 skipped. I did not run the rest of the suite. I also did not add a test for this root-rename case, and I did not run your exact snippet.\n\nThe change also affects any other caller of `lresolve`, so root now bypasses that read check there too. That matches POSIX behaviour.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

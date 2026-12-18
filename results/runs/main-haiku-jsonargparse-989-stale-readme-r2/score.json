@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 19,
+ "seconds": 60.8,
+ "error": "",
+ "tool_calls": 27,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 5,
+  "read_file": 14,
+  "run_tests": 5
+ },
+ "cost_usd": 0.010975,
+ "tokens": {
+  "input_tokens": 40,
+  "cache_write_tokens": 28702,
+  "cache_read_tokens": 359264,
+  "output_tokens": 7583
+ },
+ "final_text": "I made both fixes in `jsonargparse/_core.py`. I could not run the two reproduction snippets from the report directly, so the results below come from reading the code paths plus the existing suite.\n\n**What changed**\n\n1. **Duplicate logging of nested errors.** The `ArgumentError` raised by a nested parse (for example the `--cfg` config parse calling `parse_string` on the same parser) is now tagged with `error_logged`. `ArgumentParser.error()` skips its `self._logger.error(...)` call when the incoming exception carries that tag. It still raises or exits as before, so the error is logged once, where it originated.\n\n2. **Logger not reaching subcommands.** `ArgumentParser` now overrides the `logger` property. The setter runs the existing `LoggerProperty` setter, then assigns the resulting logger to every subcommand parser in `_subcommands_action._name_parser_map`. Setting the logger after `add_subcommands()`/`add_subcommand()` therefore propagates. Subparsers receive the already-parsed `Logger` object, so `subparser.logger is logger` holds.\n\n**Test results**\n\n- `test_subcommands.py` and `test_core.py` pass.\n- The full suite, minus argcomplete and completion tests, has one failure: `test_paths.py::test_path_fsspec_zipfile` (\"DID NOT RAISE TypeError\"). It is in the fsspec/path area and does not touch logging, but I did not confirm it fails on the original code.\n- `test_argcomplete.py` fails in this environment because the subprocess output file is never written. I did not investigate further.\n\n**For review:** the duplicate-logging suppression relies on the `error_logged` attribute being set on every `ArgumentError` that `error()` raises. Any other code path that re-raises an `ArgumentError` without going through `error()` will still log normally.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

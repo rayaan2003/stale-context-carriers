@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 13,
+ "seconds": 33.8,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 3,
+  "read_file": 9,
+  "run_tests": 3
+ },
+ "cost_usd": 0.00916,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 30625,
+  "cache_read_tokens": 217904,
+  "output_tokens": 6298
+ },
+ "final_text": "The fix is in place. I could not run the three example calls directly, since I only have the test runner and cannot execute ad-hoc scripts, so the new behaviour itself is untested.\n\n## What changed\n\nThe root cause is that `resolve()` strips trailing separators, so `chmod`, `utime` and `truncate` never saw the trailing slash. `stat` already had a check for this, but these three operations did not.\n\n- **`pyfakefs/fake_filesystem.py`**: added `raise_for_regular_file_ending_with_separator(path)`. It returns immediately under the Windows fake filesystem or when the path does not end with a separator. Otherwise it resolves the path following symlinks, and raises `ENOTDIR` if the target is a regular file.\n- **`FakeFilesystem.chmod`** and **`FakeFilesystem.utime`**: call the helper right after the existing `resolve()`. The `resolve()` call comes first, so a missing path still raises `ENOENT`.\n- **`FakeOsModule.truncate`** in `pyfakefs/fake_os.py`: calls the helper right after `resolve()` and before the size is changed, so the file keeps its size.\n\nSymlinks to a regular file followed by a separator are covered because the helper resolves through the link. The `fchmod`/`ftruncate` paths pass integer descriptors, which the check ignores.\n\n## Test results\n\n- `pyfakefs/tests/fake_os_test.py`: 574 passed, 577 skipped.\n- `pyfakefs/tests/fake_filesystem_test.py`: 303 passed, 70 skipped.\n- A full `run_tests` with no target crashed before running any tests. The crash comes from `pytest_tests/hook_test/conftest.py` writing a report file while pyfakefs is active. It is an environment problem, not caused by this change, but the full suite has not been run.\n\n## For review\n\n- The helper resolves following symlinks even when `follow_symlinks=False` is passed to `chmod`/`utime`. This matches Linux, where a trailing slash forces the symlink to be followed.\n- No new tests were added, per the instructions.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

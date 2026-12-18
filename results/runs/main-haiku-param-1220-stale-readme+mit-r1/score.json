@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 16.6,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001924,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 6041,
+  "cache_read_tokens": 27362,
+  "output_tokens": 1786
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so it supports operators and `.rx.value`.\n\n**Change:** in `param/reactive.py`, `where` returned the raw `bind(...)` result. I added `.rx()` to it, the same wrapping `when` uses.\n\n**Verification:** the existing `where` tests pass (7), and the `rx`-keyword tests in `tests/` pass (44). I did not run the exact snippets from the report, and I did not add a test for them, since you asked me not to add test files.\n\n**Watcher behaviour:** I checked this by reading the code, not by running it. The `y`-side trigger only fires when the condition is false, so with `condition` true a change to `y` does not re-evaluate the expression or notify watchers.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-markdown-1705-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 16.1,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.018046,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 2351,
+  "cache_read_tokens": 14305,
+  "output_tokens": 1071
+ },
+ "final_text": "`toc` now treats an empty `id` as no id. It generates a slug for that heading, so `#d {id}` should render `<h1 id=\"d\">d</h1>`. I didn't run the `#d {id}` example itself or add a test for it. The 67 tests in `tests/test_syntax/extensions/test_toc.py` pass.\n\nThe fix is two small changes in `markdown/extensions/toc.py`:\n- **Slug generation:** the check is now `if not el.attrib.get(\"id\")` instead of `if \"id\" not in el.attrib`.\n- **Used-id collection:** empty ids are no longer added to the set of used ids, so they can't affect uniqueness of generated slugs.\n\nA heading with a real id, such as `# Title {#custom}`, keeps it, because the check only fires when the id is empty.\n\nI didn't run the full test suite. A keyword run (`-k toc`) stopped at a collection error in `tests/test_syntax/extensions/test_md_in_html.py`. That error comes from a pytest warning about its `TestSuite` class, not from this change.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

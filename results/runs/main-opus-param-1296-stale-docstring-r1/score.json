@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-param-1296-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 52.6,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.085375,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 8209,
+  "cache_read_tokens": 31670,
+  "output_tokens": 1897
+ },
+ "final_text": "I fixed `Selector`, `ObjectSelector` and `ListSelector` so they no longer fail when their objects can't be compared with `==`. The existing test suite passes, but I couldn't run your NumPy example or any array, DataFrame or `pandas.NA` case, and none of the existing tests seem to cover them. That's worth a quick check by hand.\n\n**What changed:** I added a helper, `_in_objects(value, objects)`, in `param/parameters.py`. It checks whether a value is among the objects in two passes:\n1. It looks for the exact same object (by identity) across the whole list, so a value that is one of the objects is always found.\n2. Only if that fails does it compare with `==`. Any object whose comparison raises `TypeError` or `ValueError` is skipped, so an error can't hide a later object that does match.\n\nThe places that used to check with `value in self.objects` now use this helper:\n- **`Selector._validate_value`:** with `check_on_set=True`, a value that isn't among the objects still raises the usual `ValueError` saying it `does not accept` the value, not the comparison error.\n- **`Selector._ensure_value_is_in_objects`:** with `check_on_set=False`, a new value is added to the objects only once, even if it is set twice. `ListSelector` uses the same method for each item.\n- **`ListSelector.compute_default`:** only adds the objects that are missing.\n\n**For review:** `FileSelector.update` and `MultiFileSelector.update` still use plain `in`. I left them alone because they only deal with path strings, which compare normally.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 21,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

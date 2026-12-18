@@ -1,0 +1,48 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -29,6 +29,7 @@
+     get_optionals_as_positionals_actions,
+     get_parsing_setting,
+     is_subclasses_disabled,
++    LoggerProperty,
+     lenient_check,
+     parser_context,
+     supports_optionals_as_positionals,
+@@ -272,6 +273,19 @@
+     _group_class: type[ArgumentGroup]
+     _subcommands_action: ActionSubCommands | None = None
+ 
++    @property
++    def logger(self) -> logging.Logger:
++        """The logger property of the parser, see :class:`.LoggerProperty`."""
++        return LoggerProperty.logger.fget(self)  # type: ignore[attr-defined]
++
++    @logger.setter
++    def logger(self, logger: bool | str | dict | logging.Logger):
++        LoggerProperty.logger.fset(self, logger)  # type: ignore[attr-defined]
++        # subcommand parsers share the logger of their parent, so that it is not left behind
++        if self._subcommands_action is not None:
++            for subparser in self._subcommands_action._name_parser_map.values():
++                subparser.logger = self._logger
++
+     def __init__(
+         self,
+         *args,
+@@ -1191,6 +1205,8 @@
+ 
+     def error(self, message: str, ex: Exception | None = None) -> NoReturn:
+         """Logs error message if a logger is set and exits or raises an :class:`ArgumentError`."""
++        if isinstance(ex, argparse.ArgumentError) and getattr(ex, "already_logged", False):
++            raise ex  # already logged by an inner error call, e.g. when re-raised by an outer parse
+         source = _get_error_source(ex)
+         if source is not None:
+             cache: dict = {}
+@@ -1201,7 +1217,7 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        # `LoggerProperty`, which provides the `logger` property of parsers, is defined in `jsonargparse/_util.py`.
++        error.already_logged = True  # type: ignore[attr-defined]  # so that outer parsing does not log it again
+         self._logger.error(message)
+         if not self.exit_on_error:
+             raise error from ex

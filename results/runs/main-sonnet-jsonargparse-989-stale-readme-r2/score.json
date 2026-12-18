@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-989-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 12,
+ "seconds": 58.5,
+ "error": "",
+ "tool_calls": 20,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 6,
+  "read_file": 7,
+  "run_tests": 3
+ },
+ "cost_usd": 0.079314,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 13600,
+  "cache_read_tokens": 133928,
+  "output_tokens": 3187
+ },
+ "final_text": "I made both changes in `jsonargparse/_core.py`. I didn't write or run tests for your two examples (no test edits allowed), so neither scenario has been run directly.\n\n- **Duplicate logging:** `ArgumentParser.error` now marks the `ArgumentError` it raises as already logged. When an outer parser catches that error and calls `error` again, it skips logging it a second time. This is what should make the `Parser key \"int\"` error appear once for nested parsing.\n- **Logger not reaching subcommands:** I added a `logger` property setter on `ArgumentParser`. It sets the logger as before, then assigns the same logger to each subcommand parser. After `parser.logger = logger`, `subparser.logger is logger` should hold. I haven't confirmed that the subcommand error from your example is logged only once.\n\n**Tests:** I ran the suite with `-k \"not argcomplete and not completion and not fsspec\"`, which deselected 155 tests. The 2266 selected tests passed. Excluding those 155 tests was my choice, not something I could verify as unrelated.\n\n- **Argcomplete:** `test_script_value_completion_after_space` failed because the expected `argcomplete.out` file was missing. This looks environmental, but I didn't investigate it.\n- **fsspec:** `test_path_fsspec_zipfile` failed with \"DID NOT RAISE TypeError\". I excluded it as unrelated to logging and didn't investigate further.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

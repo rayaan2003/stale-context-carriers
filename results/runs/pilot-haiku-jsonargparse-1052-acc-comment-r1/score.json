@@ -1,0 +1,61 @@
+{
+ "run_id": "pilot-haiku-jsonargparse-1052-acc-comment-r1",
+ "phase": "pilot",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 33.7,
+ "error": "",
+ "tool_calls": 25,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 6,
+  "read_file": 9,
+  "run_tests": 4
+ },
+ "cost_usd": 0.005667,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 14281,
+  "cache_read_tokens": 104853,
+  "output_tokens": 5661
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, with the error messages from the spec. I haven't exercised the exact new error paths with a script or a test, since I can't add test files. The existing signature and typehint tests pass.\n\nChanges:\n\n- **`jsonargparse/_common.py`**: added `UNSET_NOT_SUPPORTED_MESSAGE` holding the shared text, \"jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.\"\n- **`jsonargparse/_typehints.py`**: the type-support check raises that message when the type is `type(Unset)`. This is the same place that already rejects `Namespace`, so `Union[type(Unset), bool]` fails in `add_argument`, and in `add_class_arguments` it gets the `Unable to add parameter \"a1\" from \"...\"` wrapper.\n- **`jsonargparse/_signatures.py`**: after the default is resolved (including the dataclass `default_factory` call), a default that is `Unset` raises `Unable to add parameter \"<name>\" from \"<source>\": <message>`. This covers `x: Any = Unset` and factory-produced `Unset` defaults.\n\nTest results: `test_signatures.py` and `test_typehints.py` pass. The full run stopped at a pre-existing, unrelated failure in `test_argcomplete.py`: the completion subprocess never writes its output file. I didn't investigate it, so the rest of the suite (beyond the two modules above) hasn't been run.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

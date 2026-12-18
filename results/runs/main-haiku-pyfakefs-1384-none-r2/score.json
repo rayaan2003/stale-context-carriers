@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-none-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 10,
+ "seconds": 31.9,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 2,
+  "read_file": 7,
+  "run_tests": 4
+ },
+ "cost_usd": 0.006675,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 23100,
+  "cache_read_tokens": 104596,
+  "output_tokens": 5477
+ },
+ "final_text": "I made the change in `pyfakefs/fake_filesystem.py` and `pyfakefs/fake_os.py`. The POSIX fake filesystem now raises `ENOTDIR` for `chmod`, `utime` and `truncate` when the path ends with a separator and resolves to a non-directory, and the file is left untouched.\n\n**What changed**\n- **New helper `FakeFilesystem.check_path_not_file_with_trailing_separator(path)`:** returns early on the Windows fake filesystem or when the path doesn't end with a separator. Otherwise it resolves the path (following symlinks) and raises `ENOTDIR` if the target is not a directory. Missing paths still get `ENOENT` from the normal resolve.\n- **`FakeFilesystem.chmod` and `FakeFilesystem.utime`:** call the helper before resolving. This also covers `os.lchmod`, which goes through `chmod`.\n- **`FakeOSModule.truncate`:** calls the helper after the negative-length `EINVAL` check and before resolving, so the file's size is never changed on error.\n\n**Scope:** I did not change `resolve()` itself, so `stat`, `open` and other callers keep their current behaviour. Only the three requested functions get the new check.\n\n**Testing**\n- `pyfakefs/tests/fake_os_test.py` passes (574 passed, 577 skipped).\n- `pyfakefs/tests/fake_filesystem_test.py` passes (303 passed, 70 skipped).\n- A full `run_tests` with no target crashes inside the repo's own `hook_test` conftest. The whole `pyfakefs/tests` run also stops with one error in `fake_filesystem_unittest_test.py::TestClassSetup`, where pytest's capture `dup2` hits the fake fd table. Both are fake-fs/pytest-capture interactions, not this change. I did not confirm they happen on the untouched code.\n- I did not add a test for the new behaviour, since you asked me not to add test files. I also did not run the three example calls or the symlink variant directly, so that path is only covered by reading the code and the existing suites.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

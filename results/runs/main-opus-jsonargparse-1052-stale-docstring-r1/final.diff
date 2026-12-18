@@ -1,0 +1,99 @@
+--- a/jsonargparse/_common.py
++++ b/jsonargparse/_common.py
+@@ -66,6 +66,11 @@
+ 
+ 
+ Unset = _UnsetType()
++
++unset_not_supported_message = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default."
++)
+ 
+ 
+ parent_parser: ContextVar[ArgumentParser | None] = ContextVar("parent_parser", default=None)
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -11,11 +11,13 @@
+ from ._actions import _ActionConfigLoad
+ from ._common import (
+     LoggerProperty,
++    Unset,
+     get_generic_origin,
+     get_unaliased_type,
+     is_final_class,
+     is_subclass,
+     is_subclasses_disabled,
++    unset_not_supported_message,
+ )
+ from ._instantiation import (
+     CallLayout,
+@@ -440,6 +442,8 @@
+             return
+         unvalidated: list = []
+         try:
++            if param.default is Unset or typehint_contains_unset(annotation):
++                raise ValueError(unset_not_supported_message)
+             annotation = replace_type_vars(annotation)  # before the check of what can be validated
+             register_pydantic_types(annotation)
+             unvalidatable_replaced = replace_unvalidatable_typehints(annotation, unvalidated)
+@@ -498,6 +502,8 @@
+             return
+         if is_factory_class(default):
+             default = param.parent.__dataclass_fields__[name].default_factory()
++        if default is Unset:
++            raise ValueError(f'Unable to add parameter "{name}" from "{src}": {unset_not_supported_message}')
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(
+@@ -741,6 +747,25 @@
+         return group
+ 
+ 
++def typehint_contains_unset(typehint, _seen=None) -> bool:
++    """Whether a type hint is or includes the type of :obj:`.Unset`."""
++    if typehint is Unset or typehint is type(Unset):
++        return True
++    try:
++        if is_subclass(typehint, type(Unset)):
++            return True
++    except Exception:  # pragma: no cover
++        pass
++    args = getattr(typehint, "__args__", None)
++    if not isinstance(args, tuple) or not args:
++        return False
++    _seen = set() if _seen is None else _seen
++    if id(typehint) in _seen:
++        return False
++    _seen.add(id(typehint))
++    return any(typehint_contains_unset(a, _seen) for a in args)
++
++
+ def remember_sentinel_import_path(default, annotation, component) -> None:
+     """Remembers the import path of a default that is a sentinel, e.g. ``UNSET`` for ``x: int | UnsetType = UNSET``.
+ 
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -72,11 +72,13 @@
+     is_subclasses_disabled,
+     is_unpack_typehint,
+     lenient_check,
++    _UnsetType,
+     nested_links,
+     parent_parser,
+     parse_logger,
+     parser_context,
+     validating_defaults,
++    unset_not_supported_message,
+     validating_values,
+ )
+ from ._instantiation import bind_call, get_class_instantiator
+@@ -476,6 +478,8 @@
+ 
+         if is_subclass(typehint, Namespace):
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++        if typehint is _UnsetType or is_subclass(typehint, _UnsetType):
++            raise ValueError(unset_not_supported_message)
+ 
+         supported = (
+             typehint in root_types

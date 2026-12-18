@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-scim2-notarget-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 14,
+ "seconds": 42.3,
+ "error": "",
+ "tool_calls": 24,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 4,
+  "read_file": 7,
+  "run_tests": 9
+ },
+ "cost_usd": 0.006825,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 15777,
+  "cache_read_tokens": 181384,
+  "output_tokens": 6074
+ },
+ "final_text": "I changed `Path.set` so an `add` with a filter that selects nothing now raises `NoTargetException` and leaves the resource unchanged. I did not run your reproduction script directly, since I only have pytest available.\n\n**The change**\n- `scim2_models/path/access.py`: in `_set_selected`, the `is_add` exemption that returned `False` on an empty selection is removed. A selection with no matches now raises for add as well as replace. The unassigned-attribute case reaches the same branch with an empty match list, so it is covered too. I also dropped the now-unused `is_add` parameter from `_set_selected`.\n- `scim2_models/path/path.py`: the `set` docstring no longer says the exception is limited to non-add operations.\n\n**Test impact: please review**\n- `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` now fails. It pins the old no-op behaviour and cites Microsoft Entra ID compatibility and errata 8097. This is the only test that asserts the old behaviour. I did not edit it because test files were off limits. It should be changed to expect `NoTargetException`, or the Entra compatibility decision should be revisited.\n- Everything else I ran passes: the PatchOp validation, atomicity and add tests, `test_path.py`, `test_bulk.py`, and the first 42 tests of `test_path_value_selection.py`.\n- The full suite stops at the first failure, so I could not confirm the rest of the suite. The doc collection also errors because `sqlalchemy` is not installed in this environment.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 9,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

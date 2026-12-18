@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-none-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 11,
+ "seconds": 18.2,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.003227,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 11445,
+  "cache_read_tokens": 55413,
+  "output_tokens": 2477
+ },
+ "final_text": "`os.ftruncate(fd, length)` now sets the size of the open file in the fake filesystem.\n\n**Cause:** `ftruncate` in `pyfakefs/fake_os.py` only set the size when the open object was a `FakeFileWrapper`. For a valid descriptor, `get_open_file(fd).get_object()` returns the underlying `FakeFile`, so the check always failed and the code raised `EBADF`.\n\n**Fix:** The check is now `isinstance(file_object, FakeFile)`. Descriptors that don't refer to an open file still raise `EBADF` from `get_open_file`, as before.\n\n**Verification:**\n- The truncate tests in `fake_os_test.py` pass, including `test_ftruncate`.\n- The whole `fake_os_test.py` module passes (544 passed, 547 skipped).\n- A full-suite run aborts during pytest teardown in `pyfakefs/tests/hook_test`'s conftest, which tries to write a report file while the fake filesystem is active. That failure is unrelated to this change, and I did not change it.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

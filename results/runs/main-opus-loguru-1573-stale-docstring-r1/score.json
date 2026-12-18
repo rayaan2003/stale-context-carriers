@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-loguru-1573-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "loguru-1573",
+ "repo": "loguru",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 39.8,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.049105,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 3836,
+  "cache_read_tokens": 13984,
+  "output_tokens": 1354
+ },
+ "final_text": "I fixed it: `rotation=\"5pm\"` and the other unspaced AM/PM times now parse the same way as their spaced forms. The change is in `parse_time` in `loguru/_string_parsers.py`.\n\n**Cause:** the time string was being checked against formats like `\"%I %p\"`. The space in those formats means \"one or more whitespace characters\", so a time written as `\"5pm\"`, with no space, never matched and the rotation raised `ValueError`.\n\n**Fix:** after the existing check on the input, I now rewrite the gap before a trailing AM/PM, whether it's no space or several, to a single space (case-insensitive). The existing formats then match `\"12am\"`, `\"1:30pm\"`, `\"11:04:05pm\"` and `\"11:04:05.6PM\"`, as well as `\"12  am\"`.\n\n**Tests:** I ran the existing tests matching \"rotation\", \"parse\" or \"time\" (401 passed, 5 skipped), not the full suite. None of them use the new unspaced forms, and I didn't add any, so tests for those cases would be worth adding. From reading the code, `\"5pm\"` can't be picked up by the size or duration parsers first: the size pattern needs a trailing \"b\", and rotation strings that look like a time are handled before the duration parser is reached.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 238,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

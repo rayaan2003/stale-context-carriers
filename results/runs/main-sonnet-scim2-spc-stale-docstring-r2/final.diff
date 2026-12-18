@@ -1,0 +1,13 @@
+--- a/scim2_models/messages/list_response.py
++++ b/scim2_models/messages/list_response.py
+@@ -107,7 +107,9 @@
+         ):
+             return obj
+ 
+-        config = info.context.get("scim_spc")
++        from ..provider import _spc
++
++        config = _spc(info)
+         cursor_pagination = bool(
+             (config and config.pagination and config.pagination.cursor)
+             or obj.next_cursor is not None

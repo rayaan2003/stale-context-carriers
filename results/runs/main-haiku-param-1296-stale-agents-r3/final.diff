@@ -1,0 +1,62 @@
+--- a/param/parameters.py
++++ b/param/parameters.py
+@@ -2381,6 +2381,28 @@
+ # Selector
+ #-----------------------------------------------------------------------------
+ 
++def _index_in_objects(value, objects):
++    """
++    Return the index of ``value`` in ``objects``, or -1 if absent.
++
++    An identity match is preferred and checked across the whole list
++    first. Equality is then tried for each object, and an object whose
++    comparison raises (e.g. NumPy arrays, pandas objects or pandas.NA,
++    whose truth value is ambiguous) is skipped rather than aborting the
++    search.
++    """
++    for i, o in enumerate(objects):
++        if o is value:
++            return i
++    for i, o in enumerate(objects):
++        try:
++            if o == value:
++                return i
++        except (TypeError, ValueError):
++            continue
++    return -1
++
++
+ class SelectorBase(Parameter[_T]):
+     """
+     Parameter whose value must be chosen from a list of possibilities.
+@@ -2750,7 +2772,11 @@
+     def _validate_value(self, value, allow_None=None):
+         if allow_None is None:
+             allow_None = self.allow_None
+-        if self.check_on_set and not (allow_None and value is None) and value not in self.objects:
++        if (
++            self.check_on_set
++            and not (allow_None and value is None)
++            and _index_in_objects(value, self._objects) == -1
++        ):
+             items = []
+             limiter = ']'
+             length = 0
+@@ -2774,7 +2800,7 @@
+         Subclasses can override if they support multiple items on a list,
+         to check each item instead.
+         """
+-        if val not in self.objects:
++        if _index_in_objects(val, self._objects) == -1:
+             self._objects.append(val)
+ 
+     def get_range(self) -> dict[str, t.Any]:
+@@ -2918,7 +2944,7 @@
+         if self.default is None and callable(self.compute_default_fn):
+             self.default = self.compute_default_fn()
+             for o in self.default:
+-                if o not in self.objects:
++                if _index_in_objects(o, self._objects) == -1:
+                     self.objects.append(o)
+ 
+     def _validate(self, val):

@@ -1,0 +1,62 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 21,
+ "seconds": 58.2,
+ "error": "",
+ "tool_calls": 35,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 8,
+  "read_file": 9,
+  "run_tests": 8,
+  "write_file": 3
+ },
+ "cost_usd": 0.008619,
+ "tokens": {
+  "input_tokens": 44,
+  "cache_write_tokens": 20451,
+  "cache_read_tokens": 237078,
+  "output_tokens": 7376
+ },
+ "final_text": "Using `Unset` as a type or as a signature default now fails at parser-build time with the clear error you specified. The wider suite passes, apart from two failures in `test_argcomplete.py` and `test_paths.py::test_path_fsspec_zipfile`, which look environmental (missing argcomplete output file, fsspec zipfile) and that I did not confirm against the original code.\n\n**Changes**\n- `jsonargparse/_common.py`: added `unset_not_supported_msg` next to `Unset`, holding the message text. This is the one place the wording lives.\n- `jsonargparse/_typehints.py`: `is_supported_typehint` raises `ValueError` when the type is `type(Unset)`, next to the existing `Namespace` check. This covers `add_argument(type=Union[type(Unset), bool])`.\n- `jsonargparse/_signatures.py`: in `_add_signature_parameter`, after the dataclass `default_factory` is resolved, a default of `Unset` raises `Unable to add parameter \"a1\" from \"<src>\": \u2026`. This covers a plain `Unset` default and a factory returning `Unset`. Unions containing `type(Unset)` in a class signature are caught by the existing annotation check inside the same try block, so they get the same prefix.\n\n**Verified manually** with a scratch test: the `add_argument` case, a class with `Union[type(Unset), bool]`, a class with `a1=Unset`, and a dataclass whose `default_factory` returns `Unset` all raise the expected messages.\n\n**Please delete `scratch_unset_check.py`** from the repo root. I created it to run that check and my tools can't remove files; I only emptied it.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 12,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

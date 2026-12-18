@@ -1,0 +1,64 @@
+{
+ "run_id": "main-sonnet-jsonargparse-984-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 21.5,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.035032,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 6658,
+  "cache_read_tokens": 28516,
+  "output_tokens": 1550
+ },
+ "final_text": "`--print_config` no longer fails when a required subcommand is missing. I haven't run your example or added a test for the new behaviour. The existing subcommand tests pass (82 passed).\n\nThe change is in `get_subcommands` in `jsonargparse/_subcommands.py`. When `--print_config` was requested and the required subcommand is missing, it now returns \"no subcommand\" instead of raising the error. Parsing then continues with the parent parser's config, so your example should print `p: null`.\n\nThe same code runs at every nesting level. If a subcommand is given but its own required nested subcommand isn't, the output should stop at the level that was given.\n\nI did this in `get_subcommands` and `handle_subcommands` as module-level functions in `_subcommands.py`. `AGENTS.md` says they are static methods of `_ActionSubCommands` in `_actions.py`, but they aren't in this repo.",
+ "files_changed": [
+  "jsonargparse/_subcommands.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 2,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

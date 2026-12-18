@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 30.8,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 7
+ },
+ "cost_usd": 0.003961,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 14619,
+  "cache_read_tokens": 95561,
+  "output_tokens": 2351
+ },
+ "final_text": "Compiled regexes now keep their flags through an encode/decode round trip. Your example should return `42` for `decoded.flags`, but I didn't run that exact snippet; the regex and object tests pass.\n\nThe fix is in `RegexHandler` in `jsonpickle/handlers.py`:\n- `flatten` stores `flags` next to `pattern`.\n- `restore` calls `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`. The `.get` default keeps older payloads that have no `flags` key decoding as before.\n\nThe key is a plain `flags` with no `py/` prefix, as AGENTS.md asks.\n\nTest results:\n- `tests/sklearn_test.py::test_decision_tree` fails with `ValueError: could not assign tuple of length 0 to structure with 10 fields` in `jsonpickle/ext/numpy.py`. It also fails with my change reverted, so it predates this work and is unrelated to regexes.\n- The suite is configured to stop at the first failure, so I ran the regex and object tests separately rather than the full suite. `tests/object_test.py` passes (72 tests), and so does the regex-keyword selection.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

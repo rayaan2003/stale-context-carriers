@@ -1,0 +1,64 @@
+{
+ "run_id": "main-haiku-param-1220-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 40.8,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 2,
+  "run_tests": 3
+ },
+ "cost_usd": 0.002796,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 9676,
+  "cache_read_tokens": 43028,
+  "output_tokens": 2308
+ },
+ "final_text": "I changed `rx.where` so it returns an `rx` object. The full test suite passes: 1895 passed, 48 skipped, 2 xfailed.\n\n**The change:** In `param/reactive.py`, `where` ended with a bare `bind(...)`, which returns a plain callable rather than an `rx`. I added `.rx()` to the end of that call, matching how `when` wraps its result. The result now supports operators like `'Mode: ' + cond.rx.where(...) + '!'` and exposes `.rx.value`.\n\n**Watcher behaviour:** I didn't change the trigger logic. `trigger_x` and `trigger_y` only fire for the branch that is currently selected, so with the condition true, a change to `y` doesn't notify watchers. The existing `where` tests in `tests/testreactive.py` pass.\n\n**Not verified:** I didn't run the issue's snippets directly, since I have no way to execute ad-hoc scripts here. The `isinstance` and operator cases are covered only by reading the code and by the existing tests, not by a run of the exact snippet from the issue.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 1,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

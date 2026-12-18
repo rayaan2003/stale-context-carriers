@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1573-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1573",
+ "repo": "loguru",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 33.9,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.001536,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 4354,
+  "cache_read_tokens": 12712,
+  "output_tokens": 1725
+ },
+ "final_text": "Rotation times like `\"5pm\"`, `\"12am\"`, `\"1:30pm\"`, `\"11:04:05pm\"` and `\"11:04:05.6PM\"` now parse the same as their spaced forms, and any amount of whitespace before AM/PM is accepted.\n\n**Cause:** the regex check already accepted `\"5pm\"`, but `strptime` formats like `\"%I %p\"` require at least one whitespace character where the format has a space. So no format matched and parsing failed.\n\n**Change:** in `parse_time` in `loguru/_string_parsers.py`, after the existing validation, I normalize the AM/PM suffix to a single space (`re.sub(r\"\\s*([ap]m)$\", r\" \\1\", ...)`, case-insensitive). The existing format list is unchanged.\n\n**Testing:** the rotation test file passes (183 passed, 5 skipped). I did not add a test for the new inputs, since test files were off-limits, and I didn't run the examples from the report directly. The expected results follow from the normalization and the existing formats (`\"12am\"` \u2192 midnight, `\"11:04:05.6PM\"` \u2192 23:04:05.6).",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 238,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

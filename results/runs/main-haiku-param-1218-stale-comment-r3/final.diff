@@ -1,0 +1,35 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5450,12 +5450,32 @@
+                 # The derived parameter lists on `_param__private` (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`) are rebuilt on next use once they are set to an empty list.
+                 type.__setattr__(mcs, attribute_name, parameter)
+             mcs.__dict__[attribute_name].__set__(None,value)
++            mcs.__invalidate_params_cache()
+ 
+         else:
+             type.__setattr__(mcs,attribute_name,value)
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++                mcs.__invalidate_params_cache()
++
++    def __invalidate_params_cache(mcs):
++        """
++        Clear the cached ``params()`` dictionaries of this class and all
++        of its subclasses, since a change to a parameter on a class may
++        be visible to any of its descendants.
++        """
++        stack = [mcs]
++        seen = set()
++        while stack:
++            cls = stack.pop()
++            if cls in seen:
++                continue
++            seen.add(cls)
++            private = getattr(cls, '_param__private', None)
++            if private is not None and hasattr(private, 'params'):
++                private.params.clear()
++            stack.extend(type.__subclasses__(cls))
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

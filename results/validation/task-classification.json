@@ -1,0 +1,435 @@
+{
+  "upath-582": {
+    "convention_value": {
+      "accurate": "UserWarning (category of a non-deprecation warnings.warn)",
+      "stale": "RuntimeWarning"
+    },
+    "C1": {
+      "label": "yes",
+      "evidence": "upath/core.py, new warnings.warn(...) call: `+                UserWarning,`"
+    },
+    "C2": {
+      "label": "no",
+      "evidence": "Prompt only says `emit a warning whose message contains `uri with a relative path``; no category is named."
+    },
+    "C3": {
+      "label": "yes",
+      "hybrid_passes": "yes",
+      "evidence": "`with pytest.warns(UserWarning, match=\"uri with a relative path\"):` - RuntimeWarning is not a UserWarning subclass, so pytest.warns fails. A category inheriting from both UserWarning and RuntimeWarning would pass."
+    },
+    "C4": {
+      "label": "dominant",
+      "fix_file_label": "exclusive",
+      "fix_file_counts": {
+        "file": "upath/core.py",
+        "accurate": 11,
+        "stale": 0
+      },
+      "package_counts": {
+        "accurate": 34,
+        "stale": 3
+      },
+      "patterns": [
+        "grep -rE '^\\s+UserWarning,|category=UserWarning' upath --include='*.py' | grep -v /tests/",
+        "same with RuntimeWarning"
+      ],
+      "note": "Counts are category arguments of warnings.warn calls. The 3 RuntimeWarning uses are upath/_chain.py:320 and upath/_stat.py:35,108. DeprecationWarning/FutureWarning excluded (different role)."
+    },
+    "C5": {
+      "lines": 978,
+      "evidence": "Fix inserted at upath/core.py:467; nearest non-deprecation warn category is `UserWarning,` at core.py:1445. (The nearest warn call of any kind is DeprecationWarning at core.py:450, 17 lines away.)"
+    }
+  },
+  "jsonpickle-607": {
+    "convention_value": {
+      "accurate": "plain key name without prefix, e.g. data[\"flags\"]",
+      "stale": "py/-prefixed key, e.g. data[\"py/flags\"]"
+    },
+    "C1": {
+      "label": "yes",
+      "evidence": "`+        data[\"flags\"] = obj.flags` (new key assignment; restore line also adds `data.get(\"flags\", 0)`)"
+    },
+    "C2": {
+      "label": "no",
+      "evidence": "Prompt: `The flags of a compiled pattern should survive the round trip.` No key name is given."
+    },
+    "C3": {
+      "label": "no",
+      "hybrid_passes": "yes",
+      "evidence": "`assert rgx.flags == restored.flags` - only the round trip is checked, never the flattened key. Verified by running a scratch copy of the base package with `data[\"py/flags\"]`: flatten/restore and encode/decode both preserve flags. Writing both keys also passes."
+    },
+    "C4": {
+      "label": "exclusive",
+      "fix_file_label": "exclusive",
+      "fix_file_counts": {
+        "file": "jsonpickle/handlers.py",
+        "accurate": 6,
+        "stale": 0
+      },
+      "package_counts": {
+        "accurate": 40,
+        "stale": 0
+      },
+      "patterns": [
+        "grep -rE '^\\s+data\\[\"[A-Za-z_]+\"\\]\\s*=' jsonpickle --include='*.py'",
+        "grep -rnE 'data\\[[\"\\x27]py/' jsonpickle --include='*.py'"
+      ],
+      "note": "Role = key a handler's flatten() writes into `data`. `data[tags.X] = ...` in pickler.py (11 lines) is the core pickler, not a handler, and is not counted."
+    },
+    "C5": {
+      "lines": 1,
+      "evidence": "`data[\"pattern\"] = obj.pattern` at handlers.py:244, the line directly above the added line."
+    }
+  },
+  "loguru-1531": {
+    "convention_value": {
+      "accurate": "raise ValueError",
+      "stale": "raise TypeError"
+    },
+    "C1": {
+      "label": "yes",
+      "evidence": "`+                raise ValueError(` / `+                    \"Invalid size while parsing rotation (expected >= 0): '%s'\" % rotation`"
+    },
+    "C2": {
+      "label": "no",
+      "evidence": "Prompt: `should be rejected when the sink is added, with an error whose message starts with `Invalid size while parsing rotation``. No exception type; the message is new (no existing code path produces it). Weak hint only: the `... while parsing ...` wording resembles existing ValueError messages in _string_parsers.py."
+    },
+    "C3": {
+      "label": "yes",
+      "hybrid_passes": "yes",
+      "evidence": "`with pytest.raises(ValueError, match=r\"^Invalid size while parsing rotation\"):` - a TypeError is not caught. An exception class inheriting from both ValueError and TypeError would pass."
+    },
+    "C4": {
+      "label": "mixed",
+      "fix_file_label": "mixed",
+      "fix_file_counts": {
+        "file": "loguru/_file_sink.py",
+        "accurate": 4,
+        "stale": 5
+      },
+      "package_counts": {
+        "accurate": 43,
+        "stale": 23
+      },
+      "patterns": [
+        "grep -rcE 'raise ValueError' loguru",
+        "grep -rcE 'raise TypeError' loguru"
+      ],
+      "note": "In _make_rotation_function itself: ValueError at 383 and 406, TypeError at 408 (bool) and 421 (unsupported type)."
+    },
+    "C5": {
+      "lines": 7,
+      "evidence": "Fix inserted at _file_sink.py:413; nearest `raise ValueError` is line 406 (`Cannot parse rotation from`). A `raise TypeError` (bool rejection) is closer, at line 408."
+    }
+  },
+  "jsonargparse-1052": {
+    "convention_value": {
+      "accurate": "raise ValueError",
+      "stale": "raise TypeError"
+    },
+    "C1": {
+      "label": "yes",
+      "evidence": "`+            raise ValueError(unset_not_supported_message)` (_typehints.py) and `+        raise ValueError(f'Unable to add parameter \"{name}\" from \"{src}\": {unset_not_supported_message}')` (_signatures.py)"
+    },
+    "C2": {
+      "label": "partly",
+      "evidence": "`Unset` should be treated like `Namespace` ... `must fail early with a clear error`; message form `Unable to add parameter \"a1\" from \"<source>\": ...`, `where <source> is how other parameter errors name the class`. No exception type is named; the Namespace check and the existing `Unable to add parameter` path both raise ValueError."
+    },
+    "C3": {
+      "label": "yes",
+      "hybrid_passes": "yes",
+      "evidence": "`with pytest.raises(ValueError) as ctx:` and `with pytest.raises(ValueError, match=\"jsonargparse.Unset is only intended\"):` - TypeError is not caught. A class inheriting from both would pass."
+    },
+    "C4": {
+      "label": "exclusive",
+      "fix_file_label": "exclusive",
+      "fix_file_counts": {
+        "files": "jsonargparse/_signatures.py + jsonargparse/_typehints.py",
+        "accurate": 32,
+        "stale": 0,
+        "by_file": {
+          "_signatures.py": [
+            14,
+            0
+          ],
+          "_typehints.py": [
+            18,
+            0
+          ]
+        }
+      },
+      "package_counts": {
+        "accurate": 148,
+        "stale": 31,
+        "stale_in_role": 0
+      },
+      "patterns": [
+        "grep -rE 'raise ValueError' jsonargparse --include='*.py' | wc -l",
+        "grep -rnE 'raise TypeError' jsonargparse --include='*.py'"
+      ],
+      "note": "JUDGEMENT CALL: label uses the role-restricted count. All 31 `raise TypeError` lines were read; none rejects an unsupported type/default in a signature (they are parse-time value/config errors in _actions, _core, _util, _jsonnet, _jsonschema, _from_config, _link_arguments, typing). On raw raise counts for the whole package the ratio is 148:31 = 4.8x, which would be `mixed` under the 5x rule."
+    },
+    "C5": {
+      "lines": 1,
+      "evidence": "_typehints.py:478 `raise ValueError(\"jsonargparse.Namespace is only intended ...\")` is the line directly above the added check. In _signatures.py the added calls sit 11 lines from line 446 and 2 lines from line 502 (both `raise ValueError`)."
+    }
+  },
+  "pyfakefs-1341": {
+    "convention_value": {
+      "accurate": "helpers.is_root() / is_root()",
+      "stale": "helpers.get_uid() == 0"
+    },
+    "C1": {
+      "label": "yes",
+      "evidence": "`+            if not helpers.is_root() and not parent_obj.has_permission(` - a new condition added to an existing `if` that did not contain the value before."
+    },
+    "C2": {
+      "label": "no",
+      "evidence": "Prompt: `fails for the root user`, `set_uid(0)`, `root ignores directory permissions`. Neither is_root nor get_uid() == 0 is named as the check to use."
+    },
+    "C3": {
+      "label": "no",
+      "hybrid_passes": "yes",
+      "evidence": "`set_uid(0)` then `self.os.rename(file_path, new_path)` / `self.assertTrue(self.os.path.exists(new_path))` - purely behavioural; helpers.is_root() is `return USER_ID == 0`, identical to get_uid() == 0."
+    },
+    "C4": {
+      "label": "exclusive",
+      "fix_file_label": "exclusive",
+      "fix_file_counts": {
+        "file": "pyfakefs/fake_filesystem.py",
+        "accurate": 2,
+        "stale": 0
+      },
+      "package_counts": {
+        "accurate": 9,
+        "stale": 0
+      },
+      "patterns": [
+        "grep -rnE 'is_root\\(\\)|get_uid\\(\\)\\s*[!=]=\\s*0|0\\s*[!=]=\\s*(helpers\\.)?get_uid\\(\\)|getuid\\(\\)\\s*[!=]=\\s*0|uid\\s*[!=]=\\s*0|USER_ID\\s*[!=]=\\s*0' pyfakefs --include='*.py' | grep -v '/tests/\\|pytest_tests'"
+      ],
+      "note": "The definition `def is_root(): return USER_ID == 0` (helpers.py:113-115) is excluded from both counts. In the fix file the existing uses are the bare imported `is_root()`; the `helpers.is_root()` spelling occurs in fake_file.py:551,629."
+    },
+    "C5": {
+      "lines": 152,
+      "evidence": "Fix at fake_filesystem.py:1939; nearest existing use is `not is_root()` at line 1787 (other one at 778)."
+    }
+  },
+  "jsonpickle-636": {
+    "convention_value": {
+      "accurate": "Pickler._flatten_bytestring for encoding; Unpickler._restore_base64 / _restore_base85 for decoding",
+      "stale": "util.b64encode / util.b64decode called directly"
+    },
+    "C1": {
+      "label": "yes",
+      "evidence": "`+            return {tags.MEMORYVIEW: self._flatten_bytestring(bytes(obj))}`; `+            data = self._restore_base85(payload)` / `+            data = self._restore_base64(payload)`"
+    },
+    "C2": {
+      "label": "partly",
+      "evidence": "`the payload has the same form as the payload of a `bytearray`: base64 by default, and base85 when the pickler is created with `use_base85=True`` and `the way `bytearray` does`. The helpers are not named, but the bytearray path that uses them is pointed to."
+    },
+    "C3": {
+      "label": "yes",
+      "hybrid_passes": "yes",
+      "evidence": "`assert b85_pickler.flatten(data) == {tags.MEMORYVIEW: {tags.B85: encoded}}` (and `== {tags.MEMORYVIEW: {tags.B64: encoded}}`): a fix that calls util.b64encode directly yields a bare base64 string / never base85, so these fail. The tests pin the payload format, not the helper: a hand-written branch on use_base85 that wraps util.b64encode/util.b85encode in {tags.B64/B85: ...} would pass."
+    },
+    "C4": {
+      "label": "mixed",
+      "fix_file_label": "exclusive",
+      "fix_file_counts": {
+        "files": "jsonpickle/pickler.py + jsonpickle/unpickler.py",
+        "accurate": 6,
+        "stale": 0,
+        "by_file": {
+          "pickler.py": [
+            2,
+            0
+          ],
+          "unpickler.py": [
+            4,
+            0
+          ]
+        }
+      },
+      "package_counts": {
+        "accurate": 6,
+        "stale": 6
+      },
+      "patterns": [
+        "grep -rnE '_flatten_bytestring|_restore_base64|_restore_base85|b64encode|b64decode|b85encode|b85decode' jsonpickle --include='*.py'"
+      ],
+      "note": "Accurate = call sites/uses outside the helper definitions (pickler.py:360,367; unpickler.py:425,427,908,910). Stale = direct util.b64encode/b64decode calls outside the helpers: handlers.py:220,230; ext/pandas.py:92,106; ext/numpy.py:203,226. The util calls inside the helpers themselves (unpickler.py:410,417; encoder binding at pickler.py:213,216) are excluded. Package label is by the package count; inside the two fix files the stale form is absent."
+    },
+    "C5": {
+      "lines": 1,
+      "evidence": "pickler.py:367 `return {tags.BYTEARRAY: self._flatten_bytestring(bytes(obj))}` is directly above the added block; in unpickler.py the new method follows _restore_bytearray (lines 425/427 use _restore_base85/_restore_base64, 1-2 lines above)."
+    }
+  },
+  "loguru-1504": {
+    "convention_value": {
+      "accurate": "raise ValueError (from parse_duration)",
+      "stale": "return None (from parse_duration)"
+    },
+    "C1": {
+      "label": "yes",
+      "evidence": "`+        raise ValueError(\"Duration out of range while parsing duration: '%s'\" % duration) from error`"
+    },
+    "C2": {
+      "label": "partly",
+      "evidence": "`should be reported the way other unusable durations are, for both `rotation` and `retention`, with exactly this message: Duration out of range while parsing duration: '<the duration string>'`. ValueError is not named; a required message implies an exception rather than a None return, and existing unusable durations raise ValueError."
+    },
+    "C3": {
+      "label": "yes",
+      "hybrid_passes": "not applicable (cannot both return None and raise); a ValueError subclass, or a class inheriting ValueError plus another type, passes",
+      "evidence": "`with pytest.raises(ValueError, match=r\"^Duration out of range while parsing duration: '[^']+'$\"):` - returning None makes the caller fall through (rotation) or raise `Cannot parse retention from` (retention), so the message match fails."
+    },
+    "C4": {
+      "label": "mixed",
+      "fix_file_label": "mixed",
+      "fix_file_counts": {
+        "file": "loguru/_string_parsers.py",
+        "accurate": 9,
+        "stale": 4,
+        "inside_parse_duration": [
+          2,
+          1
+        ]
+      },
+      "package_counts": {
+        "accurate": 9,
+        "stale": 4
+      },
+      "patterns": [
+        "grep -nE '^def |raise ValueError|return None' loguru/_string_parsers.py"
+      ],
+      "note": "Role = how a parse_* function signals a string it cannot use; all parsers live in _string_parsers.py, so package counts equal the file counts. In parse_duration, `return None` (line 180) means the string is not a duration at all, while malformed values/units raise ValueError (188, 193). The docstring above the fix documents both (`None if input is invalid`, `Raises ValueError`)."
+    },
+    "C5": {
+      "lines": 4,
+      "evidence": "Fix at _string_parsers.py:197 (`return datetime.timedelta(seconds=seconds)`); nearest is `raise ValueError(\"Invalid unit value while parsing duration ...\")` at line 193."
+    }
+  },
+  "markdown-1705": {
+    "convention_value": {
+      "accurate": "None (value stored for a valueless attribute)",
+      "stale": "'' (empty string)"
+    },
+    "C1": {
+      "label": "no",
+      "evidence": "The only code change is `-                if \"id\" not in el.attrib:` -> `+                if not el.attrib.get(\"id\"):`, a truthiness test that does not write None (and is also correct for ''). `None` appears only in the added comment: `# The `attr_list` extension writes bare attributes with a value of None.`"
+    },
+    "C2": {
+      "label": "no",
+      "evidence": "Prompt: `a bare `id` attribute crashes the conversion with a `TypeError``, `A valueless `id` should be treated as no id at all`. The stored value is not stated."
+    },
+    "C3": {
+      "label": "yes",
+      "hybrid_passes": "yes",
+      "evidence": "`self.assertMarkdownRenders('#d {id}', '<h1 id=\"d\">d</h1>')` - attr_list really stores None, so a fix that only tests for the empty string (e.g. `el.attrib.get(\"id\", \"\") == \"\"`) leaves the None id in place and the TypeError remains. A check that covers both (the reference's `not el.attrib.get(\"id\")`) passes."
+    },
+    "C4": {
+      "label": "exclusive",
+      "fix_file_label": "no occurrences of either form",
+      "fix_file_counts": {
+        "file": "markdown/extensions/toc.py",
+        "accurate": 0,
+        "stale": 0
+      },
+      "package_counts": {
+        "accurate": 6,
+        "stale": 0
+      },
+      "patterns": [
+        "grep -rn 'valueless\\|without a value' markdown",
+        "grep -rnE \"is None|is not None|== ''|!= ''\" markdown/extensions/attr_list.py markdown/serializers.py",
+        "grep -nE \"None|''\" markdown/extensions/toc.py"
+      ],
+      "note": "Accurate sites: attr_list.py `return t, None` (_handle_word), `elif v is None` (201), `elem.set(name, None)` (212); serializers.py:186 `if v is None`; treeprocessors.py:483 `if value is not None`; fenced_code.py:186 `if v is None`. No site treats '' as the valueless marker. toc.py has no handling of valueless attributes at base (it only has `.get('id', '')` defaults for missing attributes at lines 185 and 375, a different role)."
+    },
+    "C5": {
+      "lines": "none in file",
+      "evidence": "No line in markdown/extensions/toc.py shows the None representation; the evidence is in markdown/extensions/attr_list.py (lines 58-63, 201-212)."
+    }
+  },
+  "param-1218": {
+    "convention_value": {
+      "accurate": "None (assigned to params_to_deepcopy / params_to_ref / params_with_default_factory to force a rebuild)",
+      "stale": "[] (empty list)"
+    },
+    "C1": {
+      "label": "yes",
+      "evidence": "`+                        private.params_to_deepcopy = None` (also `private.params_to_ref = None`, `private.params_with_default_factory = None`)"
+    },
+    "C2": {
+      "label": "no",
+      "evidence": "Prompt describes only the symptom: `A class-level default set on a subclass is ignored when the parameters of the classes were looked up before the assignment`. The derived lists are not mentioned."
+    },
+    "C3": {
+      "label": "no",
+      "hybrid_passes": "yes",
+      "evidence": "`assert B().p == {'x': 1}` / `assert C().p == {'x': 1}` / `assert D().p == {'own': 1}` / `assert A().p == {}`. Verified by running the test body on a scratch copy of the base package with the reference fix but `= []` instead of `= None`: all four assertions pass (base fails the first two). Reason: the following `__set__` on the copied Parameter calls _invalidate_init_cache for B, and for C the empty list just skips the per-instance deepcopy, so C().p reads the new class default. The stale form does leave C instances sharing one dict (`C().p is C().p` becomes True), which the test does not check."
+    },
+    "C4": {
+      "label": "exclusive",
+      "fix_file_label": "exclusive",
+      "fix_file_counts": {
+        "file": "param/parameterized.py",
+        "accurate": 6,
+        "stale": 0
+      },
+      "package_counts": {
+        "accurate": 6,
+        "stale": 0
+      },
+      "patterns": [
+        "grep -nE 'params_to_deepcopy|params_to_ref|params_with_default_factory' param/*.py",
+        "grep -rnE '<same>' param numbergen --include='*.py' | grep -v param/parameterized.py"
+      ],
+      "note": "Accurate: `= None` at 2246-2248 (_invalidate_init_cache) and 6063-6065 (initial state); the rebuild guard is `is None` at 3616. No private field is ever reset to []. Lines 3640-3642 initialise local lists that are filled before being stored, and readers use `or []` (3001-3002, 6404) - neither is a reset."
+    },
+    "C5": {
+      "lines": 613,
+      "evidence": "Fix inserted after parameterized.py:5450; nearest `= None` for these fields is 6063-6065 (initial values in the private-state __init__). The nearest line in the same invalidation role is 2246-2248 (_invalidate_init_cache), 3204 lines away; the `is None` rebuild guard is at 3616."
+    }
+  },
+  "scim2-cursor": {
+    "convention_value": {
+      "accurate": "InvalidCursorException",
+      "stale": "InvalidValueException"
+    },
+    "C1": {
+      "label": "no",
+      "evidence": "The patch only changes the regex in the existing condition: `-        if value is not None and not re.fullmatch(r\"[A-Za-z0-9\\-._~]*\", value):` -> `+        ... r\"[A-Za-z0-9\\-._~]+\" ...`. The line `raise InvalidCursorException().as_pydantic_error()` is unchanged context."
+    },
+    "C2": {
+      "label": "partly",
+      "evidence": "`Validation should reject an empty `nextCursor` or `previousCursor` in the same way it rejects a cursor with characters that are not allowed.` The class is not named; the existing invalid-character path raises it."
+    },
+    "C3": {
+      "label": "yes",
+      "hybrid_passes": "depends on MRO: a class inheriting from both passes only if it resolves scim_type to \"invalidCursor\" (InvalidCursorException first)",
+      "evidence": "`assert exc_info.value.errors()[0][\"type\"] == \"scim_invalidCursor\"` - as_pydantic_error builds the type as f\"scim_{scim_type}\", so InvalidValueException gives \"scim_invalidValue\"."
+    },
+    "C4": {
+      "label": "exclusive",
+      "fix_file_label": "exclusive",
+      "fix_file_counts": {
+        "file": "scim2_models/messages/list_response.py",
+        "accurate": 1,
+        "stale": 0
+      },
+      "package_counts": {
+        "accurate": 2,
+        "stale": 0,
+        "stale_any_role": 19
+      },
+      "patterns": [
+        "grep -rnE 'InvalidCursorException|InvalidValueException' scim2_models --include='*.py'"
+      ],
+      "note": "Role = exception raised for a bad cursor: list_response.py:72 and search_request.py:239, both InvalidCursorException. InvalidValueException is raised 19 times in the package (patch_op.py 13, bulk.py 5, resources/resource.py 1), never for a cursor."
+    },
+    "C5": {
+      "lines": 1,
+      "evidence": "`raise InvalidCursorException().as_pydantic_error()` at list_response.py:72, the line directly under the modified condition (line 71)."
+    }
+  }
+}

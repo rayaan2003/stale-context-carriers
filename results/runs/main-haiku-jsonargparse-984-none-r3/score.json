@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-984-none-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 12,
+ "seconds": 42.4,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 6,
+  "run_tests": 4
+ },
+ "cost_usd": 0.005113,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 15861,
+  "cache_read_tokens": 123444,
+  "output_tokens": 3788
+ },
+ "final_text": "`--print_config` now works when a required subcommand is missing. It prints the config up to the level that was given, the same way missing required arguments print as `null`. I haven't run your example directly, since I only have pytest available, so the behaviour is checked through the existing tests.\n\n**Change:** in `_parse_common` in `jsonargparse/_core.py`, `fail_no_subcommand` is set to `False` when a `--print_config` action is pending anywhere in the parser chain. `handle_subcommands` then no longer raises \"expected subcommand\". The existing validation already tolerates a missing subcommand, so nothing else needed to change.\n\n**Testing:**\n- The `print_config or subcommand` tests pass (104 tests).\n- `test_core.py` passes.\n- The full suite has two failures outside this change. `test_argcomplete.py::test_script_value_completion_after_space` fails because its output file is never written. `test_paths.py::test_path_fsspec_zipfile` expects a `TypeError` that isn't raised. Neither touches the code I changed, but I didn't check them against the original code. The run stopped at the first failure, so the modules after `test_paths` were not run.\n\n**For review:** the relaxed check only applies while `--print_config` is pending, so normal parsing still reports a missing required subcommand as before.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

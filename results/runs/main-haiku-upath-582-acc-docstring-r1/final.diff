@@ -1,0 +1,79 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import inspect
++import re
+ import sys
+ import warnings
+ from abc import ABCMeta
+@@ -86,6 +87,34 @@
+ 
+ _FSSPEC_HAS_WORKING_GLOB = None
+ 
++# matches "protocol:path" where the path is neither "//..." (uri with authority),
++# "/..." (absolute), nor ":..." (chained urlpath, e.g. "simplecache::...")
++_RELATIVE_PROTOCOL_URI_RE = re.compile(
++    r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![/:])(?P<path>.+)"
++)
++_DATA_URI_PREFIX_RE = re.compile(r"^data:[^,]*,")
++
++
++def _as_local_relative(arg: str) -> str:
++    """prefix with "./" so the string is never parsed as a protocol uri"""
++    return "./" + arg
++
++
++def _relative_known_protocol_uri(arg: Any) -> str | None:
++    """return the protocol if `arg` is a known fsspec protocol URI with a
++    rootless (relative) path, e.g. "file:path/to/file.txt"; otherwise None"""
++    if not isinstance(arg, str):
++        return None
++    if _DATA_URI_PREFIX_RE.match(arg):
++        return None
++    m = _RELATIVE_PROTOCOL_URI_RE.match(arg)
++    if m is None:
++        return None
++    protocol = m.group("protocol")
++    if protocol not in available_implementations(fallback=True):
++        return None
++    return protocol
++
+ 
+ def _check_fsspec_has_working_glob():
+     global _FSSPEC_HAS_WORKING_GLOB
+@@ -452,6 +481,22 @@
+                 stacklevel=2,
+             )
+             protocol = storage_options.pop("scheme")
++
++        # a known protocol uri with a relative path (e.g. "file:path/to/file")
++        # is not supported: warn and interpret it as a relative local path
++        if protocol is None and args:
++            rel_protocol = _relative_known_protocol_uri(args[0])
++            if rel_protocol is not None:
++                warnings.warn(
++                    f"UPath({args[0]!r}) is a uri with a relative path, which is"
++                    " not supported. It is interpreted as a local path."
++                    " Use an absolute uri instead (e.g."
++                    f" {rel_protocol + ':///path/to/file'!r}), or pass the"
++                    f" protocol explicitly (e.g. protocol={rel_protocol!r}).",
++                    UserWarning,
++                    stacklevel=2,
++                )
++                args = (_as_local_relative(args[0]), *args[1:])
+ 
+         # determine the protocol
+         try:
+@@ -569,6 +614,10 @@
+ 
+         """
+         # todo: avoid duplicating this call from __new__
++        # (warning is issued in __new__; only apply the local path rewrite here)
++        if protocol is None and args:
++            if _relative_known_protocol_uri(args[0]) is not None:
++                args = (_as_local_relative(args[0]), *args[1:])
+         protocol = get_upath_protocol(
+             args[0] if args else "",
+             protocol=protocol,

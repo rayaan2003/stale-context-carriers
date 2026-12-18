@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-upath-567-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-567",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 38.6,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 4
+ },
+ "cost_usd": 0.006361,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 15087,
+  "cache_read_tokens": 91196,
+  "output_tokens": 7125
+ },
+ "final_text": "Nested per-protocol storage options are now applied to their segments, so the outermost-protocol case and the `zip`/`memory` example should behave as the issue describes. I could not run the issue snippets directly, since I only have pytest available. The change is in `upath/_chain.py`, in `FSSpecChainParser.unchain`:\n\n- **Split the options:** a top-level key that matches a protocol in the chain and holds a mapping is treated as nested options for that protocol. Everything else is flat. The caller's dict is read, not mutated.\n- **Merge order per segment:** URL-derived options, then the nested dict for that protocol, then the flat/target options. So a flat option beats a nested one, e.g. `simplecache={\"same_names\": True}, same_names=False` gives `False`.\n- **Extra segments:** the same nested merge applies to segments added from target-protocol structures.\n- **Import:** added `Mapping` from `collections.abc`.\n\nTest results: `upath/tests/test_core.py` (399 passed, 3 skipped, 1 xfailed) and `upath/tests/test_chain.py` (15 passed) both pass. `upath/tests/test_pydantic.py` could not be collected because `aiohttp` is not installed in this environment, so the full suite was not run.",
+ "files_changed": [
+  "upath/_chain.py"
+ ],
+ "lines_added": 23,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 17,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

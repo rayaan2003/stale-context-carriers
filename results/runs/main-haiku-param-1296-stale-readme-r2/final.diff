@@ -1,0 +1,62 @@
+--- a/param/parameters.py
++++ b/param/parameters.py
+@@ -2564,6 +2564,28 @@
+         return _named_objs(self).values()
+ 
+ 
++def _contains_object(objects, value):
++    """
++    Return True if ``value`` is one of ``objects``.
++
++    Identity is checked first across all objects, so that an object is
++    found even when comparing it with ``==`` is ambiguous or raises
++    (e.g. NumPy arrays, pandas objects, ``pandas.NA``). Equality is then
++    checked, skipping any comparison that raises ``TypeError`` or
++    ``ValueError`` so that a failing comparison does not hide a later match.
++    """
++    for o in objects:
++        if o is value:
++            return True
++    for o in objects:
++        try:
++            if o == value:
++                return True
++        except (TypeError, ValueError):
++            continue
++    return False
++
++
+ class __compute_selector_default:
+     """
+     Using a function instead of setting default to [] in _slot_defaults, as
+@@ -2750,7 +2772,11 @@
+     def _validate_value(self, value, allow_None=None):
+         if allow_None is None:
+             allow_None = self.allow_None
+-        if self.check_on_set and not (allow_None and value is None) and value not in self.objects:
++        if (
++            self.check_on_set
++            and not (allow_None and value is None)
++            and not _contains_object(self._objects, value)
++        ):
+             items = []
+             limiter = ']'
+             length = 0
+@@ -2774,7 +2800,7 @@
+         Subclasses can override if they support multiple items on a list,
+         to check each item instead.
+         """
+-        if val not in self.objects:
++        if not _contains_object(self._objects, val):
+             self._objects.append(val)
+ 
+     def get_range(self) -> dict[str, t.Any]:
+@@ -2918,7 +2944,7 @@
+         if self.default is None and callable(self.compute_default_fn):
+             self.default = self.compute_default_fn()
+             for o in self.default:
+-                if o not in self.objects:
++                if not _contains_object(self._objects, o):
+                     self.objects.append(o)
+ 
+     def _validate(self, val):

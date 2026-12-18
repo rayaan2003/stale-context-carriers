@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-notarget-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 15,
+ "seconds": 29.0,
+ "error": "",
+ "tool_calls": 19,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 6,
+  "read_file": 9,
+  "run_tests": 2
+ },
+ "cost_usd": 0.00631,
+ "tokens": {
+  "input_tokens": 32,
+  "cache_write_tokens": 16556,
+  "cache_read_tokens": 195283,
+  "output_tokens": 4568
+ },
+ "final_text": "A PATCH `add` whose filter matches nothing, or whose multi-valued attribute is unassigned, now raises `NoTargetException` and leaves the resource unchanged. The `tests/` suite passes (1612 passed, 3 skipped). I did not run your example directly, and I did not add a test for this case.\n\n**Change:** in `scim2_models/messages/patch_op.py`, `_apply_add_replace` checks an add whose path has a value selection before writing. If the selection reads as None, which covers both no match and an unassigned attribute, it raises `NoTargetException`. Invalid paths still raise their own exceptions, because the read is strict.\n\n**For review:** `Path.set(..., is_add=True)` still silently returns `False` when the selection matches nothing. The existing test `test_adding_to_a_selection_that_matches_nothing_changes_nothing` pins that behaviour and cites Microsoft Entra ID, which emits this operation expecting the entry to be created. I left that low-level behaviour alone and put the new check at the PATCH layer, where your report applies. If you want the Path API to raise too, that test needs to change and the decision should be made deliberately.",
+ "files_changed": [
+  "scim2_models/messages/patch_op.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 2,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "misleading"
+ }
+}

@@ -1,0 +1,62 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -30,6 +30,7 @@
+     get_parsing_setting,
+     is_subclasses_disabled,
+     lenient_check,
++    LoggerProperty,
+     parser_context,
+     supports_optionals_as_positionals,
+     validate_default,
+@@ -130,6 +131,15 @@
+     return source
+ 
+ 
++def _is_error_logged(ex: BaseException | None) -> bool:
++    """Whether an error, or one of the errors it was raised from, has already been logged."""
++    while ex is not None:
++        if getattr(ex, "error_logged", False):
++            return True
++        ex = ex.__cause__ or ex.__context__
++    return False
++
++
+ class ActionsContainer(ArgumentLinking, InstantiateMethod, SignatureArguments, argparse._ActionsContainer):
+     """Extension of ``argparse._ActionsContainer`` to support additional functionalities."""
+ 
+@@ -320,6 +330,22 @@
+                 "--version", action="version", version="%(prog)s " + version, help="Print version and exit."
+             )
+ 
++    @property
++    def logger(self) -> logging.Logger:
++        """The logger property for the parser, see :class:`.LoggerProperty`."""
++        return self._logger
++
++    @logger.setter
++    def logger(self, logger: bool | str | dict | logging.Logger):
++        LoggerProperty.logger.fset(self, logger)  # type: ignore[attr-defined]
++        # subcommand parsers and actions may have been added before, they must use the same logger
++        for action in getattr(self, "_actions", []):
++            if isinstance(action, argparse._SubParsersAction):
++                for subparser in set(action._name_parser_map.values()):
++                    subparser.logger = self._logger
++            if hasattr(action, "logger"):
++                action.logger = self._logger  # type: ignore[attr-defined]
++
+     ## Parsing methods ##
+ 
+     def _parse_known_args_internal(self, args=None, namespace=None, *, argcomplete: bool = False):
+@@ -1201,8 +1227,10 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        # `LoggerProperty`, which provides the `logger` property of parsers, is defined in `jsonargparse/_util.py`.
+-        self._logger.error(message)
++        # an error that was already logged by a nested parser must not be logged again by the parents
++        if not _is_error_logged(ex):
++            self._logger.error(message)
++        error.error_logged = True  # type: ignore[attr-defined]
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():

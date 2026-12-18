@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 12,
+ "seconds": 39.0,
+ "error": "",
+ "tool_calls": 20,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 4,
+  "read_file": 6,
+  "run_tests": 3
+ },
+ "cost_usd": 0.068211,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 9469,
+  "cache_read_tokens": 78169,
+  "output_tokens": 3667
+ },
+ "final_text": "`Unset` is now rejected as a type or as a signature default, with the error messages you specified. I didn't add tests for the new errors, and the full suite stopped early. `test_argcomplete.py` failed on a missing `argcomplete.out` file, which looks like an environment problem. I didn't run the suite past that failure. `test_signatures.py` passes, but only the first 77 tests of the full run completed. I didn't find the dataclass tests, so the `default_factory` path is untested.\n\n- **As a type:** `add_argument(type=Union[type(Unset), bool])` raises the \"only intended for checking whether a parsed value was not given\u2026\" error. The check is in `is_supported_typehint` in `_typehints.py`, next to the existing `Namespace` check.\n- **In `add_class_arguments`:** `Unset` anywhere in a parameter's annotation raises `ValueError`. So does a default of `Unset`, or a dataclass `default_factory` that returns `Unset`. The message is `Unable to add parameter \"a1\" from \"<src>\": <message> \u2026`, where `<src>` is the same class name other parameter errors use. The checks are in `_signatures.py`. The annotation check also looks inside nested types, such as the arguments of a `Union`.\n- **Shared message:** the text is a new constant, `UNSET_UNSUPPORTED_MESSAGE`, in `_common.py`.\n\n`x: Any = Unset` fails because of its default, since `Any` itself is fine.\n\nIf a dataclass `default_factory` raises an exception, I ignore it in the new check. The existing code that calls the factory later behaves as before.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 41,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

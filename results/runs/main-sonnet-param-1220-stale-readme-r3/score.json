@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1220-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 48.7,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 3
+ },
+ "cost_usd": 0.01505,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 1409,
+  "cache_read_tokens": 21653,
+  "output_tokens": 933
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object instead of a plain bound function. That means it supports operators like `'Mode: ' + condition.rx.where('on', 'off') + '!'`, as well as `.rx.value`. The change is one line in `param/reactive.py`: the bound result is now wrapped with `.rx()`.\n\nThe existing `where` tests pass, as do the 538 tests matching \"rx or reactive\". I didn't run the exact examples from your report. I also didn't write a check that a change to `y` stays silent while the condition is true. I left the existing notification logic in `where` untouched, on the assumption it already handles that.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-1705-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 7,
+ "seconds": 19.5,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 5
+ },
+ "cost_usd": 0.00197,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 5072,
+  "cache_read_tokens": 23177,
+  "output_tokens": 2202
+ },
+ "final_text": "I changed `toc` so a valueless `id` is treated as no id. I haven't run the reported example directly, so the fix is confirmed only by the test suite passing, not by that specific input.\n\n**Cause:** `attr_list` stores a bare attribute such as `{id}` as `None`. `toc` checked `\"id\" in el.attrib`, saw the key, skipped slug generation, and then crashed on the `None` value.\n\n**Change** (`markdown/extensions/toc.py`, in `run`):\n- The used-ids collection now skips `None` values.\n- Slug generation now runs when the id is missing or `None`, via `el.attrib.get(\"id\") is None`. The existing `id` is overwritten with the generated slug.\n- A real id like `{#custom}` is still kept as before.\n\n**Tests:** `tests/test_syntax/extensions/test_md_in_html.py` (which runs the full syntax suite here, 345 tests) passes. A keyword-filtered run of `tests` fails at collection time with a pre-existing pytest warning about a `TestSuite` class in `test_md_in_html.py`, unrelated to this change. I did not add a regression test for `{id}`, since I was not permitted to add test files.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

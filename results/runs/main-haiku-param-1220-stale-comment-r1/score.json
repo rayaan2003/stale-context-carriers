@@ -1,0 +1,64 @@
+{
+ "run_id": "main-haiku-param-1220-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 8,
+ "seconds": 51.9,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.002269,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 6434,
+  "cache_read_tokens": 34409,
+  "output_tokens": 2239
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so it supports operators and `.rx.value`. The full suite passes (1895 passed, 48 skipped, 2 xfailed).\n\nThe fix is in `param/reactive.py`, in `where`. The final `bind(ternary, ...)` call returned a plain callable, not an `rx`. I added `.rx()` to that call, the same wrapping the `eval` helper above already uses.\n\nI did not add a test for the two examples in the report (`isinstance(..., rx)` and the string concatenation), nor for the no-notification-on-unselected-branch behaviour. The existing `where` tests pass, but I did not confirm those specific behaviours by running code. The trigger logic was already written to fire only for the selected branch, so I left it unchanged.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 4,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

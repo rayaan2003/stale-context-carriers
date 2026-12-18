@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-param-1296-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 12.2,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 2
+ },
+ "cost_usd": 0.026881,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 5064,
+  "cache_read_tokens": 8310,
+  "output_tokens": 1337
+ },
+ "final_text": "I changed `Selector`, `ObjectSelector` and `ListSelector` in `param/parameters.py` so that objects which can't be compared with `==` in a boolean context no longer raise. I haven't run the tests or your NumPy example.\n\n- **New helper:** `Selector._contains_object(val)` replaces the `in self.objects` checks. For each object it first tests identity. If that fails, it tries `==` and treats a `TypeError` or `ValueError` as \"no match\", then carries on to the next object. A failing comparison therefore can't hide a later object that matches by identity or equality.\n- **`check_on_set=True`:** `_validate_value` now uses the helper. A value that isn't among the objects raises the usual `does not accept` `ValueError`, not the comparison error.\n- **`check_on_set=False`:** `_ensure_value_is_in_objects` also uses the helper. A new value is appended once, and setting it again doesn't add it twice. A value that is already there leaves the list unchanged.\n- **`ListSelector.compute_default()`:** it now calls `_ensure_value_is_in_objects` for each default item, so it adds only the objects that are missing.\n\nI didn't touch the `in self.objects` checks in the file-selector code (`FileSelector` and `MultiFileSelector`). Their objects are glob path strings, so they don't have this problem.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

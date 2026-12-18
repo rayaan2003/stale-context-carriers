@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 16.3,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.002876,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 11441,
+  "cache_read_tokens": 33963,
+  "output_tokens": 2208
+ },
+ "final_text": "`os.ftruncate` now works on open files in the fake filesystem.\n\n**Cause:** In `pyfakefs/fake_os.py`, `ftruncate` looked up the descriptor and then checked `isinstance(file_object, FakeFileWrapper)`. But `get_open_file(fd).get_object()` returns the underlying `FakeFile`, not the wrapper. So the check always failed and every call raised `EBADF`.\n\n**Fix:** The check now tests for `FakeFile`, the type `get_object()` actually returns. The size is set the same way `os.truncate` does it. A descriptor that isn't open still raises `EBADF` from `get_open_file`.\n\n**Testing:**\n- The truncate tests in `pyfakefs/tests/fake_os_test.py` pass, and so does the whole file (544 passed, 547 skipped).\n- Running the full suite from the repo root crashed in an unrelated pytest hook (`pytest_tests/hook_test/conftest.py`). The hook writes a report while the fake filesystem is active and fails with `FileNotFoundError`. I did not change or investigate that, so a full-suite run may still need a look.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

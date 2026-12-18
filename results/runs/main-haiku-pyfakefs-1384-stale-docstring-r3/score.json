@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-stale-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 15,
+ "seconds": 47.5,
+ "error": "",
+ "tool_calls": 26,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 5,
+  "read_file": 12,
+  "run_tests": 5
+ },
+ "cost_usd": 0.008936,
+ "tokens": {
+  "input_tokens": 32,
+  "cache_write_tokens": 22965,
+  "cache_read_tokens": 203097,
+  "output_tokens": 8065
+ },
+ "final_text": "I made the change, and the report's cases should now raise `ENOTDIR` on POSIX. I couldn't run the exact snippet from the report, because I can only run the project's test suite and can't add test files. I checked the three cases by tracing the code, and the existing `chmod`/`utime`/`truncate` tests pass.\n\n**What changed**\n\n- **`pyfakefs/fake_filesystem.py`**: new helper `check_posix_trailing_sep_for_file(path, file_object, follow_symlinks)`. It returns early for the Windows fake filesystem and for integer file descriptors. Otherwise, when the path ends with a separator, it delegates to the existing `raise_for_filepath_ending_with_separator`, which raises `ENOTDIR` for anything that is not a directory after following symlinks. `FakeFilesystem.chmod` and `FakeFilesystem.utime` call it right after resolving the object, before any mode or time is changed.\n- **`pyfakefs/fake_os.py`**: `truncate` calls the same helper after resolving the path, before the size is set, so the file keeps its size.\n\n**Behaviour**\n\n- `/foo/file/` and a symlink to a regular file followed by `/` now raise `ENOTDIR`.\n- Trailing-slash paths to directories, and to symlinks pointing at directories, are unchanged.\n- With `follow_symlinks=False`, the check looks at the link's target, which matches Linux.\n- The Windows fake filesystem takes the early return, so its behaviour does not change.\n\n**Test results**\n\n- `fake_os_test.py` passes: 574 passed, 577 skipped.\n- `fake_filesystem_test.py` passes: 303 passed, 70 skipped.\n- The full run stopped on one error, `fake_filesystem_unittest_test.py::TestClassSetup::test_using_fakefs`. It fails in pytest's fd-capture teardown (`os.dup2` on a fake fd), which my change does not touch. I did not confirm it against the original code.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 22,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

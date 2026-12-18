@@ -1,0 +1,36 @@
+--- a/loguru/_file_sink.py
++++ b/loguru/_file_sink.py
+@@ -375,6 +375,17 @@
+         return [escaped, escaped + ".*", root + ".*" + ext, root + ".*" + ext + ".*"]
+ 
+     @staticmethod
++    def _check_rotation_size(size):
++        try:
++            valid = size >= 0
++        except (TypeError, decimal.InvalidOperation):
++            valid = False
++        if not valid:
++            raise TypeError(
++                "Invalid size while parsing rotation: %r (a size must be a number >= 0)" % (size,)
++            )
++
++    @staticmethod
+     def _make_rotation_function(rotation):
+         if rotation is None:
+             return None
+@@ -387,6 +398,7 @@
+         if isinstance(rotation, str):
+             size = string_parsers.parse_size(rotation)
+             if size is not None:
++                FileSink._check_rotation_size(size)
+                 return FileSink._make_rotation_function(size)
+             interval = string_parsers.parse_duration(rotation)
+             if interval is not None:
+@@ -410,6 +422,7 @@
+                 "not a bool (True would rotate at 1 byte)"
+             )
+         if isinstance(rotation, (numbers.Real, decimal.Decimal)):
++            FileSink._check_rotation_size(rotation)
+             return partial(Rotation.rotation_size, size_limit=rotation)
+         if isinstance(rotation, datetime.time):
+             return Rotation.RotationTime(Rotation.forward_day, rotation)

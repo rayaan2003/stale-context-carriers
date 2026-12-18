@@ -1,0 +1,49 @@
+--- a/jsonargparse/_core.py
++++ b/jsonargparse/_core.py
+@@ -23,6 +23,7 @@
+     previous_config,
+ )
+ from ._common import (
++    LoggerProperty,
+     command_line_source,
+     config_schema_key,
+     debug_mode_active,
+@@ -272,6 +273,18 @@
+     _group_class: type[ArgumentGroup]
+     _subcommands_action: ActionSubCommands | None = None
+ 
++    @property
++    def logger(self) -> logging.Logger:
++        """The logger property for the parser, propagated to subcommand parsers."""
++        return self._logger
++
++    @logger.setter
++    def logger(self, logger: bool | str | dict | logging.Logger):
++        LoggerProperty.logger.fset(self, logger)  # type: ignore[attr-defined]
++        if self._subcommands_action:
++            for subparser in self._subcommands_action._name_parser_map.values():
++                subparser.logger = self._logger
++
+     def __init__(
+         self,
+         *args,
+@@ -1201,7 +1214,18 @@
+         error = argument_error(message)
+         if source is not None:
+             error.value_source_reported = True  # type: ignore[attr-defined]  # so that it is not added again
+-        self._logger.error(message)
++        already_logged = False
++        chained = ex
++        seen = set()
++        while chained is not None and id(chained) not in seen:
++            seen.add(id(chained))
++            if getattr(chained, "error_logged", False):
++                already_logged = True
++                break
++            chained = chained.__cause__ or chained.__context__
++        if not already_logged:
++            self._logger.error(message)
++        error.error_logged = True  # type: ignore[attr-defined]
+         if not self.exit_on_error:
+             raise error from ex
+         elif debug_mode_active():

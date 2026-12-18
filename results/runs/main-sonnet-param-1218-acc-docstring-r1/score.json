@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-param-1218-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 67.5,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 5,
+  "run_tests": 2,
+  "write_file": 1
+ },
+ "cost_usd": 0.057406,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 11553,
+  "cache_read_tokens": 51419,
+  "output_tokens": 2335
+ },
+ "final_text": "I fixed this in `ParameterizedMetaclass.__setattr__` in `param/parameterized.py`. I haven't run your repro, because the tools wouldn't let me create a script outside the repo. The existing suite passes (2071 passed, 51 skipped, 2 xfailed).\n\n**Cause:** `B.p = {...}` copies the inherited parameter onto `B` and sets the new default on the copy. The cached parameter dicts on `B` and its subclasses (`C` here) still pointed at the old parameter object from `A`. So instances kept the old default.\n\n**Fix:** when the assignment creates that new per-class copy, the code now clears the cached parameters on that class and on all of its subclasses. It also resets the derived lists (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`). They are rebuilt on the next lookup. `A` and `D` keep their own parameter objects. I expect `D().p` to stay `{'own': 1}` and `A().p` to stay `{}`.\n\nI didn't add a regression test, since I wasn't to edit test files. You may want one based on your snippet.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 20,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

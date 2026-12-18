@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonargparse-1052-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 14,
+ "seconds": 60.8,
+ "error": "",
+ "tool_calls": 32,
+ "tools_used": {
+  "edit_file": 17,
+  "grep": 5,
+  "read_file": 6,
+  "run_tests": 4
+ },
+ "cost_usd": 0.099874,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 14186,
+  "cache_read_tokens": 120693,
+  "output_tokens": 5228
+ },
+ "final_text": "`Unset` is now rejected as a type or a signature default. I haven't run a case with `Unset` in a type or default, and I didn't add tests.\n\nThe test runs stopped at the first failure, so the full suite was never run. Two failures, in `test_argcomplete.py` and `test_paths.py` (`test_path_fsspec_zipfile`), look environment-related, but I didn't check them against the unchanged code. Excluding argcomplete and completion tests, 1004 passed up to the `test_paths.py` failure, and nothing after that ran.\n\n- **Type check:** `is_supported_typehint` in `_typehints.py` now raises a `ValueError` when it meets `type(Unset)`. This covers `add_argument(type=Union[type(Unset), bool])`. The message starts with `jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.`\n- **Class parameters:** `_add_signature_parameter` in `_signatures.py` now fails for a parameter with `Unset` anywhere in its annotation. It also fails when the default is `Unset`, including a dataclass `default_factory` that returns it, which is resolved before the check. The error reads `Unable to add parameter \"a1\" from \"<src>\": <message>`, using the same `<src>` as other parameter errors.\n- **Shared message:** The wording is a new constant, `UNSET_UNSUPPORTED_MESSAGE`, in `_common.py`.\n- **Nested types:** The annotation check looks inside nested types such as `Union` and `list[...]`.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 29,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

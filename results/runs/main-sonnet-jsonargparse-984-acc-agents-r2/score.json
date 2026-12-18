@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-jsonargparse-984-acc-agents-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 10,
+ "seconds": 17.2,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 5,
+  "run_tests": 1
+ },
+ "cost_usd": 0.05513,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 12181,
+  "cache_read_tokens": 64139,
+  "output_tokens": 1822
+ },
+ "final_text": "`--print_config` no longer fails when a required subcommand is missing. I couldn't run your example, and I didn't add a test for the new behaviour. The existing `jsonargparse_tests/test_subcommands.py` suite passes (47 tests).\n\nThe change is in `_parse_common` in `jsonargparse/_core.py`. If `--print_config` was requested on this parser or any parent parser, it now parses with `fail_no_subcommand=False`. That is the same non-failing path already used for default config files.\n\n- **No subcommand given:** `--print_config` prints only the parent parser's config, so your example should print `p: null` and exit.\n- **Nested subcommand missing:** the output stops at the level that was given.\n\nI traced the dump code and found nothing that re-checks for a missing subcommand. `validate` already skips that check (it uses `fail_no_subcommand=False`).",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

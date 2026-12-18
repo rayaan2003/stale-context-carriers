@@ -1,0 +1,19 @@
+--- a/loguru/_file_sink.py
++++ b/loguru/_file_sink.py
+@@ -410,6 +410,16 @@
+                 "not a bool (True would rotate at 1 byte)"
+             )
+         if isinstance(rotation, (numbers.Real, decimal.Decimal)):
++            try:
++                is_valid = rotation >= 0
++            except (ArithmeticError, TypeError):
++                # Comparing a NaN Decimal with an ordering operator raises InvalidOperation.
++                is_valid = False
++            if not is_valid:
++                raise TypeError(
++                    "Invalid size while parsing rotation: '%s' (must be a non-negative number)"
++                    % (rotation,)
++                )
+             return partial(Rotation.rotation_size, size_limit=rotation)
+         if isinstance(rotation, datetime.time):
+             return Rotation.RotationTime(Rotation.forward_day, rotation)

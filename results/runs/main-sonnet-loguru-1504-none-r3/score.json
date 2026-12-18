@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-loguru-1504-none-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 4,
+ "seconds": 10.0,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1
+ },
+ "cost_usd": 0.010335,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 498,
+  "cache_read_tokens": 9793,
+  "output_tokens": 809
+ },
+ "final_text": "I changed `parse_duration` in `loguru/_string_parsers.py` so an out-of-range duration raises `ValueError(\"Duration out of range while parsing duration: '<duration>'\")`. I haven't run the tests or your two examples.\n\n`parse_duration` now catches the `OverflowError` from building the `timedelta`. The message uses the full stripped duration string, as in `'1e14s'`. `rotation` and `retention` both go through `parse_duration` (in `loguru/_file_sink.py`), so both get the new error. It's a `ValueError`, which I took to be what you meant by \"the way other unusable durations are\" reported. I didn't touch `_file_sink.py`.\n\n`1e309s` now gives this error too. `float(\"1e309\")` is `inf`, and that is what made the `timedelta` call overflow.\n\nI didn't add a test for this.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

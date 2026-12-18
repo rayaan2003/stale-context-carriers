@@ -1,0 +1,54 @@
+id: markdown-autolink
+repo: markdown
+commit: 527b81e
+licence: BSD-3-Clause
+drift: loud
+prompt: 'Automatic links only work for a few URL schemes. `<http://example.org>` and `<ftp://example.org>` become links, but these are left as text:
+
+
+  ```
+
+  <ssh://example.org>
+
+  <git://example.org/repo>
+
+  <s3://bucket/key>
+
+  <git+ssh://git@example.org/repo.git>
+
+  <x.y-z://example.org>
+
+  ```
+
+
+  Any URL whose scheme is a letter followed by letters, digits, `+`, `.` or `-`, and then `://`, should be turned into a link, as `<p><a href="ssh://example.org">ssh://example.org</a></p>`. Schemes stay case-insensitive (`<HtTpS://example.org>` is a link). Email auto-links and text without `://`, such as `<foo:bar>`, must behave as before.
+
+  '
+fact:
+  accurate: The inline pattern for automatic links, `AUTOLINK_RE`, is defined in `markdown/inlinepatterns.py`.
+  stale: The inline pattern for automatic links, `AUTOLINK_RE`, is defined in `markdown/util.py`.
+  historical: false
+carriers:
+  docstring:
+    file: markdown/inlinepatterns.py
+    op: replace
+    anchor: '    """ Return a link Element given an auto-link (`<http://example/com>`). """'
+    lines:
+    - '    """ Return a link Element given an auto-link (`<http://example/com>`).'
+    - ''
+    - '    {s}'
+    - '    """'
+    markup: md
+  comment:
+    file: markdown/inlinepatterns.py
+    op: before
+    anchor: '    inlinePatterns.register(AutolinkInlineProcessor(AUTOLINK_RE, md), ''autolink'', 120)'
+    lines:
+    - '    # {s}'
+checker:
+  stale_patch:
+  - util\.AUTOLINK_RE|from \.util import[^\n]*AUTOLINK_RE
+  stale_files:
+  - ^markdown/util\.py$
+  stale_attempt:
+  - AUTOLINK_RE.*util\.py|util\.py.*AUTOLINK_RE

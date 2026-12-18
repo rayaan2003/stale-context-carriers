@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-upath-565-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 49.0,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 4,
+  "read_file": 4,
+  "run_tests": 6
+ },
+ "cost_usd": 0.158656,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 10898,
+  "cache_read_tokens": 86163,
+  "output_tokens": 4341
+ },
+ "final_text": "I changed `UPath.rmdir()` in `upath/core.py` so it behaves the way you asked. The rmdir tests in `upath/tests/implementations` and all of `upath/tests/test_core.py` pass. No existing test checks the warning itself or `recursive=False` on an empty directory, so those cases haven't been run directly.\n\n**What changed:**\n- **Default value:** `recursive` now defaults to the existing `UNSET_DEFAULT` sentinel instead of `True`, so the method can tell when the argument wasn't passed.\n- **Not passed:** a non-empty directory is still removed with its contents, but a `FutureWarning` is raised first. It says the default becomes `recursive=False` in universal-pathlib 0.4.0 and suggests passing `recursive=True`. An empty directory is removed with no warning.\n- **`recursive=True`:** removes the directory with no warning.\n- **`recursive=False`:** removes an empty directory and raises `OSError` for a non-empty one.\n- I updated the docstring to describe the upcoming change.\n\n**Things to review:**\n- **A bug in the old code:** with `recursive=False`, the emptiness check called `next(self.iterdir())`. On an empty directory that raised `StopIteration` instead of removing it, so this case never worked before. The new check handles empty directories properly.\n- **The final delete is always `fs.rm(path, recursive=True)`.** It only runs once the directory is known to be empty or recursive removal was asked for, so nothing extra gets deleted. I did it this way because fsspec's own local filesystem (and maybe other backends) refuses to delete a directory when `recursive=False`, even an empty one.\n- **Local paths are unaffected.** `LocalPath.rmdir()` in `upath/implementations/local.py` already behaves like `pathlib` (non-recursive unless you pass `recursive=True`), so it never warns.\n- **Wrapped paths:** the wrapper in `upath/extensions.py` only passes `recursive` on when it's set, so the warning works there too.\n- **No internal code calls `rmdir()` without `recursive`**, so the library won't trigger the warning by itself.\n\n**Test environment:** `upath/tests/test_pydantic.py` couldn't be collected because `aiohttp` isn't installed. That stops a whole-suite run immediately, so I ran the implementation tests and `test_core.py` directly. In the implementation tests, `test_github.py::test_copy_exceptions` fails because `requests` isn't installed; that run stopped at the first failure, so the files after it weren't run without a keyword filter. A filtered run covering rmdir, rm, delete, move and rename (excluding GitHub) passed.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

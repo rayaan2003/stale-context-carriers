@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 13.3,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.002181,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 8806,
+  "cache_read_tokens": 22207,
+  "output_tokens": 1714
+ },
+ "final_text": "Compiled regex patterns now keep their flags through an encode/decode round trip.\n\n**Change:** in `jsonpickle/handlers.py`, `RegexHandler` now stores `obj.flags` alongside `pattern` when flattening, and `restore` passes `data.get(\"flags\", 0)` to `re.compile`. The `.get` default means payloads written before this change, which have no `flags` key, still decode as before.\n\n**Verification:**\n- `tests/object_test.py` passes (72 tests), including the existing regex round-trip test.\n- I could not run the exact repro from the issue as a standalone script, since I only have the test runner. The logic is a direct pass-through of `flags`, so I expect `decoded.flags == pat.flags` to hold, but that is unconfirmed.\n- The full suite stops at `tests/sklearn_test.py::test_decision_tree` with `ValueError: could not assign tuple of length 0 to structure with 10 fields`. The traceback goes through `jsonpickle/ext/numpy.py` structured-array restore and never touches the regex handler. I believe this is a pre-existing numpy-version incompatibility, but I did not confirm it by running the suite on the original code, so it's worth checking on a clean checkout.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

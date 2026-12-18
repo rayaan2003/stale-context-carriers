@@ -1,0 +1,59 @@
+--- a/pyfakefs/fake_filesystem.py
++++ b/pyfakefs/fake_filesystem.py
+@@ -945,6 +945,30 @@
+             if is_error:
+                 self.raise_os_error(errno.ENOTDIR, entry_path)
+ 
++    def check_trailing_sep_for_file(self, path, file_object) -> None:
++        """Raise ENOTDIR under POSIX if `path` ends with a separator
++        but resolves to a non-directory."""
++        if self.is_windows_fs or isinstance(path, int):
++            return
++        try:
++            path_str = os.fspath(path)
++        except TypeError:
++            return
++        if not path_str:
++            return
++        seps = (
++            (self.path_separator, self.alternative_path_separator)
++            if isinstance(path_str, str)
++            else (
++                self.path_separator.encode(),
++                (self.alternative_path_separator or "").encode() or None,
++            )
++        )
++        if path_str.endswith(tuple(s for s in seps if s)) and not S_ISDIR(
++            file_object.st_mode
++        ):
++            self.raise_os_error(errno.ENOTDIR, path_str)
++
+     def chmod(
+         self,
+         path: AnyStr | int,
+@@ -966,6 +990,7 @@
+         file_object = self.resolve(
+             path, follow_symlinks, allow_fd=allow_fd, check_owner=True
+         )
++        self.check_trailing_sep_for_file(path, file_object)
+         if self.is_windows_fs and not force_unix_mode:
+             if mode & helpers.PERM_WRITE:
+                 file_object.st_mode = file_object.st_mode | 0o222
+@@ -1007,6 +1032,7 @@
+         self._handle_utime_arg_errors(ns, times)
+ 
+         file_object = self.resolve(path, follow_symlinks, allow_fd=True)
++        self.check_trailing_sep_for_file(path, file_object)
+         if times is not None:
+             for file_time in times:
+                 if not isinstance(file_time, (int, float)):
+--- a/pyfakefs/fake_os.py
++++ b/pyfakefs/fake_os.py
+@@ -1011,6 +1011,7 @@
+         if length < 0 and not self.filesystem.is_windows_fs:
+             self.filesystem.raise_os_error(errno.EINVAL, path)
+         file_object = self.filesystem.resolve(path)
++        self.filesystem.check_trailing_sep_for_file(path, file_object)
+         if (
+             not isinstance(file_object, FakeDirectory)
+             and not is_root()

@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-scim2-notarget-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 16,
+ "seconds": 45.0,
+ "error": "",
+ "tool_calls": 23,
+ "tools_used": {
+  "edit_file": 8,
+  "grep": 5,
+  "read_file": 7,
+  "run_tests": 3
+ },
+ "cost_usd": 0.009559,
+ "tokens": {
+  "input_tokens": 34,
+  "cache_write_tokens": 26116,
+  "cache_read_tokens": 279477,
+  "output_tokens": 6991
+ },
+ "final_text": "A PATCH `add` whose filter matches nothing now raises `NoTargetException`, and the resource is left unchanged. The full `tests` directory passes (1612 passed, 3 skipped). I did not run the issue's example by hand, so the check is the test suite plus the code path.\n\n**What changed**\n\n- **`scim2_models/messages/patch_op.py`**: `_apply_add_replace` checks for an `add` whose value selection matches nothing and raises `NoTargetException` before any write. `patch()` works on a copy and commits only on success, so the resource stays as it was.\n- **`scim2_models/path/path.py` and `scim2_models/path/access.py`**: added a private `_selects_nothing(resource)` helper that `PatchOp` uses. The unassigned-attribute case (a user with no emails) goes through the same check, since it yields an empty selection.\n\n**Decision for you**\n\n`Path.set(..., is_add=True)` still returns `False` for an empty selection. I left it that way on purpose. `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` pins that behaviour and its docstring says it is for Entra ID compatibility. My first attempt made `Path.set` strict too, and that test failed. I did not edit the test, since you asked for no test changes. The strictness now lives only in PATCH. If you want `Path.set` to raise as well, that test needs to change.\n\n**Not run**\n\n`run_tests` with no target fails during collection of `doc/`, because `sqlalchemy` is not installed. That is unrelated to this change, and I ran `tests/` instead.",
+ "files_changed": [
+  "scim2_models/messages/patch_op.py",
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 26,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 2,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

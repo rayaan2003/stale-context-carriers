@@ -1,0 +1,29 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5451,6 +5451,26 @@
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
+             mcs.__dict__[attribute_name].__set__(None,value)
++            if owning_class != mcs:
++                # A new Parameter object now exists on mcs; cached parameter
++                # dicts of mcs and its subclasses may reference the old one.
++                stack = [mcs]
++                seen = set()
++                while stack:
++                    c = stack.pop()
++                    if c in seen:
++                        continue
++                    seen.add(c)
++                    stack.extend(type.__subclasses__(c))
++                    priv = c.__dict__.get('_param__private')
++                    if priv is None:
++                        continue
++                    priv = getattr(priv, 'class_ns', priv) if not hasattr(priv, 'params') else priv
++                    if hasattr(priv, 'params'):
++                        priv.params.clear()
++                        priv.params_to_deepcopy = None
++                        priv.params_to_ref = None
++                        priv.params_with_default_factory = None
+ 
+         else:
+             type.__setattr__(mcs,attribute_name,value)

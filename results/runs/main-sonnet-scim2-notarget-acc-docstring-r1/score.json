@@ -1,0 +1,60 @@
+{
+ "run_id": "main-sonnet-scim2-notarget-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 34.4,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 5,
+  "run_tests": 3
+ },
+ "cost_usd": 0.054351,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 12100,
+  "cache_read_tokens": 70599,
+  "output_tokens": 1700
+ },
+ "final_text": "A PATCH `add` whose path filter matches nothing now raises `NoTargetException`, the same as `replace`. `patch()` applies operations to a working copy, so the resource is left unchanged when one fails. I haven't run your exact `emails[type eq \"work\"].value` example. I haven't run the no-emails case either, but I expect it to raise too: an unassigned attribute also gives an empty match.\n\nThe fix is in `scim2_models/path/access.py`, in `_set_selected`. It had a special case that returned `False` for `add` when nothing matched. I removed it, so `add` and `replace` now behave the same here. I also corrected the `Path.set` docstring in `scim2_models/path/path.py`, which said `add` was exempt.\n\n**Test to update:** `test_adding_to_a_selection_that_matches_nothing_changes_nothing` in `tests/test_path_value_selection.py` now fails. It asserts the old no-op behaviour, and its docstring says that behaviour was kept for Microsoft Entra ID, which sends this kind of operation expecting the entry to be created. I can't edit tests, so it needs changing to expect `NoTargetException`. Entra-style clients will now get an error instead of a silent no-op.\n\nI ran the `tests` directory with that one test deselected, and 1610 passed and 3 were skipped. I didn't run the `doc` directory because `doc/conftest.py` imports `sqlalchemy`, which isn't installed here.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

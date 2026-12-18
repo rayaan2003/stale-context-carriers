@@ -1,0 +1,66 @@
+{
+ "run_id": "main-haiku-jsonargparse-984-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-984",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 13,
+ "seconds": 51.7,
+ "error": "",
+ "tool_calls": 20,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "list_dir": 1,
+  "read_file": 7,
+  "run_tests": 7,
+  "write_file": 1
+ },
+ "cost_usd": 0.008372,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 27238,
+  "cache_read_tokens": 212175,
+  "output_tokens": 5686
+ },
+ "final_text": "I changed `_parse_common` in `jsonargparse/_core.py` so that a missing required subcommand no longer fails when `--print_config` was given.\n\n**The change:** before calling `handle_subcommands`, `_parse_common` checks `_ActionPrintConfig.is_print_config_requested(self)`. If it's set, it passes `fail_no_subcommand=False`. The existing print path then runs as it does for missing required arguments:\n- No subcommand given: only the parent's config is printed, with the required subcommand omitted.\n- Subcommand given but its own required nested subcommand missing: output stops at the level that was given. The flag is passed down recursively, so nested levels don't raise either.\n\n**Testing:** `test_subcommands.py`, `test_core.py`, `test_cli.py`, `test_actions.py` and the `subcommand or print_config` selection all pass. The full run stops on one failure in `test_argcomplete.py::test_script_value_completion_after_space`. It can't find its `argcomplete.out` file, which looks environmental, but I did not confirm that against a clean checkout.\n\n**Not verified directly:** I didn't run your exact example. My scratch script couldn't be written outside the repo, and I didn't want to leave a stray file in it. The fix is based on reading the code path, and the existing tests don't cover this exact scenario. Running the example from the issue would be a good first check.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 47,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 3,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

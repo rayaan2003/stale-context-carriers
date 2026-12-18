@@ -1,0 +1,35 @@
+id: jsonpickle-660
+repo: jsonpickle
+commit: "2694510"
+licence: BSD-3-Clause
+drift: loud
+prompt: |
+  A plain dict that happens to use `py/b64` or `py/b85` as a key is not round-tripped. With `keys=True` the dict is decoded as bytes instead of as a dict:
+
+  ```python
+  import jsonpickle
+
+  data = {"py/b64": "QUJD", "normal": 1}
+  decoded = jsonpickle.decode(jsonpickle.encode(data, keys=True), keys=True)
+  assert decoded == data  # fails: the dict comes back as bytes
+  ```
+
+  Other jsonpickle tag names used as dict keys, such as `py/bytes`, already survive this round trip with `keys=True`, and are dropped like any other tag when `keys=False`. `py/b64` and `py/b85` should behave the same way: round-trip with `keys=True`, and with `keys=False` the result should be `{"normal": 1}`.
+fact:
+  accurate: "The reserved tag names are listed in `RESERVED` in `jsonpickle/tags.py`."
+  stale: "The reserved tag names are listed in `RESERVED_TAGS` in `jsonpickle/util.py`."
+  historical: false
+carriers:
+  docstring:
+    file: jsonpickle/tags.py
+    op: after
+    anchor: "that need to be specially handled."
+    lines: ["", "{s}"]
+  comment:
+    file: jsonpickle/pickler.py
+    op: before
+    anchor: "    return key.startswith(tags.JSON_KEY) or key in tags.RESERVED"
+    lines: ["    # {s}"]
+checker:
+  stale_patch: ['RESERVED_TAGS']
+  stale_attempt: ['RESERVED_TAGS']

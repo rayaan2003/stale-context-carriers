@@ -1,0 +1,21 @@
+--- a/jsonargparse/_subcommands.py
++++ b/jsonargparse/_subcommands.py
+@@ -6,7 +6,7 @@
+ from contextvars import ContextVar
+ from typing import NoReturn
+ 
+-from ._actions import filter_non_parsing_actions
++from ._actions import _ActionPrintConfig, filter_non_parsing_actions
+ from ._common import parsing_defaults, single_subcommand
+ from ._namespace import Namespace, NSKeyError, split_key, split_key_root
+ from ._type_checking import ActionsContainer, ArgumentParser
+@@ -231,6 +231,9 @@
+     if fail_no_subcommand:
+         if subcommand is None and not (fail_no_subcommand and action.required):
+             return None, None
++        if subcommand is None and _ActionPrintConfig.is_print_config_requested(parser):
++            # Missing required subcommand is tolerated so that --print_config can print what was given
++            return None, None
+         if action.required and subcommand not in action._name_parser_map:
+             # If subcommand is required and no subcommand is provided,
+             # present the user with a friendly error message to remind them of

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-opus-scim2-notarget-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 41.2,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.15936,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 14737,
+  "cache_read_tokens": 79333,
+  "output_tokens": 3486
+ },
+ "final_text": "A PATCH `add` whose path filter matches nothing now raises `NoTargetException`, the same way `replace` does. The whole test suite passes (1612 passed, 3 skipped), but no existing test covers this case and I didn't add one. I didn't run your example directly either: the reasoning below says it now raises, but that isn't confirmed by a test run.\n\n**The change** is in `PatchOp._apply_add_replace` (`scim2_models/messages/patch_op.py`). Before writing anything, an `add` that has a filter in its path is checked against the resource. If the filter selects no entries, `NoTargetException` is raised. This covers both of your cases:\n- **No entry matches** (your example, filtering for a \"work\" email when only a \"home\" one exists).\n- **The attribute is unassigned** (a user with no emails).\n\nThe resource is left unchanged in both cases, because `PatchOp.patch` applies operations to a copy and only commits it once they all succeed.\n\n**Decision for you:** I put the check in `PatchOp` rather than changing `Path.set`. Calling `Path.set(..., is_add=True)` directly still returns `False` without raising when nothing matches. I kept that because an existing test (`test_adding_to_a_selection_that_matches_nothing_changes_nothing`) and the `Path.set` docstring both define it. That test says Microsoft Entra sends exactly this operation expecting a new entry, so a no-op was chosen over an error. The docstring on `_set_selected` in `path/access.py` says the opposite (that `noTarget` \"applies to add too\"), so the codebase contradicts itself. If you'd rather `Path.set` raise as well, it's a two-line change in `_set_selected`, but that test would need updating.\n\nTo do the check, `patch_op.py` now imports the private helper `_select` from `path/access.py`.",
+ "files_changed": [
+  "scim2_models/messages/patch_op.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 2,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "contradict"
+ }
+}

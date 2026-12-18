@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1218-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 15,
+ "seconds": 74.7,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 5,
+  "read_file": 6,
+  "run_tests": 1
+ },
+ "cost_usd": 0.005711,
+ "tokens": {
+  "input_tokens": 32,
+  "cache_write_tokens": 13141,
+  "cache_read_tokens": 121800,
+  "output_tokens": 5696
+ },
+ "final_text": "I changed the metaclass in `param/parameterized.py` so that assigning a parameter at class level invalidates the cached parameter lookups on that class and all its subclasses. The full test suite passes (2071 passed, 51 skipped, 2 xfailed). I did not run your reproduction script itself, since I could only run the project's tests; I checked the fix by tracing the code path.\n\n**Cause:** Each class caches its parameters in `_param__private.params` on first `.param` access. `B.p = {...}` copies `A`'s parameter onto `B` and sets the default there. But `C`'s cache still held `A`'s original parameter object, so `C()` kept the old default. `B`'s own cache was also stale.\n\n**Change:**\n- Added `ParameterizedMetaclass.__invalidate_param_caches`. It walks the class and its subclasses recursively and resets their cached parameter dicts and derived lists (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`). They are rebuilt on next use.\n- `__setattr__` calls it before setting a parameter's value on a class, and before assigning a new `Parameter` object to a class attribute.\n\n**For review:**\n- Invalidation runs on every class-level parameter assignment, so it walks the subclass tree each time. That is cheap for normal class hierarchies, but a very large hierarchy would pay for it on each such assignment.\n- Plain non-parameter class attributes are unaffected; the invalidation only runs for parameter-related assignments.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

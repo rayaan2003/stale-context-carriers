@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1220-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 14.9,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.016332,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 2555,
+  "cache_read_tokens": 13561,
+  "output_tokens": 856
+ },
+ "final_text": "I changed `rx.where` in `param/reactive.py` so it returns an `rx` object. It now ends with `.rx()` on the bound function, the same way `when` does. That should make `'Mode: ' + condition.rx.where('on', 'off') + '!'` and `.rx.value` work.\n\nI did not run your two snippets directly, and I did not add a test for the \"change to `y` must not notify\" case. The 7 existing tests matching \"where\" pass.\n\nI left the notification logic alone. The existing code already notifies only when the selected branch changes, so a change to `y` while the condition is true should not trigger watchers.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

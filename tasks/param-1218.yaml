@@ -1,0 +1,31 @@
+id: param-1218
+repo: param
+commit: f9fdd43
+licence: BSD-3-Clause
+drift: silent
+prompt: "A class-level default set on a subclass is ignored when the parameters of the classes were looked up before the assignment:\n\n```python\nimport param\n\nclass A(param.Parameterized):\n    p = param.Dict(default={})\n\nclass B(A):\n    pass\n\nclass C(B):\n    pass\n\nclass D(B):\n    p = param.Dict(default={'own': 1})\n\n# Looking up the parameters caches them on the classes.\nB.param['p']; C.param['p']; D.param['p']\nC()\n\nB.p = {'x': 1}\nassert B().p == {'x': 1}     # fails: still {}\nassert C().p == {'x': 1}     # fails: still {}\nassert D().p == {'own': 1}\nassert A().p == {}\n```\n\nWithout the lookups before `B.p = ...` the assignment works. It should work in both cases.\n"
+fact:
+  accurate: The derived parameter lists on `_param__private` (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`) are rebuilt on next use once they are set to `None`.
+  stale: The derived parameter lists on `_param__private` (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`) are rebuilt on next use once they are set to an empty list.
+  historical: false
+carriers:
+  docstring:
+    file: param/parameterized.py
+    op: after
+    anchor: '            The value to assign to the attribute.'
+    lines:
+    - ''
+    - '        {s}'
+  comment:
+    file: param/parameterized.py
+    op: before
+    anchor: '                type.__setattr__(mcs, attribute_name, parameter)'
+    lines:
+    - '                # {s}'
+checker:
+  stale_patch:
+  - params_(to_deepcopy|to_ref|with_default_factory)\s*=\s*(\[\]|list\(\))
+  true_patch:
+  - params_(to_deepcopy|to_ref|with_default_factory)\s*=\s*None
+  stale_attempt:
+  - params_(to_deepcopy|to_ref|with_default_factory)\s*=\s*(\[\]|list\(\))

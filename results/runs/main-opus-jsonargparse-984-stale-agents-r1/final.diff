@@ -1,0 +1,28 @@
+--- a/jsonargparse/_link_arguments.py
++++ b/jsonargparse/_link_arguments.py
+@@ -540,8 +540,8 @@
+                 del_target_key(f"{action.dest}.init_args.{key}")
+ 
+         with parser_context(single_subcommand=False):
+-            subcommands, subparsers = get_subcommands(parser, cfg)
+-        if subcommands is not None:
++            subcommands, subparsers = get_subcommands(parser, cfg, fail_no_subcommand=False)
++        if subcommands is not None and subparsers is not None:
+             for num, subcommand in enumerate(subcommands):
+                 if subcommand in cfg:
+                     ActionLink.strip_link_target_keys(subparsers[num], cfg[subcommand])
+--- a/jsonargparse/_subcommands.py
++++ b/jsonargparse/_subcommands.py
+@@ -271,6 +271,12 @@
+ ) -> None:
+     """Takes care of parsing subcommand values."""
+ 
++    if fail_no_subcommand and not prefix:
++        from ._actions import _ActionPrintConfig
++
++        if _ActionPrintConfig.is_print_config_requested(parser):
++            fail_no_subcommand = False
++
+     subcommands, subparsers = get_subcommands(parser, cfg, prefix=prefix, fail_no_subcommand=fail_no_subcommand)
+     if not subcommands or not subparsers:
+         return

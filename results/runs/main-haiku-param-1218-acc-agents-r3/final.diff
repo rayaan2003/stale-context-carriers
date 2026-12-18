@@ -1,0 +1,36 @@
+--- a/param/parameterized.py
++++ b/param/parameterized.py
+@@ -5449,12 +5449,33 @@
+                 parameter.owner = t.cast("t.Any", mcs)
+                 type.__setattr__(mcs, attribute_name, parameter)
+             mcs.__dict__[attribute_name].__set__(None,value)
++            mcs._invalidate_param_caches()
+ 
+         else:
+             type.__setattr__(mcs,attribute_name,value)
+ 
+             if isinstance(value,Parameter):
+                 mcs.__param_inheritance(attribute_name,value)
++                mcs._invalidate_param_caches()
++
++    def _invalidate_param_caches(mcs):
++        """
++        Drop cached parameter lookups on this class and all its subclasses.
++
++        Subclasses cache their parameters (see ``param.objects``), so a
++        change to a parameter on a superclass must be visible to them too.
++        """
++        stack = [mcs]
++        while stack:
++            cls = stack.pop()
++            ns = cls.__dict__.get('_param__private')
++            if ns is not None and hasattr(ns, 'class_ns'):
++                private = ns.class_ns
++                private.params.clear()
++                private.params_to_deepcopy = None
++                private.params_to_ref = None
++                private.params_with_default_factory = None
++            stack.extend(type.__subclasses__(cls))
+ 
+     def __param_inheritance(mcs, param_name: str, param: Parameter):
+         """

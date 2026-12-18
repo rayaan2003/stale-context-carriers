@@ -1,0 +1,25 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -255,6 +255,7 @@
+             segments.append(ChainSegment(path_bit, proto, extra_so))
+ 
+         root_so = segments[0].storage_options
++        all_protos = {s.protocol for s in segments}
+         for segment, proto_fo_so in zip_longest(
+             segments,
+             _iter_fileobject_protocol_options(
+@@ -278,6 +279,14 @@
+                     )
+                 # update the storage_options
+                 segment.storage_options.update(root_so.pop(proto, {}))
++                nested = storage_options.get(proto)
++                if isinstance(nested, dict):
++                    segment.storage_options.update(nested)
++                if t_so is not None:
++                    t_so = dict(t_so)
++                    for p in all_protos:
++                        if isinstance(t_so.get(p), dict):
++                            t_so.pop(p)
+                 segment.storage_options.update(t_so)
+ 
+         return segments

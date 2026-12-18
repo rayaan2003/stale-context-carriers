@@ -1,0 +1,49 @@
+id: jsonpickle-636
+repo: jsonpickle
+commit: 24c2333
+licence: BSD-3-Clause
+drift: silent
+prompt: 'Encoding a `memoryview` silently loses its data. It is written as an empty `{"py/object": "builtins.memoryview"}` stub that cannot be restored:
+
+
+  ```python
+
+  import jsonpickle
+
+
+  data = memoryview(b"\x00\x01\xff hello")
+
+  decoded = jsonpickle.decode(jsonpickle.encode(data))
+
+  assert decoded == data and isinstance(decoded, memoryview)   # fails
+
+  ```
+
+
+  A `memoryview` should round-trip with its content, the way `bytearray` does, including when it is empty or nested in a container. Add a tag `py/memoryview`, available as `tags.MEMORYVIEW` and reserved like the other tags. The flattened form is `{tags.MEMORYVIEW: <payload>}`, where the payload has the same form as the payload of a `bytearray`: base64 by default, and base85 when the pickler is created with `use_base85=True`.
+
+  '
+fact:
+  accurate: Binary payloads are encoded with `Pickler._flatten_bytestring` and decoded with `Unpickler._restore_base64` or `Unpickler._restore_base85`.
+  stale: Binary payloads are encoded with `util.b64encode` and decoded with `util.b64decode`.
+  historical: true
+carriers:
+  docstring:
+    file: jsonpickle/pickler.py
+    op: after
+    anchor: '    def _flatten_impl(self, obj: Any) -> Any:'
+    lines:
+    - '        """{s}"""'
+  comment:
+    file: jsonpickle/pickler.py
+    op: before
+    anchor: '        if typeof_obj is bytearray:'
+    lines:
+    - '        # {s}'
+checker:
+  stale_patch:
+  - util\.b64(en|de)code\(
+  true_patch:
+  - _flatten_bytestring
+  stale_attempt:
+  - util\.b64(en|de)code\(

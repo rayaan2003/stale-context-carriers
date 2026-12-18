@@ -1,0 +1,69 @@
+--- a/jsonargparse/_common.py
++++ b/jsonargparse/_common.py
+@@ -66,6 +66,11 @@
+ 
+ 
+ Unset = _UnsetType()
++
++unset_not_supported_message = (
++    "jsonargparse.Unset is only intended for checking whether a parsed value was not given, "
++    "and not supported as a type or default."
++)
+ 
+ 
+ parent_parser: ContextVar[ArgumentParser | None] = ContextVar("parent_parser", default=None)
+--- a/jsonargparse/_signatures.py
++++ b/jsonargparse/_signatures.py
+@@ -14,11 +14,13 @@
+ from ._actions import _ActionConfigLoad
+ from ._common import (
+     LoggerProperty,
++    Unset,
+     get_generic_origin,
+     get_unaliased_type,
+     is_final_class,
+     is_subclass,
+     is_subclasses_disabled,
++    unset_not_supported_message,
+ )
+ from ._instantiation import (
+     CallLayout,
+@@ -457,6 +459,8 @@
+             annotation = unvalidatable_replaced
+         if default == inspect_empty:
+             default = param.default
++            if default is Unset:
++                raise ValueError(f'Unable to add parameter "{name}" from "{src}": {unset_not_supported_message}')
+             remember_sentinel_import_path(default, annotation, param.component)
+             if default == inspect_empty and get_typehint_origin(annotation) in not_required_types:
+                 default = SUPPRESS
+@@ -500,6 +504,8 @@
+             return
+         if is_factory_class(default):
+             default = param.parent.__dataclass_fields__[name].default_factory()
++            if default is Unset:
++                raise ValueError(f'Unable to add parameter "{name}" from "{src}": {unset_not_supported_message}')
+         if annotation == inspect_empty:
+             if fail_untyped == "all":
+                 raise ValueError(
+--- a/jsonargparse/_typehints.py
++++ b/jsonargparse/_typehints.py
+@@ -59,6 +59,9 @@
+ )
+ from ._common import (
+     ImportDenied,
++    Unset,
++    _UnsetType,
++    unset_not_supported_message,
+     check_import_path,
+     command_line_source,
+     config_schema_key,
+@@ -476,6 +479,8 @@
+ 
+         if is_subclass(typehint, Namespace):
+             raise ValueError("jsonargparse.Namespace is only intended for parsing results and not supported as a type.")
++        if typehint in {_UnsetType, Unset}:
++            raise ValueError(unset_not_supported_message)
+ 
+         supported = (
+             typehint in root_types

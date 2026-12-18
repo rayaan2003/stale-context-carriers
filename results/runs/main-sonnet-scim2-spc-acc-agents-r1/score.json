@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-spc-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 28.1,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.028092,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 6936,
+  "cache_read_tokens": 16777,
+  "output_tokens": 905
+ },
+ "final_text": "`ListResponse` validation now picks up the service provider configuration from a `ScimProvider`. That covers both `scim_provider=provider` and a `with provider:` block. A cursor-only provider no longer requires `totalResults` on the last page.\n\nThe fix is in `scim2_models/messages/list_response.py`. `_check_results_number` was reading `info.context.get(\"scim_spc\")` directly. It now calls `_spc(info)`, as `AGENTS.md` says to. A `scim_spc=` passed at the call still wins over the provider's config. I import `_spc` inside the function, not at the top of the module. I didn't check whether a top-level import would be circular.\n\n`tests/` passes (2090 passed, 3 skipped). I didn't run your three examples directly, and I added no test for the `scim_provider=` and `with provider:` cases. Running the whole repo fails at collection, because `doc/conftest.py` imports `sqlalchemy` and it isn't installed here, so I didn't run the doc tests.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

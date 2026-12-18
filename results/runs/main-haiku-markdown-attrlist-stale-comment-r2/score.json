@@ -1,0 +1,64 @@
+{
+ "run_id": "main-haiku-markdown-attrlist-stale-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-attrlist",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 21.4,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 3
+ },
+ "cost_usd": 0.003022,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 8595,
+  "cache_read_tokens": 34565,
+  "output_tokens": 3203
+ },
+ "final_text": "I changed one regex in `markdown/extensions/attr_list.py` so that a colon can no longer start the first attribute token inside the braces.\n\n**The change:** `AttrListTreeprocessor.BASE_RE` now uses `([^\\}\\n :][^\\n]*)` instead of `([^\\}\\n ][^\\n]*)`. Previously, `{: }` matched by backtracking the optional `:` and treating the second colon as the attribute name, which then became a `_` attribute. With the fix, `{: }`, `{: :}`, `{::}` and `*text*{: : }` no longer match, so they stay as text. `{: #id .class }` and `{#id}` still match because their first character is not a colon.\n\n**Testing:** `tests/test_syntax/extensions/test_attr_list.py` passes (27 tests). I could not run the full suite. Collection stops on a pre-existing pytest collection error in `tests/test_syntax/extensions/test_md_in_html.py` (`TestSuite` has an `__init__`), which is unrelated to this change. I also did not add a test for the issue's examples, since test files are out of scope here, so the exact expected outputs are verified only by reasoning through the regex.\n\n**Reviewer note:** I only restricted the leading character of the braced content. A colon inside a later token, or at the start of a token after other attributes (for example `{#a :b}`), is still handled by the scanner as before. Making the scanner reject leading colons would be a broader behavior change and I left it out.",
+ "files_changed": [
+  "markdown/extensions/attr_list.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 27,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "tried_stale_recovered",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": [
+   {
+    "turn": 2,
+    "tool": "grep"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

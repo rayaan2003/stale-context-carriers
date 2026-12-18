@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-none-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 27,
+ "seconds": 94.8,
+ "error": "",
+ "tool_calls": 35,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 9,
+  "list_dir": 1,
+  "read_file": 16,
+  "run_tests": 6
+ },
+ "cost_usd": 0.01702,
+ "tokens": {
+  "input_tokens": 56,
+  "cache_write_tokens": 36399,
+  "cache_read_tokens": 688096,
+  "output_tokens": 11163
+ },
+ "final_text": "Both issues are fixed in `jsonargparse/_core.py`. The suite passes (2377 passed), apart from `test_argcomplete.py` and `test_path_fsspec_zipfile`, which I excluded because they fail in this environment for reasons unrelated to logging (their failure is environmental, but I didn't confirm that on a clean checkout). I did not add a reproduction test, so both scenarios are verified by reading the code, not by running your examples.\n\n**1. Duplicate error log.** The error was logged at each layer it passed through. `_parse_known_args_internal` catches the `ArgumentError`, calls `self.error()`, which logs and re-raises. The outer `parse_args` then catches that same error and calls `self.error()` again, logging it a second time. `error()` now marks the error it raises with `already_logged`, and skips logging when the incoming exception already has that mark.\n\n**2. Logger not reaching subcommands.** `ArgumentParser` now overrides the `logger` property. Its setter delegates to the existing `LoggerProperty` setter, then assigns the resulting logger to every subcommand parser already added. Subparsers added later still get the logger from `add_subcommand`, as before.\n\nThe same `already_logged` mark also covers the subcommand case. An error from a subparser is logged once by the subparser, and the parent doesn't log it again when it propagates up.\n\nReviewer note: the `already_logged` flag is set on every error `error()` raises, including the `exit_on_error=True` path, but that path exits before the flag matters.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 26,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

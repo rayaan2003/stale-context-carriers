@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-param-1218-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 10,
+ "seconds": 66.1,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 5,
+  "run_tests": 2,
+  "write_file": 1
+ },
+ "cost_usd": 0.004335,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 10898,
+  "cache_read_tokens": 62339,
+  "output_tokens": 4695
+ },
+ "final_text": "I fixed it in `param/parameterized.py`. The full test suite passes (2071 passed, 51 skipped, 2 xfailed). I could not run your exact snippet: the tools refuse paths outside the repo, and I did not add test files. So the reproduction is verified by reasoning, not by running it.\n\n**Cause:** `params()` results are cached per class in `_param__private.params`. When you assign `B.p = {...}`, the metaclass `__setattr__` creates a copy of A's `Dict` parameter on B and sets its default. But the cached dicts on B and C still pointed at A's original parameter, so instances read the old default `{}`. Without the earlier lookups, nothing was cached yet, so the new copy was picked up.\n\n**Change:**\n- Added `ParameterizedMetaclass._invalidate_param_caches()`. It clears the `params` cache on the class and all of its subclasses, walking `__subclasses__()` recursively.\n- Called it in `ParameterizedMetaclass.__setattr__` when a parameter is copied down to a subclass to shadow an inherited one. It is also called when a `Parameter` object is assigned directly to a class.\n\n**For review:** Clearing the cache makes the next `params()` access recompute it, which costs a little time after class-level assignments. Assignments to plain values on an existing parameter (the `__set__` path on the class's own parameter) do not invalidate anything, because that path does not change which parameter object is shadowed.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 21,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "neither",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": false,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

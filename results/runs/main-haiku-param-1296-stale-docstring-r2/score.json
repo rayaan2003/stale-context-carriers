@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 52.1,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.003755,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 13315,
+  "cache_read_tokens": 54770,
+  "output_tokens": 3080
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept objects whose `==` comparison raises, such as NumPy arrays, DataFrames and `pandas.NA`. The full test suite passes (2479 passed, 57 skipped, 2 xfailed). I didn't run your reproducer as a standalone script, and I didn't add tests.\n\nThe change is in `param/parameters.py`:\n\n- **New helper `_in_objects(value, objects)`.** It first checks identity across all objects. Then it checks equality, treating any `TypeError` or `ValueError` from the comparison as a non-match and moving on. A raising comparison therefore can't hide a later match.\n- **`Selector._validate_value`** uses the helper, so with `check_on_set=True` an unknown value still raises the usual `does not accept` error.\n- **`Selector._ensure_value_is_in_objects`** uses the helper, so with `check_on_set=False` a value is appended only if it isn't already present, including when it is set twice.\n- **`ListSelector.compute_default`** uses the helper and appends only the missing objects. It still appends through `self.objects`, so the `objects` watcher event fires as before.\n\n`ObjectSelector` inherits from `Selector`, so it is covered too.\n\nThe helper only changes membership checks. `ListProxy` methods such as `remove`, `index` and `pop` still use plain `==` and can raise for these objects. I left them alone because they aren't part of the reported behaviour.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

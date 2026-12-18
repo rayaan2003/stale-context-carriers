@@ -1,0 +1,28 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -279,7 +279,25 @@
+                     )
+                 # update the storage_options
+                 segment.storage_options.update(root_so.pop(proto, {}))
++                t_so = dict(t_so)
++                nested = t_so.pop(proto, None)
++                if not isinstance(nested, dict):
++                    nested = {}
++                if proto_fo_so is not None and segment is not segments[0]:
++                    pass
++                elif segment is not segments[0]:
++                    top = storage_options.get(proto)
++                    if isinstance(top, dict):
++                        nested = top
++                segment.storage_options.update(nested)
+                 segment.storage_options.update(t_so)
++
++        # drop nested per-protocol option dicts from the root segment
++        root = segments[0].storage_options
++        for seg in segments[1:]:
++            if seg.protocol and isinstance(root.get(seg.protocol), dict):
++                if seg.protocol in storage_options:
++                    root.pop(seg.protocol)
+ 
+         return segments
+ 

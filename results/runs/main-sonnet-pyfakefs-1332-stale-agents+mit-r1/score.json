@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1332-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 9.0,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.019298,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 3648,
+  "cache_read_tokens": 6480,
+  "output_tokens": 951
+ },
+ "final_text": "`os.ftruncate` should now work on a valid file descriptor. I ran only the truncate tests in `pyfakefs/tests/fake_os_test.py`: 7 passed and 7 were skipped. I didn't check why those 7 were skipped, and I didn't add a test that truncates through a real open descriptor.\n\n`FakeOsModule.ftruncate` in `pyfakefs/fake_os.py` looked up the open file and then checked whether the result was a `FakeFileWrapper`. That check always failed, because `get_open_file(fd).get_object()` returns the underlying `FakeFile`. Every call therefore raised `EBADF`. I changed the check to `isinstance(file_object, FakeFile)`, so the size is set the same way `os.truncate` sets it.\n\nA descriptor that isn't open still raises `EBADF`, since `get_open_file` rejects it before the check.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

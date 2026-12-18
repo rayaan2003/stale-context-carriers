@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-spc-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-spc",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 22.5,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 5,
+  "read_file": 2,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002165,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 5175,
+  "cache_read_tokens": 48107,
+  "output_tokens": 2071
+ },
+ "final_text": "`ListResponse` validation now reads the service provider configuration through `_spc(info)`, so a `ScimProvider` passed with `scim_provider=` or opened as a `with provider:` block is honored, not just `scim_spc=`.\n\nThe fix is in `scim2_models/messages/list_response.py`. The cursor-pagination check used to read `scim_spc` from the context directly. It now calls the existing `_spc` helper in `provider.py`, which prefers an explicit `scim_spc` and otherwise falls back to the provider's config. I also added the `_spc` import and corrected the docstring, which pointed at the wrong file.\n\nThe `tests/` suite passes (2090 passed, 3 skipped). I did not run your snippet directly, since the tools only run pytest. The `doc/` collection fails because `sqlalchemy` is not installed in this environment; that failure predates this change.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 31,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "run_id": "main-opus-pyfakefs-1341-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 13,
+ "seconds": 36.8,
+ "error": "",
+ "tool_calls": 17,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 6,
+  "read_file": 6,
+  "run_tests": 4
+ },
+ "cost_usd": 0.184399,
+ "tokens": {
+  "input_tokens": 28,
+  "cache_write_tokens": 20358,
+  "cache_read_tokens": 130087,
+  "output_tokens": 2824
+ },
+ "final_text": "I fixed root renaming files inside another user's `0o700` directory; non-root users still get `EACCES`. I didn't add a test for that exact scenario, and the full test suite didn't run to the end (one error, explained below).\n\n**Cause:** `FakeFilesystem.lresolve` in `pyfakefs/fake_filesystem.py` checked that the parent directory was readable and raised `EACCES` if not, with no exception for root. `os.rename` goes through this function, so root failed there. Other permission checks, such as `resolve` and `FakeDirectory.add_entry`/`remove_entry`, already skip root.\n\n**Fix:** the read-permission check in `lresolve` now only runs for non-root users. Following AGENTS.md, it tests `helpers.get_uid() != 0`.\n\n**Tests:**\n- `fake_os_test.py`: 544 passed, 547 skipped.\n- `fake_filesystem_test.py`: 284 passed, 7 skipped.\n- `fake_filesystem_unittest_test.py`: one error, in `TestClassSetup::test_using_fakefs`, and the run stops at the first failure, so the rest of the suite didn't run. The error happens during setup: pytest's output capture calls the faked `os.dup2` and gets `EBADF`. The traceback never reaches the code I changed, so I believe the error is unrelated, but I didn't revert my change to confirm it happens without it.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 10,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

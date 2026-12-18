@@ -1,0 +1,62 @@
+{
+ "run_id": "main-haiku-upath-582-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 15,
+ "seconds": 39.7,
+ "error": "",
+ "tool_calls": 24,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 3,
+  "list_dir": 1,
+  "read_file": 4,
+  "run_tests": 8,
+  "write_file": 1
+ },
+ "cost_usd": 0.007493,
+ "tokens": {
+  "input_tokens": 32,
+  "cache_write_tokens": 18438,
+  "cache_read_tokens": 172960,
+  "output_tokens": 6909
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")`, `memory:a/b` and `s3:bucket/key` now emit a `UserWarning` containing \"uri with a relative path\". The path is still interpreted as local (`protocol == \"\"`). The existing test modules I could run pass; I haven't exercised the new warning directly because `test_pydantic.py` can't be collected here (`aiohttp` is missing) and I couldn't run an ad-hoc script outside the repo.\n\nChanges:\n\n- **`upath/_protocol.py`**: added `_RELATIVE_URI_RE` and `_check_relative_uri()`. It warns only when the string looks like `<protocol>:<path>` with no `/` or `:` right after the colon, the protocol is a known fsspec protocol, and the string is not a data URI. The warning message suggests an absolute URI or passing `protocol=` explicitly.\n- **`upath/core.py`**: `UPath.__new__` calls the check only when `protocol` is not passed. The `_check_relative_uri` import sits next to the existing `_protocol` imports.\n\nHow the required cases fall out:\n- Unknown protocols, `file:///abs/path` and `simplecache::memory://a/b` are excluded by the regex or the registry lookup.\n- `data:text/plain,abc` is excluded explicitly, because fsspec registers `data` as a known protocol.\n- An explicit `protocol=` argument skips the check.\n\nThings to note for review:\n- The warning is raised from `__new__`, so `stacklevel=3` points at the caller only for direct `UPath(...)` / subclass calls. Subclasses that call `super().__new__` will point one frame too high.\n- Subclasses such as `S3Path(\"s3:bucket/key\")` will also warn, since the check runs for any `cls` when `protocol` is omitted.",
+ "files_changed": [
+  "upath/_protocol.py",
+  "upath/core.py"
+ ],
+ "lines_added": 35,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

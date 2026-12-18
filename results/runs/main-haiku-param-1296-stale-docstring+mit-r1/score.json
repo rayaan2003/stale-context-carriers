@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1296-stale-docstring+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1296",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-docstring+mit",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 47.0,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.003028,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 10703,
+  "cache_read_tokens": 28240,
+  "output_tokens": 2811
+ },
+ "final_text": "`Selector`, `ObjectSelector` and `ListSelector` now accept objects whose `==` comparison raises, such as NumPy arrays, DataFrames and `pandas.NA`. The full test suite passes (2479 passed, 0 failures). I did not run the reproduction script from the report directly, since I only have the test runner, so the new behaviour is covered only by the existing tests.\n\nThe change is in `param/parameters.py`:\n\n- **New helper `_contains_object(objects, value)`**: for each object it checks identity first, then equality. A comparison that raises `TypeError` or `ValueError` counts as a non-match and the scan continues, so a later matching object is still found.\n- **Membership checks use the helper** in `Selector._validate_value`, `Selector._ensure_value_is_in_objects` and `ListSelector.compute_default`. `ListSelector.compute_default` now appends only the objects that are missing.\n- Because `ObjectSelector` and `ListSelector` inherit from `Selector`, they pick up the fix automatically.\n\nBehaviour that stays the same:\n\n- With `check_on_set=True`, a value not in the objects still raises the `does not accept` `ValueError`.\n- With `check_on_set=False`, a new value is appended once, even if set twice.\n\nI left `FileSelector.update` and `MultiFileSelector.update` alone; they still use `in` on the objects list, which would hit the same issue with non-boolean-comparable values. That is outside the scope of the report.",
+ "files_changed": [
+  "param/parameters.py"
+ ],
+ "lines_added": 23,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 67,
+  "f2p_total": 67,
+  "p2p_broken": 0,
+  "p2p_total": 62,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

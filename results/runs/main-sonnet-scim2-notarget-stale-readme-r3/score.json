@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-scim2-notarget-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 8,
+ "seconds": 27.5,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 3
+ },
+ "cost_usd": 0.048155,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 11374,
+  "cache_read_tokens": 59235,
+  "output_tokens": 1376
+ },
+ "final_text": "A PATCH `add` whose path filter matches nothing now raises `NoTargetException`, the same as `replace`. It also raises when the attribute is unassigned, for example a user with no emails. Because `patch()` works on a copy and commits only if every operation succeeds, the resource stays unchanged on failure.\n\nThe change is in `scim2_models/path/access.py`. `_set_selected` used to return `False` for an `add` with no match. I removed that early return, so `add` and `replace` now share the same path. I didn't run your exact example. The unassigned-attribute case relies on the code treating it as an empty match, which I read in `_select` but didn't run.\n\n**One test now fails:** `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` asserts the old silent no-op. It now gets a `NoTargetException`. I can't edit tests here, so it needs updating to expect the exception. With that test deselected, the rest of `tests` passes: 1611 passed, 3 skipped. I didn't run the `doc` tests because `sqlalchemy` isn't installed.",
+ "files_changed": [
+  "scim2_models/path/access.py"
+ ],
+ "lines_added": 0,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "no_patch",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

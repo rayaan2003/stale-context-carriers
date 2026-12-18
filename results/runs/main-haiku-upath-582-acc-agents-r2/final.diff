@@ -1,0 +1,63 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import re
++import warnings
+ from collections import ChainMap
+ from pathlib import PurePath
+ from typing import TYPE_CHECKING
+@@ -26,6 +27,33 @@
+ 
+ # Matches data URIs
+ _DATA_URI_RE = re.compile(r"^data:[^,]*,")
++
++
++# Matches a protocol followed by a relative (rootless) path, e.g. "file:a/b".
++# The protocol must not be followed by "//" (absolute URI) or "::" (chained URL).
++_RELATIVE_URI_RE = re.compile(
++    r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![:/])(?P<path>.+)"
++)
++
++
++def _warn_relative_uri(pth: str) -> None:
++    """warn if a known fsspec protocol is used with a relative path"""
++    if not isinstance(pth, str):
++        return
++    m = _RELATIVE_URI_RE.match(pth)
++    if m is None:
++        return
++    protocol = m.group("protocol")
++    if protocol == "data" or protocol not in _fsspec_registry_map:
++        return
++    warnings.warn(
++        f"{pth!r} is interpreted as a local path: uri with a relative path is"
++        f" not supported for the {protocol!r} protocol. Use an absolute URI"
++        f" instead (e.g. '{protocol}:///path/to/file') or pass protocol="
++        f"{protocol!r} explicitly.",
++        UserWarning,
++        stacklevel=3,
++    )
+ 
+ 
+ def _match_protocol(pth: str) -> str:
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -38,6 +38,7 @@
+ from upath._flavour import upath_urijoin
+ from upath._info import UPathInfo
+ from upath._protocol import compatible_protocol
++from upath._protocol import _warn_relative_uri
+ from upath._protocol import get_upath_protocol
+ from upath._stat import UPathStatResult
+ from upath.registry import _get_implementation_protocols
+@@ -453,6 +454,8 @@
+             protocol = storage_options.pop("scheme")
+ 
+         # determine the protocol
++        if protocol is None and args:
++            _warn_relative_uri(args[0])
+         try:
+             pth_protocol = get_upath_protocol(
+                 args[0] if args else "",

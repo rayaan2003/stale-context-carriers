@@ -1,0 +1,40 @@
+--- a/param/reactive.py
++++ b/param/reactive.py
+@@ -1800,27 +1800,27 @@
+         >>> rx_result.rx.value
+         '5 or below'
+         """
++        condition = self._as_rx()
+         xrefs = resolve_ref(x)
+         yrefs = resolve_ref(y)
+-        if isinstance(self._reactive, rx):
+-            params = self._reactive._params
+-        else:
+-            params = resolve_ref(self._reactive)
+-        trigger = Trigger(parameters=params + xrefs + yrefs)
++        trigger = Trigger(parameters=condition._params + xrefs + yrefs)
++        # Only re-evaluate when the selected branch changes: changes to x
++        # matter only while the condition is True, changes to y only while
++        # it is False.
+         if xrefs:
+             def trigger_x(*args):
+-                if t.cast("bool", self.value):
++                if t.cast("bool", condition.rx.value):
+                     trigger.param.trigger('value')
+             bind(trigger_x, *xrefs, watch=True)
+         if yrefs:
+             def trigger_y(*args):
+-                if not t.cast("bool", self.value):
++                if not t.cast("bool", condition.rx.value):
+                     trigger.param.trigger('value')
+             bind(trigger_y, *yrefs, watch=True)
+ 
+-        def ternary(condition, _):
+-            return resolve_value(x) if condition else resolve_value(y)
+-        return t.cast('t.Any', bind(ternary, self._reactive, trigger.param.value))
++        def ternary(cond, _):
++            return resolve_value(x) if cond else resolve_value(y)
++        return t.cast('t.Any', bind(ternary, condition, trigger.param.value).rx())
+ 
+     def distinct(self, fn=None) -> 'rx':
+         """

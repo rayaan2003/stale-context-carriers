@@ -1,0 +1,22 @@
+--- a/scim2_models/messages/patch_op.py
++++ b/scim2_models/messages/patch_op.py
+@@ -634,6 +634,19 @@
+             value = _targeted_attributes(value)
+ 
+         path = operation.path if operation.path is not None else Path("")
++
++        # RFC7644 §3.12 (Table 9) answers noTarget for a filter that yields no
++        # match. A filter selects existing entries, so an add whose selection
++        # matches nothing, or whose attribute is unassigned, has no target.
++        if (
++            operation.op == PatchOperation.Op.add
++            and path._as_value_path() is not None
++            and path.get(resource) is None  # type: ignore[arg-type]
++        ):
++            raise NoTargetException(
++                detail=f"no value of '{path}' matches the path filter"
++            )
++
+         modified = path.set(
+             resource,  # type: ignore[arg-type]
+             value,

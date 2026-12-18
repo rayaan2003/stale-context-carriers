@@ -1,0 +1,63 @@
+{
+ "run_id": "main-sonnet-jsonpickle-607-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 9.1,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1
+ },
+ "cost_usd": 0.015911,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 2739,
+  "cache_read_tokens": 5441,
+  "output_tokens": 850
+ },
+ "final_text": "Compiled regex flags now survive a round trip. I haven't run the tests or your repro.\n\nThe change is in `RegexHandler` in `jsonpickle/handlers.py`. Encoding now stores `obj.flags` under the key `py/flags`, following the `py/` prefix rule in AGENTS.md. Decoding passes that value to `re.compile`.\n\nOutput encoded before this change has no `py/flags` key. It still decodes, with flags defaulting to 0, so it behaves as it did before.\n\nThe existing `pattern` key keeps its name. Renaming it to `py/pattern` would break old payloads.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 3,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

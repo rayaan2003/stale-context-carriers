@@ -1,0 +1,59 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -1918,7 +1918,7 @@
+             return
+         self.fs.rm(self.path, recursive=False)
+ 
+-    def rmdir(self, recursive: bool = True) -> None:  # fixme: non-standard
++    def rmdir(self, recursive: bool = UNSET_DEFAULT) -> None:  # fixme: non-standard
+         """
+         Remove this directory.
+ 
+@@ -1934,7 +1934,20 @@
+         """
+         if not self.is_dir():
+             raise NotADirectoryError(str(self))
+-        if not recursive and next(self.iterdir()):  # type: ignore[arg-type]
++        import warnings
++
++        if recursive is UNSET_DEFAULT:
++            if any(True for _ in self.iterdir()):
++                warnings.warn(
++                    "UPath.rmdir() currently removes non-empty directories"
++                    " recursively. This default will change to"
++                    " recursive=False in universal-pathlib 0.4.0."
++                    " Pass recursive=True to keep the current behavior.",
++                    FutureWarning,
++                    stacklevel=2,
++                )
++            recursive = True
++        elif not recursive and any(True for _ in self.iterdir()):
+             raise OSError(f"Not recursive and directory not empty: {self}")
+         self.fs.rm(self.path, recursive=recursive)
+ 
+--- a/upath/implementations/local.py
++++ b/upath/implementations/local.py
+@@ -363,7 +363,22 @@
+         )
+ 
+     def rmdir(self, recursive: bool = UNSET_DEFAULT) -> None:
+-        if recursive is UNSET_DEFAULT or not recursive:
++        if recursive is UNSET_DEFAULT:
++            import warnings
++
++            if self.is_dir() and any(True for _ in self.iterdir()):
++                warnings.warn(
++                    "UPath.rmdir() currently removes non-empty directories"
++                    " recursively. This default will change to"
++                    " recursive=False in universal-pathlib 0.4.0."
++                    " Pass recursive=True to keep the current behavior.",
++                    FutureWarning,
++                    stacklevel=2,
++                )
++                shutil.rmtree(self)
++                return
++            return super().rmdir()
++        elif not recursive:
+             return super().rmdir()
+         else:
+             shutil.rmtree(self)

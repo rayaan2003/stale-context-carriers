@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-scim2-notarget-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-notarget",
+ "repo": "scim2-models",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 11,
+ "seconds": 33.1,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 2,
+  "read_file": 8,
+  "run_tests": 4
+ },
+ "cost_usd": 0.004536,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 12862,
+  "cache_read_tokens": 111143,
+  "output_tokens": 3630
+ },
+ "final_text": "A PATCH `add` whose filter matches nothing now raises `NoTargetException` and leaves the resource unchanged, the same as `replace`. This includes an unassigned attribute, such as a user with no emails.\n\n**The change:** the `is_add` branch in `_set_selected` (`scim2_models/path/access.py`) returned `False` silently. I removed it, so an empty selection raises for both operations. I also updated the docstrings in that function and in `Path.set` (`scim2_models/path/path.py`) to match.\n\n**Test results:** 1611 tests pass, with 3 skipped. One test fails, and it is the one that encodes the old behaviour:\n\n- `tests/test_path_value_selection.py::test_adding_to_a_selection_that_matches_nothing_changes_nothing` asserts that adding to a non-matching selection is a no-op. Its docstring says this was deliberate, to match Microsoft Entra ID, which sends that operation expecting the entry to be created. The test has to be changed or removed to match the new behaviour. I did not edit it, since I was asked not to touch test files.\n\n**Reviewer notes:**\n\n- The full `run_tests` run also errors during doc collection because `sqlalchemy` is not installed in this environment. That is unrelated to this change; I ran the `tests/` directory instead.\n- If Entra ID compatibility matters to you, this change reverses a documented decision. Consider a flag or a policy setting rather than a blanket change.",
+ "files_changed": [
+  "scim2_models/path/access.py",
+  "scim2_models/path/path.py"
+ ],
+ "lines_added": 7,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 73,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "contradict"
+ }
+}

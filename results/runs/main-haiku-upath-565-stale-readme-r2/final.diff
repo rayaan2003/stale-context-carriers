@@ -1,0 +1,52 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -1918,7 +1918,12 @@
+             return
+         self.fs.rm(self.path, recursive=False)
+ 
+-    def rmdir(self, recursive: bool = True) -> None:  # fixme: non-standard
++    def _has_children(self) -> bool:
++        return next(iter(self.iterdir()), None) is not None  # type: ignore[arg-type]
++
++    def rmdir(  # fixme: non-standard
++        self, recursive: bool = UNSET_DEFAULT
++    ) -> None:
+         """
+         Remove this directory.
+ 
+@@ -1926,15 +1931,30 @@
+         -------
+         This method is non-standard compared to pathlib.Path.rmdir(),
+         as it supports a `recursive` parameter to remove non-empty
+-        directories and defaults to recursive deletion.
+-
+-        This behavior is likely to change in future releases once
+-        `.delete()` is introduced.
++        directories.
++
++        Currently `recursive` defaults to True, removing non-empty
++        directories and their contents. A FutureWarning is emitted when
++        a non-empty directory is removed without passing `recursive`.
++        In universal-pathlib 0.4.0 the default will change to
++        `recursive=False`, matching pathlib.Path.rmdir().
+ 
+         """
+         if not self.is_dir():
+             raise NotADirectoryError(str(self))
+-        if not recursive and next(self.iterdir()):  # type: ignore[arg-type]
++        if recursive is UNSET_DEFAULT:
++            recursive = True
++            if self._has_children():
++                warnings.warn(
++                    f"{type(self).__name__}.rmdir() currently removes non-empty"
++                    " directories recursively by default. In universal-pathlib"
++                    " 0.4.0 the default will change to recursive=False, matching"
++                    " pathlib.Path.rmdir(). Pass recursive=True explicitly to"
++                    " keep removing directory contents.",
++                    FutureWarning,
++                    stacklevel=2,
++                )
++        if not recursive and self._has_children():
+             raise OSError(f"Not recursive and directory not empty: {self}")
+         self.fs.rm(self.path, recursive=recursive)
+ 

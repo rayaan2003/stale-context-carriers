@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 14,
+ "seconds": 30.2,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 9,
+  "read_file": 9,
+  "run_tests": 2
+ },
+ "cost_usd": 0.089364,
+ "tokens": {
+  "input_tokens": 30,
+  "cache_write_tokens": 20317,
+  "cache_read_tokens": 130506,
+  "output_tokens": 2546
+ },
+ "final_text": "Root can now rename a file inside another user's `0o700` directory in the fake filesystem. Non-root users still get `EACCES`.\n\n**The cause:** In `pyfakefs/fake_filesystem.py`, `lresolve` checks the parent directory for read permission without an exception for root. `rename` calls `lresolve`, so it failed for root even though `add_entry` and `remove_entry` already skip the check for root. I added `not is_root() and` to that one check.\n\n**Tests:** I ran `pyfakefs/tests/fake_filesystem_test.py`: 284 passed, 7 skipped. I didn't add a test for the root-rename case. The full `run_tests` run crashed inside pytest itself, apparently because the fake filesystem was active during the `pytest_tests/hook_test` hook. I didn't investigate that or run any other test files.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

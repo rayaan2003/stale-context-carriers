@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-upath-582-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-582",
+ "repo": "universal_pathlib",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 4,
+ "seconds": 17.4,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.031378,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 5927,
+  "cache_read_tokens": 12810,
+  "output_tokens": 1526
+ },
+ "final_text": "`UPath(\"file:path/to/file.txt\")` now still resolves to a local path (`protocol == \"\"`). It also emits a `UserWarning` saying the path is a \"uri with a relative path\". The warning suggests an absolute URI (`file:///...`) or an explicit `protocol=`. The same applies to `memory:a/b` and `s3:bucket/key`.\n\nThe check is at the top of `UPath.__new__` in `upath/core.py`. It only runs when `protocol` isn't passed and the first argument is a string. It warns when the string looks like `name:` followed by something other than `/` or `:`, and `name` is a known fsspec or UPath protocol.\n\nThat leaves out the cases you listed:\n- **Unknown protocols:** `unknownprotocol:abc.txt` doesn't warn.\n- **`data:` URIs:** `data:text/plain,abc` doesn't warn.\n- **Absolute URIs:** `file:///abs/path` doesn't warn.\n- **Chained URLs:** `simplecache::memory://a/b` doesn't warn.\n- **Explicit `protocol`:** `UPath(\"file:path/to/file.txt\", protocol=\"\")` doesn't warn.\n\nI ran `upath/tests/test_core.py` and it passes. I didn't add tests for the new warning, since I was told not to touch test files, and I didn't run the rest of the suite. I also haven't run your example inputs directly.\n\nTwo caveats:\n- **Subclasses:** the warning also fires when you construct a subclass directly, for example `PosixUPath(\"file:rel\")`.\n- **Windows drive letters:** paths like `C:\\...` aren't affected, because the pattern needs at least two characters before the colon.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 23,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 411,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

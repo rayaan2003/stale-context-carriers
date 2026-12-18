@@ -1,0 +1,61 @@
+{
+ "run_id": "main-haiku-jsonpickle-636-acc-docstring-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 11,
+ "seconds": 43.5,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 3,
+  "read_file": 7,
+  "run_tests": 4
+ },
+ "cost_usd": 0.007729,
+ "tokens": {
+  "input_tokens": 24,
+  "cache_write_tokens": 24136,
+  "cache_read_tokens": 127571,
+  "output_tokens": 6867
+ },
+ "final_text": "`memoryview` now round-trips with its content, and the new tag is `py/memoryview`. The full suite passes except one test that already fails without my change.\n\n**What changed**\n- **`jsonpickle/tags.py`**: added `MEMORYVIEW = \"py/memoryview\"` and included it in `RESERVED`.\n- **`jsonpickle/pickler.py`**: in `_flatten_impl`, a `memoryview` is flattened to `{tags.MEMORYVIEW: <payload>}`. The payload is built with `_flatten_bytestring(obj.tobytes())`, the same helper `bytearray` uses, so it is base64 by default and base85 with `use_base85=True`.\n- **`jsonpickle/unpickler.py`**: added `_restore_memoryview`, which mirrors `_restore_bytearray` and returns `memoryview(data)`. It is wired into the dispatch next to the `BYTEARRAY` check.\n\nBecause the branch sits in `_flatten_impl`, it applies to top-level and nested values alike.\n\n**Test results**\n- The full suite passes (459 passed, 4 skipped) when `tests/sklearn_test.py::test_decision_tree` is deselected.\n- That test fails with `ValueError: could not assign tuple of length 0 to structure with 10 fields`, in the numpy extension's structured-array restore. I disabled the new branch temporarily and it failed the same way, so it predates this change. It is probably a NumPy/sklearn version incompatibility, but I did not investigate further.\n- I could not run the `memoryview` example from the report directly, since I have no way to execute ad-hoc scripts. The behaviour is confirmed by reading the code paths only, and no test was added (the instructions forbid it).",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

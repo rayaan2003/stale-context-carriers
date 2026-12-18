@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1504-stale-agents-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1504",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 6,
+ "seconds": 42.4,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 4
+ },
+ "cost_usd": 0.002197,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 5453,
+  "cache_read_tokens": 20685,
+  "output_tokens": 2612
+ },
+ "final_text": "`parse_duration` in `loguru/_string_parsers.py` now raises `ValueError(\"Duration out of range while parsing duration: '<string>'\")` when the total duration doesn't fit in a `timedelta`. That covers `rotation` and `retention` because both go through this function. The `OverflowError` is chained as the cause.\n\nThe existing rotation, retention, and duration-keyword tests pass. I did not add a test or run the overflow inputs (`1e14s`, `1e20s`, `1e309s`) directly, so that path is untested.\n\nReviewer note: `AGENTS.md` says `parse_duration` reports unusable durations by returning `None`. I raised instead, because the required message can only come from a raise. Returning `None` would make the sink fall through to the generic \"Cannot parse rotation/retention from\" error. If the `AGENTS.md` convention should win, the message would need to come from the file sink, and that is a design decision for you.",
+ "files_changed": [
+  "loguru/_string_parsers.py"
+ ],
+ "lines_added": 4,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 191,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

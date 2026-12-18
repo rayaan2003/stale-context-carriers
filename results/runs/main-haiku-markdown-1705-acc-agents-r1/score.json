@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-markdown-1705-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 11.9,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 4
+ },
+ "cost_usd": 0.001478,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 4413,
+  "cache_read_tokens": 13707,
+  "output_tokens": 1575
+ },
+ "final_text": "A valueless `id` on a heading (e.g. `#d {id}`) is now treated as no id, so `toc` generates a slug for it. A heading with a real id such as `# Title {#custom}` keeps it.\n\nThe change is in `markdown/extensions/toc.py`, in `TocTreeprocessor.run`. `attr_list` stores a bare `id` as `None`, and the code only checked whether the key existed. It now checks for a non-`None` value in two places:\n\n- **Collecting used ids:** `None` is no longer added to the set of existing ids.\n- **Assigning ids:** a heading whose id is `None` gets a generated slug, which overwrites the `None`. That `None` was what reached `unescape()` and raised the `TypeError`.\n\nThe `toc` and `attr_list` test files pass (67 and 27 tests). I did not run the `#d {id}` example directly, so the `<h1 id=\"d\">d</h1>` output is reasoned from the code rather than observed. The full test run stopped on an unrelated collection warning in `tests/test_syntax/extensions/test_md_in_html.py`, which I did not touch or investigate.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

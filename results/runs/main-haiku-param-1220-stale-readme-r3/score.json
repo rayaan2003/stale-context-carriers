@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-stale-readme-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 9,
+ "seconds": 60.6,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 5,
+  "run_tests": 3
+ },
+ "cost_usd": 0.003372,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 8953,
+  "cache_read_tokens": 49418,
+  "output_tokens": 3512
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so it supports operators and `.rx.value`. The full test suite passes (1895 passed, 48 skipped, 2 xfailed).\n\nThe change is in `param/reactive.py`, in `where`:\n\n- **Return type:** the final `bind(...)` result was returned without `.rx()`, so it was a plain value rather than an `rx`. It is now wrapped with `.rx()`.\n- **Condition access:** the gating helpers read `self.value`, which is not defined on the accessor. They now read the condition through an `rx` created once via `self._as_rx()`.\n- **Gating:** the selective-notification logic is unchanged. Changes to `y` only re-evaluate while the condition is False, and changes to `x` only while it is True.\n\nI did not run the issue's exact snippets directly. The existing `where` tests pass, but I did not add a test for the operator case (`'Mode: ' + condition.rx.where(...) + '!'`) or for the no-notification-on-`y` case, since you asked not to add tests.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 10,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 7,
+ "seconds": 48.5,
+ "error": "",
+ "tool_calls": 7,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.001717,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 4850,
+  "cache_read_tokens": 23497,
+  "output_tokens": 1746
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so it supports operators and `.rx.value`.\n\n**Change:** In `param/reactive.py`, `rx.where` returned the raw callable from `bind(...)`. I added `.rx()` to that return, the same wrapping `when` already uses.\n\n**Verification:** The full test suite passes (1895 passed, 48 skipped, 2 xfailed), and the 7 `where`-related tests pass. I did not run the issue's snippets directly, so the `'Mode: ' + ...` concatenation and the \"no notification when `y` changes while `condition` is true\" behaviour are not separately confirmed. The existing logic already gates on the selected branch: the `trigger_y` watcher only fires the trigger when the condition is false, and `trigger_x` only when it is true.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

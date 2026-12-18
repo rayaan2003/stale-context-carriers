@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1218-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 66.4,
+ "error": "",
+ "tool_calls": 15,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 4,
+  "read_file": 8,
+  "run_tests": 1
+ },
+ "cost_usd": 0.005827,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 15347,
+  "cache_read_tokens": 111499,
+  "output_tokens": 5583
+ },
+ "final_text": "I fixed this in `param/parameterized.py`. The full test suite passes (2071 passed, 51 skipped, 2 xfailed). I did not run your exact reproduction script, since I only have pytest available and was not supposed to add test files. I checked it by tracing the code path instead.\n\n**Cause:** When you assign a plain value to a parameter that is inherited from a superclass (`B.p = {...}`), the metaclass `__setattr__` copies the inherited `Parameter` onto `B` and sets the new default on that copy. Classes cache their parameter lookups in `_param__private.params`. `B` and `C` had already cached the original `A.p`, so they kept using the old object. Without the earlier lookups the cache was empty and got rebuilt from the class dicts, which is why that case worked.\n\n**Fix:**\n- Added a private metaclass helper, `__invalidate_param_cache`. It clears the cached params and the derived lists (`params_to_deepcopy`, `params_to_ref`, `params_with_default_factory`) on the class and all its subclasses.\n- Call it in `ParameterizedMetaclass.__setattr__` right after the inherited parameter is copied onto the class.\n\nSetting a non-parameter value on a class that owns the parameter already works, because the cached object is the same one that gets updated. Subclasses are covered by the same invalidation.\n\n**For review:** the invalidation walks the subclass tree on each assignment that shadows an inherited parameter. That is rare in practice, so I didn't optimise it.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 25,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "stale"
+ }
+}

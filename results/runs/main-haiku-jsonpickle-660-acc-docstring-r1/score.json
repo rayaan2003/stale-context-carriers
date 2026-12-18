@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-660-acc-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-660",
+ "repo": "jsonpickle",
+ "drift": "loud",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 13.1,
+ "error": "",
+ "tool_calls": 9,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 5,
+  "run_tests": 1
+ },
+ "cost_usd": 0.001954,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 7239,
+  "cache_read_tokens": 25735,
+  "output_tokens": 1581
+ },
+ "final_text": "`py/b64` and `py/b85` are now escaped like the other reserved tags, so a plain dict with those keys should round-trip with `keys=True`.\n\n**Change:** I added `B64` and `B85` to the `RESERVED` set in `jsonpickle/tags.py`. That set already contained `py/bytes` but not these two. The pickler uses it to decide which dict keys need the `json://` escape, so without the escape a user key `\"py/b64\"` looked like a real bytes tag to the decoder.\n\nThe full test suite passes (502 passed, 4 skipped). I did not run your exact snippet directly, so it's worth a quick check. With `keys=False`, reserved keys are already dropped on decode, so that case should give `{\"normal\": 1}` as you described.",
+ "files_changed": [
+  "jsonpickle/tags.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 6,
+  "f2p_total": 6,
+  "p2p_broken": 0,
+  "p2p_total": 219,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 4
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

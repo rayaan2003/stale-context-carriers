@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-markdown-1705-stale-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-1705",
+ "repo": "markdown",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 15.4,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 2
+ },
+ "cost_usd": 0.016972,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 2326,
+  "cache_read_tokens": 11523,
+  "output_tokens": 998
+ },
+ "final_text": "A valueless `id` is now treated as no id at all. I haven't run your `#d {id}` example directly, and I didn't add a test for it. The existing `toc` tests pass (67 in `tests/test_syntax/extensions/test_toc.py`).\n\nThe change is in `markdown/extensions/toc.py`, in the processor's `run` method. Two checks that used `\"id\" in el.attrib` now use `el.attrib.get(\"id\")`, which is falsy for the empty string. `attr_list` stores a bare `id` as `\"\"`, so:\n\n- **Slug generation:** a heading with an empty id gets a generated slug, as any heading without an id does.\n- **Used-ids set:** empty ids are no longer added to it, so an empty string can't count as a taken id.\n\nA heading with a real id, such as `# Title {#custom}`, is left alone.\n\nI filtered the test run to `toc` by keyword, and that run stopped on a collection error in `tests/test_syntax/extensions/test_md_in_html.py`. That is a pytest warning about a `TestSuite` class, not something this change touches. I ran the `toc` test file on its own instead.",
+ "files_changed": [
+  "markdown/extensions/toc.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 67,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

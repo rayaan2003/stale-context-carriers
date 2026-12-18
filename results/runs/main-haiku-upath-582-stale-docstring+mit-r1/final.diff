@@ -1,0 +1,60 @@
+--- a/upath/_protocol.py
++++ b/upath/_protocol.py
+@@ -37,6 +37,36 @@
+ 
+ 
+ _fsspec_registry_map = ChainMap(_registry, _known_implementations)
++
++
++# Matches a known-looking protocol followed by a relative (rootless) path,
++# e.g. "file:path/to/file.txt" or "s3:bucket/key". Excludes absolute URIs
++# ("file:///..." / "file://...") and chained URLs ("simplecache::...").
++_RELATIVE_URI_RE = re.compile(
++    r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![:/])(?P<path>.+)$"
++)
++
++
++def _warn_relative_uri(pth: str) -> None:
++    """warn if a known fsspec protocol is used with a relative path"""
++    import warnings
++
++    if _DATA_URI_RE.match(pth):
++        return
++    m = _RELATIVE_URI_RE.match(pth)
++    if not m:
++        return
++    protocol = m.group("protocol")
++    if protocol not in _fsspec_registry_map:
++        return
++    warnings.warn(
++        f"UPath({pth!r}) is interpreted as a local path, because it is a"
++        f" uri with a relative path for the known protocol {protocol!r}."
++        f" Use an absolute uri instead (e.g. '{protocol}:///path/to/file')"
++        " or pass protocol= explicitly to silence this warning.",
++        UserWarning,
++        stacklevel=3,
++    )
+ 
+ 
+ def _fsspec_protocol_equals(p0: str, p1: str) -> bool:
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -38,6 +38,7 @@
+ from upath._flavour import upath_urijoin
+ from upath._info import UPathInfo
+ from upath._protocol import compatible_protocol
++from upath._protocol import _warn_relative_uri
+ from upath._protocol import get_upath_protocol
+ from upath._stat import UPathStatResult
+ from upath.registry import _get_implementation_protocols
+@@ -452,6 +453,10 @@
+                 stacklevel=2,
+             )
+             protocol = storage_options.pop("scheme")
++
++        # warn about known protocol URIs with relative paths
++        if protocol is None and args and isinstance(args[0], str):
++            _warn_relative_uri(args[0])
+ 
+         # determine the protocol
+         try:

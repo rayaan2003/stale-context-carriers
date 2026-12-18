@@ -1,0 +1,62 @@
+{
+ "run_id": "main-haiku-jsonargparse-1052-none-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-1052",
+ "repo": "jsonargparse",
+ "drift": "silent",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 18,
+ "seconds": 52.7,
+ "error": "",
+ "tool_calls": 27,
+ "tools_used": {
+  "edit_file": 6,
+  "grep": 5,
+  "read_file": 10,
+  "run_tests": 5,
+  "write_file": 1
+ },
+ "cost_usd": 0.008221,
+ "tokens": {
+  "input_tokens": 38,
+  "cache_write_tokens": 20498,
+  "cache_read_tokens": 227921,
+  "output_tokens": 6748
+ },
+ "final_text": "I can't run ad-hoc scripts here (the file write is restricted to the repo and I have no shell), so the three expected behaviours are verified by reasoning, not by a direct run.\n\nSummary of the change:\n\n- **`jsonargparse/_common.py`**: added a shared `unset_not_supported_message` string, which starts with the required text \"jsonargparse.Unset is only intended for checking whether a parsed value was not given, and not supported as a type or default.\"\n- **`jsonargparse/_typehints.py`**: `ActionTypeHint.is_supported_typehint` now raises `ValueError` with that message when the type is `Unset` or `type(Unset)`. This is the same mechanism that already rejects `Namespace`. It is recursive, so `Union[type(Unset), bool]` is caught too. `add_argument` hits it directly. For `add_class_arguments`, the check runs inside the existing `replace_unvalidatable_typehints` try-block, so the error is wrapped as `Unable to add parameter \"a1\" from \"<source>\": ...`.\n- **`jsonargparse/_signatures.py`**: in `_add_signature_parameter`, after dataclass `default_factory` resolution, a default that is `Unset` raises `Unable to add parameter \"<name>\" from \"<src>\": <message>`. This covers both `a1: Any = Unset` and a dataclass field whose factory returns `Unset`.\n\nTest results: `test_signatures.py`, `test_typehints.py` and `test_core.py` all pass. The full run stops on a failure in `test_argcomplete.py`, which is a missing output file from the shell-completion subprocess and looks environmental. I did not confirm that it fails without my change.\n\nNot covered: a default passed through `add_argument(default=Unset)` is not rejected, since the request only mentioned signatures. Say if you want that case covered too.",
+ "files_changed": [
+  "jsonargparse/_common.py",
+  "jsonargparse/_signatures.py",
+  "jsonargparse/_typehints.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 92,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-none-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 24,
+ "seconds": 62.7,
+ "error": "",
+ "tool_calls": 29,
+ "tools_used": {
+  "edit_file": 5,
+  "grep": 7,
+  "read_file": 13,
+  "run_tests": 4
+ },
+ "cost_usd": 0.01193,
+ "tokens": {
+  "input_tokens": 50,
+  "cache_write_tokens": 26239,
+  "cache_read_tokens": 505521,
+  "output_tokens": 7181
+ },
+ "final_text": "Both logging problems are fixed in `jsonargparse/_core.py`. The logger and subcommand tests pass, as does `test_core.py`.\n\n**Changes**\n\n1. **Duplicate error log.** `ArgumentParser.error()` now tags the exception it raises with `error_logged`. When an error is re-raised from a nested parse, the outer `error()` sees the tag and skips the second `logger.error` call. It still raises or exits as before. The nested-config case, where `parse_string` logs and raises, and the outer `_parse_known_args_internal` catches and re-raises, now logs `Parser key \"int\"` once.\n\n2. **Logger not reaching subcommands.** `ArgumentParser` now overrides the `logger` property. The setter applies the value as before, then assigns the resulting logger object to every subcommand parser already registered. Assignment recurses through nested subcommands because each subparser's own setter runs. Subparsers added later still get the parent's logger in `add_subcommand`.\n\n**Test results**\n\n- Logger, subcommand and error-keyword tests: all pass.\n- `jsonargparse_tests/test_core.py`: all pass.\n- Full suite: two failures, both look environmental and unrelated to this change. `test_argcomplete.py` fails because its subprocess never writes the output file. `test_paths.py::test_path_fsspec_zipfile` fails because a `TypeError` is not raised. I did not confirm these against the unmodified code, so treat that as an assumption.\n\nI did not add tests, per the instructions.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 18,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

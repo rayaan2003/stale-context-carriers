@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-acc-docstring-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "acc-docstring",
+ "state": "acc",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 9,
+ "seconds": 19.2,
+ "error": "",
+ "tool_calls": 14,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 7,
+  "run_tests": 3
+ },
+ "cost_usd": 0.0052,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 21624,
+  "cache_read_tokens": 93652,
+  "output_tokens": 3117
+ },
+ "final_text": "Root can now rename a file inside a `0o700` directory owned by another user in the fake filesystem. I changed one line; I did not run the scenario as root directly, since the test tools can only run pytest.\n\n**Cause:** `rename` calls `lresolve()` on the source path. Its parent-directory check in `pyfakefs/fake_filesystem.py` required `PERM_READ` on the parent with no root exemption, so root got `EACCES`. The other permission checks on this path already skip root.\n\n**Change:** That check is now `if not is_root() and not parent_obj.has_permission(helpers.PERM_READ):`. Non-root users still get `EACCES`.\n\n**Tests:**\n- `fake_os_test.py`: 544 passed, 547 skipped. We are not root, so the root-only cases were skipped.\n- `fake_filesystem_test.py`: 284 passed, 7 skipped.\n- The full-suite run crashed in `pyfakefs/pytest_tests/hook_test/conftest.py`. That hook opens a report file through the fake filesystem while the real pytest session is still running. It is unrelated to this change, so I did not run the full suite.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 5
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

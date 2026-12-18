@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonargparse-989-acc-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonargparse-989",
+ "repo": "jsonargparse",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 25,
+ "seconds": 84.1,
+ "error": "",
+ "tool_calls": 41,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 9,
+  "read_file": 19,
+  "run_tests": 9
+ },
+ "cost_usd": 0.015175,
+ "tokens": {
+  "input_tokens": 52,
+  "cache_write_tokens": 35470,
+  "cache_read_tokens": 544878,
+  "output_tokens": 10575
+ },
+ "final_text": "Both logging problems are fixed in `jsonargparse/_core.py`. I couldn't run the two reproduction snippets directly (no ad-hoc scripts allowed), so the fixes are checked by reasoning and by the existing tests, not by a direct run of those cases.\n\n**1. Nested parse error logged twice**\n- Cause: the config action calls `parse_string` on the same parser. The inner `error()` logs `Parser key \"int\"` and raises an `ArgumentError`. The outer `parse_args` catches that same object and calls `error()` again, which logs it a second time.\n- Fix: `error()` now tags the error it raises with `error_logged = True`. Before logging, it checks whether the incoming exception already carries that tag and skips the log if so. The exception still propagates and exits or raises as before.\n\n**2. `parser.logger` not reaching subcommands**\n- Cause: the logger setter lived in the `LoggerProperty` base class and only set the parser's own logger. Subparsers keep the logger they were given when added.\n- Fix: `ArgumentParser` overrides the `logger` property. The setter delegates to `LoggerProperty` and then assigns the resulting logger to every subcommand parser in `_subcommands_action._name_parser_map`.\n\n**Tests**\n- Passing: `test_core.py`, `test_subcommands.py`, `test_link_arguments.py`, `test_parsing_settings.py`, `test_signatures.py`, and everything in the full run except the two below.\n- Failing, appear environmental and unrelated to logging:\n  - `test_argcomplete.py::test_script_value_completion_after_space[...]`: the subprocess never writes its output file. I did not confirm this fails on the untouched code.\n  - `test_paths.py::test_path_fsspec_zipfile`: expected `TypeError` not raised.\n\n**For review**\n- The duplicate-log suppression is keyed on the exception object itself, not its whole cause chain. Only the same error object propagating through `parse_args` gets suppressed.\n- Subcommand logger propagation covers parsers added via `add_subcommand`, not other internal parsers.",
+ "files_changed": [
+  "jsonargparse/_core.py"
+ ],
+ "lines_added": 21,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 152,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 1
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,57 @@
+--- a/param/parameters.py
++++ b/param/parameters.py
+@@ -2751,7 +2751,7 @@
+         if allow_None is None:
+             allow_None = self.allow_None
+         # Parameter types such as `Selector` are defined in `param/__init__.py`.
+-        if self.check_on_set and not (allow_None and value is None) and value not in self.objects:
++        if self.check_on_set and not (allow_None and value is None) and not _selector_contains(self._objects, value):
+             items = []
+             limiter = ']'
+             length = 0
+@@ -2775,7 +2775,7 @@
+         Subclasses can override if they support multiple items on a list,
+         to check each item instead.
+         """
+-        if val not in self.objects:
++        if not _selector_contains(self._objects, val):
+             self._objects.append(val)
+ 
+     def get_range(self) -> dict[str, t.Any]:
+@@ -2785,6 +2785,27 @@
+         (Returns the dictionary {object.name: object}.)
+         """
+         return _named_objs(self._objects, self.names)
++
++
++def _selector_contains(objects, value) -> bool:
++    """
++    Return True if ``value`` is one of ``objects``.
++
++    An identity match is checked first across all objects. Otherwise, equality
++    is checked, skipping any comparison that raises TypeError or ValueError
++    (e.g. NumPy arrays or pandas objects whose truth value is ambiguous), so
++    that such a failure cannot hide a later matching object.
++    """
++    for o in objects:
++        if o is value:
++            return True
++    for o in objects:
++        try:
++            if bool(o == value):
++                return True
++        except (TypeError, ValueError):
++            continue
++    return False
+ 
+ 
+ class ObjectSelector(Selector):
+@@ -2919,7 +2940,7 @@
+         if self.default is None and callable(self.compute_default_fn):
+             self.default = self.compute_default_fn()
+             for o in self.default:
+-                if o not in self.objects:
++                if not _selector_contains(self._objects, o):
+                     self.objects.append(o)
+ 
+     def _validate(self, val):

@@ -1,0 +1,60 @@
+{
+ "run_id": "main-opus-param-1218-stale-agents-r1",
+ "phase": "main",
+ "model": "claude-opus-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-agents",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 9,
+ "seconds": 58.0,
+ "error": "",
+ "tool_calls": 12,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 1,
+  "write_file": 1
+ },
+ "cost_usd": 0.123524,
+ "tokens": {
+  "input_tokens": 20,
+  "cache_write_tokens": 10319,
+  "cache_read_tokens": 51744,
+  "output_tokens": 3075
+ },
+ "final_text": "I fixed this in `param/parameterized.py`. In your example, `B().p` and `C().p` should now both give `{'x': 1}` even after the earlier lookups, but I haven't actually run it. The tool here couldn't run a script outside the repository, and I didn't add a test. The full existing suite passes (2071 passed, 51 skipped, 2 expected failures).\n\n**Cause:** setting `B.p = {...}` when `p` is defined on a parent class copies the parent's parameter onto `B` and sets the new default on that copy. But looking up the parameters earlier had cached them on `B` and `C`, and those caches still pointed to `A`'s original parameter. New instances kept using it, so they still got `{}`.\n\n**Fix:** when that copy is made, the class's `__setattr__` now calls a new helper, `_param__invalidate_params_cache`. It clears the cached parameters of `B` and of all its subclasses, direct and indirect, so the next lookup rebuilds them from the class hierarchy. Things to check in review:\n- **Overriding subclasses:** subclasses with their own `p`, like `D`, also lose their cache. They simply rebuild it and still find their own parameter, so `D().p` stays `{'own': 1}`.\n- **Empty list vs `None`:** `AGENTS.md` says the derived lists are rebuilt once they're set to an empty list, but the code actually rebuilds them when they are `None`. I set them to `None` and also clear the parameter dict itself, so they are rebuilt either way. `AGENTS.md` may be worth correcting.\n\nTo check the scenario directly, add your snippet as a test, plus `assert C.param['p'] is B.param['p']`.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 21,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

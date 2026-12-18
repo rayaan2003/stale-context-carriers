@@ -1,0 +1,57 @@
+{
+ "run_id": "main-sonnet-markdown-autolink-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 3,
+ "seconds": 5.7,
+ "error": "",
+ "tool_calls": 2,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1
+ },
+ "cost_usd": 0.00629,
+ "tokens": {
+  "input_tokens": 8,
+  "cache_write_tokens": 192,
+  "cache_read_tokens": 5036,
+  "output_tokens": 529
+ },
+ "final_text": "Automatic links now work for any scheme, not just `http(s)` and `ftp`. I haven't run the tests or tried your example URLs.\n\nI changed `AUTOLINK_RE` in `markdown/inlinepatterns.py`. It now matches a letter, then any letters, digits, `+`, `.` or `-`, then `://`, and then the rest of the URL up to the closing `>`. So `<ssh://example.org>`, `<git+ssh://git@example.org/repo.git>` and `<x.y-z://example.org>` should all become links. The match is case-insensitive, so `<HtTpS://example.org>` still works.\n\nI didn't touch the email auto-link pattern, which is separate. `<foo:bar>` has no `://`, so it still won't match.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

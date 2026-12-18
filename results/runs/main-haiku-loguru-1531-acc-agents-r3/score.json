@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-loguru-1531-acc-agents-r3",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 6,
+ "seconds": 165.4,
+ "error": "",
+ "tool_calls": 11,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 1,
+  "read_file": 3,
+  "run_tests": 3
+ },
+ "cost_usd": 0.001802,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 2435,
+  "cache_read_tokens": 28329,
+  "output_tokens": 2424
+ },
+ "final_text": "Negative and NaN file sizes are now rejected when the sink is added, with a `ValueError` starting `Invalid size while parsing rotation`. The full test suite passes (1665 passed, 49 skipped).\n\nChanges are all in `loguru/_file_sink.py`:\n- **New helper `FileSink._check_rotation_size`**: raises `ValueError(\"Invalid size while parsing rotation: '\u2026'\")` when the size is NaN or less than zero.\n- **Numeric rotations** (`float`, `int`, `Decimal`) are checked before the rotation function is built. This covers `-0.5`, `nan` and `Decimal(\"-1\")`.\n- **Size strings** such as `\"-1 MB\"` are checked after `parse_size` returns a value and before they are used.\n\nA size of zero still works. I did not run the four example `logger.add` calls directly; the check logic covers them by inspection.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 8,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 4,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

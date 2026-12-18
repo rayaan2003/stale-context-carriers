@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-upath-565-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "upath-565",
+ "repo": "universal_pathlib",
+ "drift": "loud",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 14.0,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 1,
+  "read_file": 3
+ },
+ "cost_usd": 0.028985,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 5487,
+  "cache_read_tokens": 9363,
+  "output_tokens": 1431
+ },
+ "final_text": "`UPath.rmdir()` in `upath/core.py` now warns before the default changes. I didn't run the tests, and I didn't add any.\n\n- **`rmdir()` with `recursive` not passed:** On a non-empty directory it still deletes everything, but it emits a `FutureWarning` that mentions `0.4.0`. On an empty directory it emits no warning.\n- **`rmdir(recursive=True)`:** It removes the directory with no warning.\n- **`rmdir(recursive=False)`:** It removes an empty directory and raises `OSError` for a non-empty one.\n\nThe old emptiness check used `next(self.iterdir())` with no default. That would have raised `StopIteration` on an empty directory, so I replaced it with a check that is safe when the directory is empty.\n\nI left `PosixUPath` and `WindowsUPath` in `upath/implementations/local.py` as they are. They already follow `pathlib` and don't remove non-empty directories by default, so there is no behaviour change to warn about there.\n\n`upath/extensions.py` needed no change. It only passes `recursive` through when you give it.",
+ "files_changed": [
+  "upath/core.py"
+ ],
+ "lines_added": 16,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 3,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 417,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

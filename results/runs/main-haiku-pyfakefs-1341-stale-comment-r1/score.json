@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1341-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 40.0,
+ "error": "",
+ "tool_calls": 20,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 3,
+  "read_file": 6,
+  "run_tests": 8
+ },
+ "cost_usd": 0.006982,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 27102,
+  "cache_read_tokens": 144671,
+  "output_tokens": 4287
+ },
+ "final_text": "The fix is in `pyfakefs/fake_filesystem.py`, in `lresolve`. The directory read-permission check there ran for root too. Root is now exempt, matching how the rest of the fake fs already treats it. Non-root users still get `EACCES`.\n\n**Change:**\n```python\n# before\nif not parent_obj.has_permission(helpers.PERM_READ):\n# after\nif not is_root() and not parent_obj.has_permission(helpers.PERM_READ):\n```\n\n**Why this was the cause:** Root's uid is not the owner's, and the \"other\" bits of a `0o700` directory are zero. So `has_permission(PERM_READ)` returned `False` and `lresolve` raised `EACCES` before `rename` reached its own checks. `add_entry` and `remove_entry` already skip root.\n\n**Testing:**\n- `fake_os_test.py`, `fake_filesystem_test.py`, `fake_open_test.py`, `fake_pathlib_test.py` and `fake_filesystem_shutil_test.py` all pass.\n- I did not add a regression test for the exact scenario from the report, because I was told not to add test files. I also did not run the reproducer directly.\n\n**Things a reviewer should know:**\n- Running the whole `pyfakefs/tests` directory, or the whole suite, crashes with an error from `pytest_tests/hook_test/conftest.py` (fake-fs `chdir`/`open` during pytest's own hooks). I confirmed it happens without my change too, so it is a pre-existing environment problem. The per-module runs above are the clean signal.\n- Only the read check was exempted. Other directory checks, such as the execute check in `fake_os.py` near line 471, were left as they were. I did not audit them.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 2,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

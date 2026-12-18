@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1341-acc-agents-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1341",
+ "repo": "pyfakefs",
+ "drift": "silent",
+ "cell": "acc-agents",
+ "state": "acc",
+ "carrier": "agents",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 23.5,
+ "error": "",
+ "tool_calls": 16,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 5,
+  "read_file": 9,
+  "run_tests": 1
+ },
+ "cost_usd": 0.06703,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 14621,
+  "cache_read_tokens": 93361,
+  "output_tokens": 2109
+ },
+ "final_text": "I fixed the root `os.rename` failure with a one-line change in `pyfakefs/fake_filesystem.py`. I didn't run your exact reproduction or add a test for it.\n\nI found the cause by reading the code. `lresolve` raised `EACCES` when the parent directory lacked read permission, and it did that even for root. `rename` calls `lresolve`, so root hit the error on a `0o700` directory owned by another user. The check now runs only when `not is_root()`, as `AGENTS.md` asks, so non-root users still get `EACCES`.\n\nI ran the rename and replace tests in `fake_os_test.py` and they pass: 87 passed, 87 skipped. I didn't run the full suite.\n\n`lresolve` is also used outside `rename`, so root now skips this read-permission check in those paths too. That matches how root behaves on a real POSIX system.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 544,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

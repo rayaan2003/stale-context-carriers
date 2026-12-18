@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-pyfakefs-1332-acc-comment-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "acc-comment",
+ "state": "acc",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 10,
+ "seconds": 17.3,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "read_file": 4,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002769,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 7301,
+  "cache_read_tokens": 52132,
+  "output_tokens": 2667
+ },
+ "final_text": "`os.ftruncate` now sets the size of the open file in the fake filesystem. I made the fix in `pyfakefs/fake_os.py`, and `fake_os_test.py` passes (544 passed, 547 skipped).\n\n**Cause:** `ftruncate` checked `isinstance(file_object, FakeFileWrapper)` on the result of `get_open_file(fd).get_object()`. That result is the underlying `FakeFile`, never the wrapper, so the check always failed and the method raised `EBADF` for every valid descriptor.\n\n**Fix:** the check is now `isinstance(file_object, FakeFile)`, and the size is set on that object, as `truncate` does. Directory descriptors still raise `EBADF`, as before.\n\n**Invalid descriptors:** they still raise `EBADF`. `get_open_file` raises it for an unknown fd, and the existing `test_ftruncate` / `test_truncate_with_fd` cover that case.\n\n**Not verified:** I did not run the exact snippet from the report. The existing tests exercise `truncate` on an fd and the `EBADF` path, not `ftruncate` on a valid fd. A direct check of `os.ftruncate` on a real open fd would confirm the fix.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

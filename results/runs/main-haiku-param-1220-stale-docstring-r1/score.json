@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-param-1220-stale-docstring-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 55.7,
+ "error": "",
+ "tool_calls": 13,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 4,
+  "read_file": 6,
+  "run_tests": 2
+ },
+ "cost_usd": 0.003348,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 8728,
+  "cache_read_tokens": 63933,
+  "output_tokens": 3231
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so it supports operators and `.rx.value`. The full test suite passes (1895 passed, 48 skipped, 2 xfailed).\n\n**The change:** in `param/reactive.py`, `reactive_ops.where` built its result with `bind(...)`, which returns a plain callable. I added `.rx()` to that call, matching how `eval` in the same file wraps its `bind` result.\n\n**Not verified directly:** I didn't run the snippets from the issue, since I only have the test runner and not an interactive Python. I also didn't add a test for the new return type, because I was told not to add test files.\n\n**Notification behaviour:** I left the existing trigger logic alone. With the condition `True`, a change to `y` hits `trigger_y`, which checks the condition and does nothing. So watchers are not notified. A change to `x` does notify, which is correct because that is the selected branch.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

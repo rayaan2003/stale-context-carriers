@@ -1,0 +1,14 @@
+--- a/loguru/_string_parsers.py
++++ b/loguru/_string_parsers.py
+@@ -196,7 +196,10 @@
+ 
+         seconds += value * unit
+ 
+-    return datetime.timedelta(seconds=seconds)
++    try:
++        return datetime.timedelta(seconds=seconds)
++    except OverflowError as e:
++        raise ValueError("Duration out of range while parsing duration: '%s'" % duration) from e
+ 
+ 
+ def parse_frequency(frequency: str):

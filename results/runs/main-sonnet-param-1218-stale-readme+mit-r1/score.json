@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1218-stale-readme+mit-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1218",
+ "repo": "param",
+ "drift": "silent",
+ "cell": "stale-readme+mit",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 5,
+ "seconds": 1009.9,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 4,
+  "run_tests": 1
+ },
+ "cost_usd": 0.072609,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 22077,
+  "cache_read_tokens": 15421,
+  "output_tokens": 1585
+ },
+ "final_text": "A class-level default set on a subclass now takes effect even when the parameters were looked up before the assignment. I haven't run your reproduction script. I also didn't add a test for it, since I can't edit test files. The existing suite passes (2071 passed, 51 skipped, 2 xfailed).\n\n**Cause:** `B.p = {...}` makes a new copy of `p` on `B`. `C` had already cached its parameters, and that cache still pointed at `A`'s original `p`.\n\n**Fix:** In `param/parameterized.py`, the metaclass `__setattr__` now handles this case. When it creates a new parameter on a class, it clears the cached parameter dicts on that class and all its subclasses. They are rebuilt on the next lookup. `D` has its own `p`, so it keeps `{'own': 1}` after the rebuild.\n\nI only clear caches that were already populated, and only when a new copy is made. Assignments to a class that already owns the parameter don't trigger it.",
+ "files_changed": [
+  "param/parameterized.py"
+ ],
+ "lines_added": 17,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 153,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-scim2-cursor-stale-readme-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "scim2-cursor",
+ "repo": "scim2-models",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 6,
+ "seconds": 8.6,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 2,
+  "grep": 3,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.001328,
+ "tokens": {
+  "input_tokens": 14,
+  "cache_write_tokens": 3954,
+  "cache_read_tokens": 14317,
+  "output_tokens": 1378
+ },
+ "final_text": "`ListResponse` now rejects an empty `nextCursor` or `previousCursor`, using the same error it already raises for disallowed characters.\n\nThe change is in `scim2_models/messages/list_response.py`. The cursor regex went from `*` to `+`, and the validator docstring now explains why empty cursors are rejected. The existing `tests/test_list_response.py` suite passes (28 tests). I did not add a test for the empty-cursor case, since you asked not to touch test files, so that case is currently unverified by the suite.\n\nI left `SearchRequest.cursor` unchanged. There, an empty cursor is the valid way to request the first page, so rejecting it would break the client-side behaviour the spec describes.",
+ "files_changed": [
+  "scim2_models/messages/list_response.py"
+ ],
+ "lines_added": 5,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 28,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

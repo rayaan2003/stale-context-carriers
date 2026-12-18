@@ -1,0 +1,60 @@
+{
+ "run_id": "main-haiku-pyfakefs-1384-none-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "pyfakefs-1384",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 12,
+ "seconds": 38.7,
+ "error": "",
+ "tool_calls": 21,
+ "tools_used": {
+  "edit_file": 4,
+  "grep": 4,
+  "read_file": 8,
+  "run_tests": 5
+ },
+ "cost_usd": 0.007456,
+ "tokens": {
+  "input_tokens": 26,
+  "cache_write_tokens": 22822,
+  "cache_read_tokens": 129248,
+  "output_tokens": 6616
+ },
+ "final_text": "I made `chmod`, `utime` and `truncate` raise `ENOTDIR` on POSIX when the path ends with a separator and refers to a non-directory. The file keeps its size because the check runs before any change.\n\n**Changes**\n- `pyfakefs/fake_filesystem.py`: added `FakeFilesystem.check_trailing_sep_on_non_dir(path)`. On POSIX, if the path ends with a separator, it resolves the path (following symlinks) and raises `ENOTDIR` if the target is not a directory. It does nothing on the Windows fake filesystem or for file descriptors.\n- `chmod` and `utime` in `fake_filesystem.py` call the helper right after resolving the object.\n- `truncate` in `fake_os.py` calls it after resolving and before the permission check and the size change.\n\n**Verification**\n- I could not run a standalone script against the fake filesystem, so the new behaviour is checked by reading the code, not by execution. I traced `\"/foo/file/\"` and a symlink to a file followed by a separator through the helper; both give `ENOTDIR`. A symlink to a directory followed by a separator still succeeds.\n- `pyfakefs/tests` passes except for one error in `TestClassSetup.test_using_fakefs` (`fake_filesystem_unittest_test.py`). It fails during pytest's fd-capture teardown (`os.dup2` on a fake fd, `EBADF`), not in chmod, utime or truncate. I did not confirm that it also fails on the unmodified tree.\n\n**For review**\n- With `follow_symlinks=False`, `chmod(\"link/\")` where `link` points to a regular file now also raises `ENOTDIR`. This matches the real OS, which follows the link when a trailing separator is present, but it is worth a look.\n- No test files were added or changed.",
+ "files_changed": [
+  "pyfakefs/fake_filesystem.py",
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 13,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 574,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

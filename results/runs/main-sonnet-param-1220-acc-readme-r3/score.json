@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1220-acc-readme-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 8,
+ "seconds": 45.0,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.023275,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 3598,
+  "cache_read_tokens": 24547,
+  "output_tokens": 1179
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object, so you can use operators on it and read `.rx.value`. I did not run your two snippets, and I did not test the \"change to `y` doesn't notify watchers\" case. The existing `where` tests and the other reactive/rx tests pass (538 tests).\n\nThe change is one line in `param/reactive.py`: the bound ternary function is now wrapped with `.rx()`, the same way `when` does it.\n\nI didn't modify the notification logic, which already existed. It only triggers an update from `x` when the condition is true and from `y` when it is false. I'm relying on that for the \"only notify when the selected branch changes\" requirement.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

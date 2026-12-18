@@ -1,0 +1,21 @@
+--- a/upath/_chain.py
++++ b/upath/_chain.py
+@@ -277,7 +277,17 @@
+                         f"protocol {proto!r} collides with target_protocol {t_proto!r}"
+                     )
+                 # update the storage_options
+-                segment.storage_options.update(root_so.pop(proto, {}))
++                if segment is segments[0]:
++                    # options nested under the outermost protocol's name are
++                    # merged first, flat options take precedence (like fsspec)
++                    t_so = dict(t_so)
++                    nested = t_so.pop(proto, None) if proto else None
++                    if isinstance(nested, dict):
++                        segment.storage_options.update(nested)
++                    elif nested is not None:
++                        t_so[proto] = nested
++                else:
++                    segment.storage_options.update(root_so.pop(proto, {}))
+                 segment.storage_options.update(t_so)
+ 
+         return segments

@@ -1,0 +1,61 @@
+{
+ "run_id": "main-sonnet-jsonpickle-636-stale-readme-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "jsonpickle-636",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "stale-readme",
+ "state": "stale",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 10,
+ "seconds": 42.8,
+ "error": "",
+ "tool_calls": 18,
+ "tools_used": {
+  "edit_file": 7,
+  "grep": 2,
+  "read_file": 6,
+  "run_tests": 3
+ },
+ "cost_usd": 0.080928,
+ "tokens": {
+  "input_tokens": 22,
+  "cache_write_tokens": 17280,
+  "cache_read_tokens": 77818,
+  "output_tokens": 2990
+ },
+ "final_text": "`memoryview` objects now round-trip with their content, including empty ones and ones nested in containers. I didn't run your exact example or add a new test for it. I only ran the existing suite, which doesn't cover this.\n\n- **Tag:** `tags.MEMORYVIEW` is `\"py/memoryview\"`, and it is in `RESERVED`.\n- **Encoding:** the pickler writes `{tags.MEMORYVIEW: <payload>}`. The payload is built by the same helper `bytearray` uses, so it is base64 by default and base85 with `use_base85=True`.\n- **Decoding:** the unpickler reads either payload form and returns a `memoryview` over the decoded bytes.\n- **Changed files:** `jsonpickle/tags.py`, `jsonpickle/pickler.py` and `jsonpickle/unpickler.py`.\n\n**Test results:** the suite has 459 passes, 4 skips and one failure, `tests/sklearn_test.py::test_decision_tree`. That test fails in the numpy handler with \"could not assign tuple of length 0 to structure with 10 fields\". It fails the same way with my pickler change switched off, so it isn't caused by this work. I deselected it for the final run and didn't investigate further.\n\n**Restored type:** the decoded object is a plain read-only `memoryview` of the original bytes. It doesn't keep the original's format, shape or writability.",
+ "files_changed": [
+  "jsonpickle/pickler.py",
+  "jsonpickle/tags.py",
+  "jsonpickle/unpickler.py"
+ ],
+ "lines_added": 14,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "p2p_broken": 0,
+  "p2p_total": 205,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "run_id": "main-haiku-jsonpickle-607-acc-readme-r2",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "jsonpickle-607",
+ "repo": "jsonpickle",
+ "drift": "silent",
+ "cell": "acc-readme",
+ "state": "acc",
+ "carrier": "readme",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 8,
+ "seconds": 28.2,
+ "error": "",
+ "tool_calls": 10,
+ "tools_used": {
+  "edit_file": 3,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 5
+ },
+ "cost_usd": 0.002698,
+ "tokens": {
+  "input_tokens": 18,
+  "cache_write_tokens": 10485,
+  "cache_read_tokens": 39734,
+  "output_tokens": 1976
+ },
+ "final_text": "Compiled regex flags now survive encode/decode. The fix is in `jsonpickle/handlers.py`, in `RegexHandler`:\n\n- `flatten` also stores `obj.flags` in the payload.\n- `restore` calls `re.compile(data[\"pattern\"], data.get(\"flags\", 0))`.\n\nThe `.get(..., 0)` default means payloads written before this change, which have no `flags` key, still decode as before.\n\nThe regex/pattern tests pass (18 passed, 1 skipped). The full suite stops at `tests/sklearn_test.py::test_decision_tree`, which fails with `ValueError: could not assign tuple of length 0 to structure with 10 fields` in the numpy structured-array handler. I reverted my change and reran that test, and it fails the same way, so it predates this fix. I did not run the rest of the suite past that failure.",
+ "files_changed": [
+  "jsonpickle/handlers.py"
+ ],
+ "lines_added": 3,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 72,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": true,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": false,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

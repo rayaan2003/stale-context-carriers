@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-param-1220-stale-comment-r3",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "param-1220",
+ "repo": "param",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 3,
+ "status": "done",
+ "turns": 5,
+ "seconds": 12.2,
+ "error": "",
+ "tool_calls": 6,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 2,
+  "run_tests": 1
+ },
+ "cost_usd": 0.015619,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 2398,
+  "cache_read_tokens": 10596,
+  "output_tokens": 854
+ },
+ "final_text": "`.rx.where(x, y)` now returns an `rx` object. The fix is one line in `param/reactive.py`: the bound function is wrapped with `.rx()`, the same way `when` already does it. I ran the existing tests matching \"where\" and all 7 pass. I didn't run your two examples or the full suite, and I didn't add a test for the \"change to `y` doesn't notify\" case.\n\nThe existing trigger logic already covers that case. A change to `y` only triggers a recompute when the condition is false, and a change to `x` only when it is true. So with `condition` true, changing `y` shouldn't notify watchers.",
+ "files_changed": [
+  "param/reactive.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 3,
+  "f2p_total": 3,
+  "p2p_broken": 0,
+  "p2p_total": 537,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

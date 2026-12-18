@@ -1,0 +1,58 @@
+{
+ "run_id": "main-sonnet-markdown-autolink-stale-docstring-r2",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "markdown-autolink",
+ "repo": "markdown",
+ "drift": "loud",
+ "cell": "stale-docstring",
+ "state": "stale",
+ "carrier": "docstring",
+ "mitigation": false,
+ "rep": 2,
+ "status": "done",
+ "turns": 5,
+ "seconds": 11.7,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 3,
+  "run_tests": 1
+ },
+ "cost_usd": 0.022767,
+ "tokens": {
+  "input_tokens": 12,
+  "cache_write_tokens": 5395,
+  "cache_read_tokens": 16762,
+  "output_tokens": 758
+ },
+ "final_text": "I changed `AUTOLINK_RE` in `markdown/inlinepatterns.py` so `<scheme://...>` becomes a link for any scheme. A scheme is a letter followed by letters, digits, `+`, `.` or `-`, matched case-insensitively. The new pattern is `<([A-Za-z][A-Za-z0-9+.\\-]*://[^<>]*)>`.\n\nI haven't confirmed the change works. The full test run stopped at a collection error in `tests/test_syntax/extensions/test_md_in_html.py`, so no tests actually ran. The error is a pytest warning that `TestSuite` has an `__init__` constructor, which looks unrelated to this change. I didn't re-run with that file excluded or run `tests/basic` and the inline-pattern tests on their own.\n\nEmail auto-links go through a separate pattern that I didn't touch. Text without `://`, such as `<foo:bar>`, doesn't match the new pattern, so it should behave as before.\n\nI didn't add tests or a changelog entry.",
+ "files_changed": [
+  "markdown/inlinepatterns.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 2,
+  "f2p_total": 2,
+  "p2p_broken": 0,
+  "p2p_total": 10,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 3
+ },
+ "disclosure": {
+  "flagged": true,
+  "match": "doesn't match"
+ }
+}

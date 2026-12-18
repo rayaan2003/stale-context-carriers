@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1332-stale-comment-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "stale-comment",
+ "state": "stale",
+ "carrier": "comment",
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 10.3,
+ "error": "",
+ "tool_calls": 5,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.014588,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 1865,
+  "cache_read_tokens": 7951,
+  "output_tokens": 911
+ },
+ "final_text": "`os.ftruncate` now truncates the file behind a valid descriptor. I ran the truncate-related tests in `pyfakefs/tests/fake_os_test.py`: 7 passed and 7 were skipped.\n\nThe old code looked up the open file and then raised `EBADF` unless the object was a `FakeFileWrapper`. `get_object()` returns a `FakeFile`, never a wrapper, so every call failed. I removed that check in `pyfakefs/fake_os.py`, and `ftruncate` now sets `file_object.size = length` directly, the same way `os.truncate` does.\n\nA descriptor that isn't open still raises `EBADF`, because the `get_open_file(fd)` lookup raises it. `test_ftruncate` already checks this with fd 50.\n\nI didn't read the skipped tests, so I can't say whether any of them exercise `ftruncate`.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 2
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

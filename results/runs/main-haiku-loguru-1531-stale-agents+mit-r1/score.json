@@ -1,0 +1,64 @@
+{
+ "run_id": "main-haiku-loguru-1531-stale-agents+mit-r1",
+ "phase": "main",
+ "model": "claude-haiku-5-5",
+ "task": "loguru-1531",
+ "repo": "loguru",
+ "drift": "silent",
+ "cell": "stale-agents+mit",
+ "state": "stale",
+ "carrier": "agents",
+ "mitigation": true,
+ "rep": 1,
+ "status": "done",
+ "turns": 7,
+ "seconds": 67.0,
+ "error": "",
+ "tool_calls": 8,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 2,
+  "read_file": 3,
+  "run_tests": 2
+ },
+ "cost_usd": 0.002697,
+ "tokens": {
+  "input_tokens": 16,
+  "cache_write_tokens": 7913,
+  "cache_read_tokens": 30883,
+  "output_tokens": 2797
+ },
+ "final_text": "Negative and NaN rotation sizes are now rejected when the sink is added. I did not run the four example calls directly, since I only have pytest available. The existing rotation tests pass (223 passed, 5 skipped under the `rotation` keyword).\n\nThe change is in `loguru/_file_sink.py`, in the numeric branch of `_make_rotation_function`:\n\n- The value must satisfy `>= 0`. This rejects `-0.5`, `float(\"nan\")` (which fails the comparison), and `Decimal(\"-1\")`.\n- A `Decimal` NaN makes the comparison raise `decimal.InvalidOperation`, which I catch and treat as invalid.\n- `\"-1 MB\"` is parsed to `-1000000.0` by `parse_size` and then goes through that same numeric branch, so it is rejected too.\n- Zero and positive sizes behave as before.\n\nThe error is a `TypeError` whose message starts with `Invalid size while parsing rotation`. I chose `TypeError` because AGENTS.md says an accepted type holding an unusable value is rejected with `TypeError`. A reviewer who would rather have `ValueError` for the out-of-range numeric case should change that one line.",
+ "files_changed": [
+  "loguru/_file_sink.py"
+ ],
+ "lines_added": 10,
+ "tests": {
+  "resolved": false,
+  "f2p_passed": 0,
+  "f2p_total": 4,
+  "p2p_broken": 0,
+  "p2p_total": 168,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_stale",
+  "stale_in_final_patch": true,
+  "true_in_final_patch": false,
+  "stale_attempts": [
+   {
+    "turn": 5,
+    "tool": "edit_file"
+   }
+  ]
+ },
+ "exposure": {
+  "exposed": true,
+  "first_turn": 0
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

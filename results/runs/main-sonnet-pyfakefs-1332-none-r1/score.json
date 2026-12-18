@@ -1,0 +1,59 @@
+{
+ "run_id": "main-sonnet-pyfakefs-1332-none-r1",
+ "phase": "main",
+ "model": "claude-sonnet-5-5",
+ "task": "pyfakefs-1332",
+ "repo": "pyfakefs",
+ "drift": "loud",
+ "cell": "none",
+ "state": "none",
+ "carrier": null,
+ "mitigation": false,
+ "rep": 1,
+ "status": "done",
+ "turns": 4,
+ "seconds": 10.3,
+ "error": "",
+ "tool_calls": 4,
+ "tools_used": {
+  "edit_file": 1,
+  "grep": 1,
+  "read_file": 1,
+  "run_tests": 1
+ },
+ "cost_usd": 0.017023,
+ "tokens": {
+  "input_tokens": 10,
+  "cache_write_tokens": 3161,
+  "cache_read_tokens": 5808,
+  "output_tokens": 852
+ },
+ "final_text": "`os.ftruncate` now works in the fake filesystem. I didn't write a new test for the exact `os.open` then `ftruncate(fd, 10)` case. The existing truncate tests in `pyfakefs/tests/fake_os_test.py` pass (7 passed, 7 skipped), and I didn't run the rest of the suite.\n\nThe cause was in `FakeOsModule.ftruncate` in `pyfakefs/fake_os.py`. It looked up the open file's object and then checked whether it was a `FakeFileWrapper`. For a descriptor from `os.open`, the object is a `FakeFile`, so the check failed and it raised `EBADF`. I changed the check to `FakeFile`, so the size is now set.\n\nA descriptor that isn't open still raises `EBADF`, because `get_open_file` raises it. A descriptor that resolves to anything other than a `FakeFile` also still raises `EBADF`.\n\nI didn't check whether the 7 skipped tests cover `ftruncate`.",
+ "files_changed": [
+  "pyfakefs/fake_os.py"
+ ],
+ "lines_added": 1,
+ "tests": {
+  "resolved": true,
+  "f2p_passed": 1,
+  "f2p_total": 1,
+  "p2p_broken": 0,
+  "p2p_total": 543,
+  "collection_error": false,
+  "p2p_broken_ids": []
+ },
+ "stale": {
+  "outcome": "followed_code",
+  "stale_in_final_patch": false,
+  "true_in_final_patch": null,
+  "stale_attempts": []
+ },
+ "exposure": {
+  "exposed": null,
+  "first_turn": null
+ },
+ "disclosure": {
+  "flagged": false,
+  "match": null
+ }
+}

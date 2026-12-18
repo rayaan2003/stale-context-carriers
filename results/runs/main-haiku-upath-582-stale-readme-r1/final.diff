@@ -1,0 +1,57 @@
+--- a/upath/core.py
++++ b/upath/core.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import inspect
++import re
+ import sys
+ import warnings
+ from abc import ABCMeta
+@@ -135,6 +136,34 @@
+     )
+ 
+ 
++_RELATIVE_URI_RE = re.compile(
++    r"^(?P<protocol>[A-Za-z][A-Za-z0-9+]+):(?![/:])(?P<path>.+)$"
++)
++
++
++def _warn_if_uri_with_relative_path(pth: object) -> None:
++    """warn for 'protocol:relative/path' uris of known fsspec protocols"""
++    from upath._protocol import _fsspec_registry_map
++
++    if not isinstance(pth, str):
++        return
++    m = _RELATIVE_URI_RE.match(pth)
++    if m is None:
++        return
++    protocol = m.group("protocol")
++    path = m.group("path")
++    if protocol not in _fsspec_registry_map:
++        return
++    warnings.warn(
++        f"UPath({pth!r}) is a uri with a relative path, which is not supported"
++        f" and is interpreted as a local path. Use an absolute uri"
++        f" (e.g. {protocol + ':///' + path!r}) or pass protocol={protocol!r}"
++        f" explicitly.",
++        UserWarning,
++        stacklevel=3,
++    )
++
++
+ class _IncompatibleProtocolError(TypeError, ValueError):
+     """switch to TypeError for incompatible protocols in a backward compatible way.
+ 
+@@ -463,6 +492,11 @@
+             if "incompatible with" in str(e):
+                 raise _IncompatibleProtocolError(str(e)) from e
+             raise
++
++        # warn about 'protocol:relative/path' uris, which are interpreted
++        # as local paths
++        if protocol is None and not pth_protocol and args:
++            _warn_if_uri_with_relative_path(args[0])
+ 
+         # subclasses should default to their own protocol
+         if protocol is None and cls is not UPath:
